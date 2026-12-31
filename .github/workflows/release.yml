@@ -28,4 +28,11 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*.zip) --title "DeskWidgets $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file CHANGELOG.md
+        run: |
+          # The release exists already when the tag was made on the Releases page. Then only the files are added.
+          $tag = $env:GITHUB_REF_NAME
+          $files = Get-ChildItem dist/*.zip
+          gh release view $tag 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag $files --clobber }
+          else { gh release create $tag $files --title "DeskWidgets $($tag.TrimStart('v'))" --notes-file CHANGELOG.md }
+          exit $LASTEXITCODE
