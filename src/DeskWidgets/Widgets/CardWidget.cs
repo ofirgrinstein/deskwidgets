@@ -24,6 +24,7 @@ internal sealed class CardWidget : Widget
 
     public override string Id => "card:" + Path.GetFileNameWithoutExtension(FilePath);
     public override string Name => Lang.T("Card: {0}", Path.GetFileNameWithoutExtension(FilePath));
+    public override string About => Lang.T("Text from a file in the cards folder");
     public override int Height => 44 + MaxRows * 28;
 
     /// <summary>One file for each name, in a fixed order.</summary>

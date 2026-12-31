@@ -10,6 +10,7 @@ internal sealed class PomodoroWidget : Widget
 {
     public override string Id => "pomodoro";
     public override string Name => Lang.T("Pomodoro timer");
+    public override string About => Lang.T("Focus rounds and breaks");
     public override int Width => 380;
     public override int Height => 560;
 

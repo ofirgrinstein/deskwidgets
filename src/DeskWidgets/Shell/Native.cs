@@ -163,11 +163,8 @@ internal static class Native
     [DllImport("user32")] private static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
     [DllImport("user32")] private static extern bool ClientToScreen(IntPtr h, ref POINT p);
 
-    /// <summary>
-    /// How far from the screen's left edge the desktop icons on it reach, in pixels; 0 when it has none, -1 when
-    /// unknown. Only reads the icon positions from Explorer's list; nothing is moved.
-    /// </summary>
-    public static int IconRight(Monitor mon)
+    /// <summary>The cells of the desktop icons on this monitor, relative to it, in pixels. Null when they cannot be read.</summary>
+    public static List<Rectangle>? Icons(Monitor mon)
     {
         IntPtr list = IntPtr.Zero;
         EnumWindows((h, _) =>
@@ -180,19 +177,19 @@ internal static class Native
         var progman = FindWindow("Progman", null);
         if (list == IntPtr.Zero && progman != IntPtr.Zero)
             list = FindWindowEx(FindWindowEx(progman, IntPtr.Zero, "SHELLDLL_DefView", null), IntPtr.Zero, "SysListView32", null);
-        if (list == IntPtr.Zero) return -1;
+        if (list == IntPtr.Zero) return null;
 
         int count = (int)SendMessage(list, 0x1004 /* LVM_GETITEMCOUNT */, IntPtr.Zero, IntPtr.Zero);
         int spacing = (int)SendMessage(list, 0x1033 /* LVM_GETITEMSPACING */, IntPtr.Zero, IntPtr.Zero);
-        int cellW = spacing & 0xFFFF;
+        var cell = new Size(spacing & 0xFFFF, spacing >> 16 & 0xFFFF);
         GetWindowThreadProcessId(list, out int pid);
         IntPtr proc = OpenProcess(0x0008 | 0x0010 | 0x0020 /* VM_OPERATION | VM_READ | VM_WRITE */, false, pid);
-        if (proc == IntPtr.Zero) return -1;
+        if (proc == IntPtr.Zero) return null;
         IntPtr mem = VirtualAllocEx(proc, IntPtr.Zero, (IntPtr)8, 0x3000, 0x04);
-        int right = 0;
+        var cells = new List<Rectangle>();
         try
         {
-            if (mem == IntPtr.Zero) return -1;
+            if (mem == IntPtr.Zero) return null;
             var origin = new POINT();
             ClientToScreen(list, ref origin);
             for (int i = 0; i < count; i++)
@@ -201,7 +198,7 @@ internal static class Native
                 if (!ReadProcessMemory(proc, mem, out POINT p, (IntPtr)8, out _)) continue;
                 int x = p.X + origin.X, y = p.Y + origin.Y;
                 if (!mon.Bounds.Contains(x + 1, y + 1)) continue;
-                right = Math.Max(right, x + cellW - mon.Bounds.Left);
+                cells.Add(new Rectangle(new Point(x - mon.Bounds.Left, y - mon.Bounds.Top), cell));
             }
         }
         finally
@@ -209,7 +206,7 @@ internal static class Native
             if (mem != IntPtr.Zero) VirtualFreeEx(proc, mem, IntPtr.Zero, 0x8000);
             CloseHandle(proc);
         }
-        return right;
+        return cells;
     }
 
     public static string ClassOf(IntPtr h)

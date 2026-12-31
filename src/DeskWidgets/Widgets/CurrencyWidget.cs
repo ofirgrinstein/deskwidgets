@@ -14,6 +14,7 @@ internal sealed class CurrencyWidget : Widget
 
     public override string Id => "currency";
     public override string Name => Lang.T("Exchange rates");
+    public override string About => Lang.T("Dollar, euro or pound in your currency");
     public override int Height => 86;
 
     private string Target => Cfg.Currency.Equals("auto", StringComparison.OrdinalIgnoreCase) ? RegionInfo.CurrentRegion.ISOCurrencySymbol : Cfg.Currency.ToUpperInvariant();

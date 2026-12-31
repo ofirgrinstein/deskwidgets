@@ -3,11 +3,11 @@
 The app is a set of small components behind three interfaces.
 
 ```text
-Core/      Widget and Layout (the contract), Canvas (drawing), Scheduler, Config, Lang
+Core/      Widget (the contract), Layout, Arranger and EditSession (where things go), Canvas (drawing), Scheduler, Config, Lang
 Widgets/   one file for each widget: its data, how it is fetched, how it is drawn
 Sources/   one class for each kind of service that tasks come from
-Shell/     windows behind the desktop icons, clicks, tray icon, screens
-Windows/   the Arrange, Connect and New entry windows
+Shell/     windows behind the desktop icons, arranging, clicks, tray icon, screens
+Windows/   the Connect, New entry and widget settings windows
 ```
 
 Widgets do not know each other or the screen they are on. The shell does not know what a widget shows.
@@ -42,11 +42,13 @@ internal sealed class WaterWidget : Widget
 }
 ```
 
-Then add `new WaterWidget()` to `WidgetCatalog.Create` and the two texts to `LangHe.cs`. The widget appears under *Hidden* in the Arrange window.
+Then add `new WaterWidget()` to `WidgetCatalog.Create` and the two texts to `LangHe.cs`. The widget appears under **Add widget**.
 
 - **Coordinates** are written for a right-to-left screen. `Canvas` mirrors them in English, so there is one drawing to write. Pass rectangles through `c.Mirror` only when you draw on `c.G` yourself or place a button that is not full width.
 - **Information from the network**: return a `Job` from `Jobs()`. It runs in the background while the widget is on a screen, and failures are retried with growing pauses. Replace a whole object when it is done, and never change one that `Draw` is reading.
 - **Something local** that changes: override `Tick()`, which runs every few seconds, and return `true` to be repainted.
+- **Settings of its own**: return questions from `Fields` and read the answers with `Setting("key")`. The gear in the arranging mode opens them.
+- **More than one copy**: add the widget to `WidgetCatalog.Templates` instead, and take the id in the constructor. See `StickyWidget`.
 - **`Demo()`** fills in made-up data for screenshots.
 
 If you only want to show text, you may not need code: see [cards](connect.md#cards).
@@ -71,12 +73,13 @@ Be a polite guest: ask rarely, and do not try to get around a site that refuses 
 
 ## A new language
 
-Copy `Core/LangHe.cs`, translate the values and register the table in `Lang.Tables`. Right-to-left follows from the language itself.
+Copy `Core/LangHe.cs`, translate the values and register the table in `Lang.Tables` and `Lang.Choices`. Right-to-left follows from the language itself.
 
 ## Trying it
 
 ```text
 DeskWidgets.exe --render out.png --demo --lang en --screen 1 --size 1920x1080 --scale 1
+DeskWidgets.exe --render arrange.png --demo --arrange move
 ```
 
 Without `--demo` it uses your own settings and real information, so do not publish that picture.

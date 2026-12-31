@@ -11,6 +11,8 @@ namespace DeskWidgets;
 internal static class Lang
 {
     private static readonly Dictionary<string, Dictionary<string, string>> Tables = new() { ["he"] = LangHe.Table };
+    /// <summary>What the user can choose, each in its own words.</summary>
+    public static readonly (string Code, string Name)[] Choices = { ("en", "English"), ("he", "עברית") };
     private static Dictionary<string, string>? _table;
 
     public static string Code { get; private set; } = "en";

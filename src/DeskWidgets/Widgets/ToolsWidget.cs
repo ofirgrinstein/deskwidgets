@@ -24,6 +24,7 @@ internal sealed class ToolsWidget : Widget
 
     public override string Id => "tools";
     public override string Name => Lang.T("Shortcuts");
+    public override string About => Lang.T("Buttons for common actions");
     public override int Width => 300;
     public override int Height => (Cfg.Maintenance ? MaintenanceHeight : 0) + Actions.Length * Step;
 

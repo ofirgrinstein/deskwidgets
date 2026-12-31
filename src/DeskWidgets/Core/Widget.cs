@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,7 +18,13 @@ internal interface IHost
     void Do(Command command);
     /// <summary>Repaints one widget. Safe from any thread.</summary>
     void Redraw(Widget widget);
+    /// <summary>Opens a web address, file or folder that the user entered.</summary>
+    void Open(string target);
 }
+
+/// <summary>A question in the settings window of a widget.</summary>
+internal sealed record Field(string Key, string Label, FieldKind Kind = FieldKind.Text, string Hint = "", string[]? Choices = null, string Default = "");
+internal enum FieldKind { Text, Lines, Date, Picture, Choices }
 
 /// <summary>A clickable area, in the monitor's pixels.</summary>
 internal readonly record struct Hotspot(Rectangle Rect, Action Click);
@@ -40,9 +47,19 @@ internal abstract class Widget
     /// <summary>Name shown to people, already translated.</summary>
     public abstract string Name { get; }
 
+    /// <summary>One line for the Add widgets panel, already translated.</summary>
+    public virtual string About => "";
+
+    /// <summary>What the user can fill in for this widget. The answers are in <see cref="Setting"/>.</summary>
+    public virtual Field[] Fields => Array.Empty<Field>();
+    private Dictionary<string, string>? _demoSettings;
+    protected string Setting(string key, string fallback = "") => (_demoSettings ?? WidgetSettings.Get(Id)).TryGetValue(key, out var v) && v.Length > 0 ? v : fallback;
+    protected string[] SettingLines(string key, string fallback = "") => Setting(key, fallback).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    protected void DemoSettings(params (string key, string value)[] values) => _demoSettings = System.Linq.Enumerable.ToDictionary(values, v => v.key, v => v.value);
+
     /// <summary>Size in units at 100% scale. Small widgets are stacked in one column of 740.</summary>
     public virtual int Width => 320;
-    public virtual int Height => Flow.ColumnHeight;
+    public virtual int Height => (int)Arranger.ColumnHeight;
     /// <summary>A strip along the bottom of the screen instead of a place among the columns.</summary>
     public virtual bool Strip => false;
 
@@ -63,6 +80,12 @@ internal abstract class Widget
 
 internal static class WidgetCatalog
 {
+    /// <summary>Widgets that can be added more than once, each with its own settings. The id is "kind:number".</summary>
+    public static readonly (string Kind, Func<string, Widget> Create)[] Templates =
+    {
+        ("countdown", id => new CountdownWidget(id)), ("photo", id => new PhotoWidget(id)), ("sticky", id => new StickyWidget(id)), ("links", id => new LinksWidget(id)),
+    };
+
     /// <summary>Every widget that exists, whether or not it is on a screen. Instances live as long as the app.</summary>
     public static List<Widget> Create(IHost host)
     {
@@ -70,19 +93,30 @@ internal static class WidgetCatalog
         {
             new ClockWidget(), new WeatherWidget(), new CalendarWidget(), new TasksWidget(), new NewsWidget(), new AiWidget(), new CurrencyWidget(),
             new NotesWidget(), new SystemWidget(), new ToolsWidget(), new PomodoroWidget(), new QuoteWidget(),
+            new AnalogClockWidget(), new WorldClockWidget(), new HabitsWidget(), new ProgressWidget(),
         };
         foreach (var w in all) w.Host = host;
         return all;
     }
 
-    /// <summary>Adds a widget for every new file in the cards folder and drops those whose file is gone. Returns true on a change.</summary>
-    public static bool SyncCards(List<Widget> all, IHost host)
+    /// <summary>Brings the list in line with the cards folder and with widgets.json. Returns true on a change.</summary>
+    public static bool Sync(List<Widget> all, IHost host)
     {
         var files = CardWidget.Files();
-        int removed = all.RemoveAll(w => w is CardWidget c && !files.Contains(c.FilePath));
-        bool added = false;
+        var ids = WidgetSettings.Ids().Where(id => TemplateOf(id) != null).ToList();
+        bool changed = all.RemoveAll(w => w is CardWidget c ? !files.Contains(c.FilePath) : TemplateOf(w.Id) != null && !ids.Contains(w.Id)) > 0;
         foreach (var path in files)
-            if (!all.Exists(w => w is CardWidget c && c.FilePath == path)) { all.Add(new CardWidget(path) { Host = host }); added = true; }
-        return added || removed > 0;
+            if (!all.Exists(w => w is CardWidget c && c.FilePath == path)) { all.Add(new CardWidget(path) { Host = host }); changed = true; }
+        foreach (var id in ids)
+            if (!all.Exists(w => w.Id == id)) { var w = TemplateOf(id)!(id); w.Host = host; all.Add(w); changed = true; }
+        return changed;
     }
+
+    public static Func<string, Widget>? TemplateOf(string id)
+    {
+        int colon = id.IndexOf(':');
+        return colon < 0 ? null : Array.Find(Templates, t => t.Kind == id[..colon]).Create;
+    }
+
+    public static Shape ShapeOf(Widget w) => new(w.Id, w.Width, w.Height, w.Strip);
 }

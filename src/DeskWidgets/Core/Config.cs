@@ -51,16 +51,42 @@ internal sealed class Config
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { Log.Write("config: " + ex.Message); }
         Lang.Set(c.Language);
+        c.TranslateNews();
         try { if (!File.Exists(NotesPath)) File.WriteAllText(NotesPath, Lang.T("Edit this note from the tray icon") + "\n"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("notes: " + ex.Message); }
         return c;
+    }
+
+    /// <summary>Feeds that were never changed follow the language. A list of the user's own stays as it is.</summary>
+    internal void TranslateNews()
+    {
+        static string Print(Config c) => string.Join('\n', System.Linq.Enumerable.Select(c.Sections, s => s.Title + "|" + s.Popular + "|" + s.Items + "|" + string.Join('|', s.Feeds)));
+        Config wanted = new(), other = new();
+        wanted.Read(Lang.Code == "he" ? DefaultConfig.He : DefaultConfig.En);
+        other.Read(Lang.Code == "he" ? DefaultConfig.En : DefaultConfig.He);
+        if (Print(this) != Print(other)) return;
+        Sections.Clear();
+        Sections.AddRange(wanted.Sections);
+    }
+
+    /// <summary>Changes only the language in config.json, so the user's comments stay.</summary>
+    public static void SaveLanguage(string code) => File.WriteAllText(ConfigPath, WithLanguage(File.Exists(ConfigPath) ? File.ReadAllText(ConfigPath) : "{ }", code));
+
+    internal static string WithLanguage(string json, string code)
+    {
+        // Not inside a comment: only when the line starts with it, or right after the opening brace.
+        var known = new System.Text.RegularExpressions.Regex("(?m)^(\\s*\\{?\\s*\"language\"\\s*:\\s*\")[^\"]*");
+        if (known.IsMatch(json)) return known.Replace(json, m => m.Groups[1].Value + code, 1);
+        int brace = json.IndexOf('{');
+        bool empty = json[(brace + 1)..].Trim() == "}";
+        return json[..(brace + 1)] + "\n  \"language\": \"" + code + "\"" + (empty ? "\n" : ",") + json[(brace + 1)..];
     }
 
     /// <summary>Latest change to any settings file.</summary>
     public static DateTime StampOf()
     {
         var last = default(DateTime);
-        foreach (var path in new[] { ConfigPath, Layout.FilePath, SourceList.FilePath })
+        foreach (var path in new[] { ConfigPath, Layout.FilePath, SourceList.FilePath, WidgetSettings.FilePath })
         {
             var t = File.GetLastWriteTimeUtc(path); // A missing file gives a fixed old date, not an error.
             if (t > last) last = t;

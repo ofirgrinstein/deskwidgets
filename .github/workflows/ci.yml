@@ -19,7 +19,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory shots | Out-Null
-          foreach ($lang in 'en', 'he') { foreach ($screen in 1, 2) {
+          foreach ($lang in 'en', 'he') { foreach ($screen in 1, 2, 3) {
             $p = Start-Process dist/app/DeskWidgets.exe -Wait -PassThru -ArgumentList "--render shots/$lang$screen.png --demo --lang $lang --screen $screen"
             if ($p.ExitCode -ne 0 -or -not (Test-Path "shots/$lang$screen.png")) { throw "render failed: $lang $screen" }
           } }

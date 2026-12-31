@@ -21,6 +21,7 @@ internal sealed class TasksWidget : Widget
 
     public override string Id => "tasks";
     public override string Name => Lang.T("Tasks");
+    public override string About => Lang.T("Deadlines from connected services");
     public override int Width => 360;
     public override int Height => 44 + MaxRows * RowHeight;
     public override bool EveryMinute => true; // A deadline that has passed leaves the list.

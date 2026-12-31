@@ -13,12 +13,12 @@ internal sealed class Wall : NativeWindow, IDisposable
     /// <summary>Something changed while this screen was covered: repaint all of it once it shows again.</summary>
     public bool Stale;
 
-    public Wall(IntPtr host, Native.Monitor mon, IReadOnlyList<Widget> widgets, Config cfg, float zoom)
+    public Wall(IntPtr host, Native.Monitor mon, IReadOnlyList<Widget> widgets, IEnumerable<Spot> spots, Config cfg)
     {
         Monitor = mon;
         var origin = new Native.POINT { X = mon.Bounds.X, Y = mon.Bounds.Y };
         Native.MapWindowPoints(IntPtr.Zero, host, ref origin, 1);
-        Renderer = new Renderer(mon.Bounds.Size, new Rectangle(mon.Work.X - mon.Bounds.X, mon.Work.Y - mon.Bounds.Y, mon.Work.Width, mon.Work.Height), mon.Scale, cfg, widgets, zoom, Native.IconRight(mon));
+        Renderer = new Renderer(mon.Bounds.Size, new Rectangle(mon.Work.X - mon.Bounds.X, mon.Work.Y - mon.Bounds.Y, mon.Work.Width, mon.Work.Height), mon.Scale, cfg, widgets, spots);
         CreateHandle(new CreateParams
         {
             Caption = "DeskWidgetsWall",

@@ -16,6 +16,7 @@ internal sealed class ClockWidget : Widget
 
     public override string Id => "clock";
     public override string Name => Lang.T("Clock");
+    public override string About => Lang.T("Time and date");
     public override int Width => 450;
     public override int Height => Cfg.Shabbat ? 420 : 290;
     public override bool EveryMinute => true;

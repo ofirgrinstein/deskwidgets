@@ -100,11 +100,12 @@ internal sealed class Canvas
         y += S(29);
     }
 
-    public void Bar(ref float y, double percent)
+    /// <param name="color">Null for a gauge that warns when it is nearly full.</param>
+    public void Bar(ref float y, double percent, Color? color = null)
     {
         float h = Math.Max(2, S(4)), w = (float)(R.Width * Math.Clamp(percent, 0, 100) / 100);
         using var track = new SolidBrush(Faint);
-        using var fill = new SolidBrush(percent >= 90 ? Bad : percent >= 75 ? Warn : Cfg.Accent);
+        using var fill = new SolidBrush(color ?? (percent >= 90 ? Bad : percent >= 75 ? Warn : Cfg.Accent));
         G.FillRectangle(track, R.Left, y, R.Width, h);
         G.FillRectangle(fill, Mirror(new RectangleF(R.Right - w, y, w, h)));
         y += S(16);

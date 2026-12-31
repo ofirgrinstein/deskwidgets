@@ -9,11 +9,11 @@
 DeskWidgets shows your assignments from Moodle or Canvas next to your calendar, the weather, news and more. It sits on the desktop itself, so there is no window to open and nothing in the way of your work.
 
 - **Assignments from your university.** Moodle, Canvas, Blackboard, Brightspace, Todoist, or any calendar link, in one list by due date.
-- **Build your own screen.** Drag widgets into any order, move them between monitors, hide what you do not need.
+- **Build your own screen, on the screen.** Drag the widgets themselves, change their size, hide or add. You see the result as you go, and nothing changes until you save.
 - **Your own widgets without code.** Drop a text or JSON file in a folder and it becomes a card.
 - **Light.** One small native program. No embedded browser, no extra libraries, and it rests while a full-screen window covers it.
 - **Private.** No account and no tracking. [What leaves your computer](docs/privacy.md) is one short table.
-- **English and Hebrew**, each in its own direction.
+- **English and Hebrew**, each in its own direction. Switch with one click.
 
 ![News, AI services, exchange rates, notes, system and shortcuts](docs/images/en2.png)
 
@@ -41,8 +41,29 @@ scripts\install.cmd
 Everything starts from the round clock icon in the tray, near the Windows clock.
 
 1. **Connect services**: choose Moodle, Canvas or another service, and paste its calendar link. [Where to find each link](docs/connect.md).
-2. **Arrange widgets**: drag to change order or screen.
-3. **Text size**: larger or smaller, separately for each monitor.
+2. **Arrange widgets**: put everything where you want it, on the desktop itself.
+
+## Arranging
+
+![A widget is dragged to a new place and the others make room](docs/images/arrange-en.png)
+
+Choose **Arrange widgets**. The desktop stays as it is, and every widget can now be moved.
+
+| To | Do this |
+| --- | --- |
+| Move | Drag. Other widgets make room, and lines show when edges are aligned. Hold Alt to place freely |
+| Move to another monitor | Drag it there |
+| Change size | Drag the corner, or turn the mouse wheel over the selected widget |
+| Hide | × on the widget, or Delete |
+| Change what it shows | The gear, or a double click, on widgets that have settings |
+| Add | **Add widget**, then click a widget or drag it to its place |
+| Let the app arrange | **Tidy up**: everything is balanced beside your icons |
+| Change the language | The button with the name of the other language |
+| Finish | **Save** (Enter) or **Cancel** (Esc). Ctrl+Z undoes one step |
+
+The arrow keys move the selected widget, and Tab selects the next one. A screen that you never arranged by hand is balanced again whenever a widget joins or leaves it.
+
+![The Add widget panel](docs/images/add-en.png)
 
 ## The widgets
 
@@ -58,15 +79,28 @@ Everything starts from the round clock icon in the tray, near the Windows clock.
 | Notes | The first lines of a text file |
 | System | Processor, memory, disk, network, battery |
 | Shortcuts | New task, new event, arrange, connect |
-| Pomodoro timer | Focus rounds and breaks, with Do Not Disturb. Hidden at first |
 | Sentence of the day | One line along the bottom. `quotes.txt` replaces the built-in ones |
 | Cards | Anything you or a script writes to a file |
+
+These wait under **Add widget**. The last four can be added more than once:
+
+| Widget | Shows |
+| --- | --- |
+| Pomodoro timer | Focus rounds and breaks, with Do Not Disturb |
+| Round clock | A classic clock face |
+| World clock | The time in up to five cities |
+| Habits | A daily tick, and the last seven days |
+| Time progress | How much of the day, week, month and year has passed |
+| Countdown | Days left until a date |
+| Sticky note | Free text on a coloured note |
+| Links | Buttons for sites, files and folders |
+| Picture | A picture from your computer |
 
 Cities, currency, news feeds, colours and optional parts are in **Edit settings**. Each setting is explained in the file, and changes apply when you save.
 
 ## Good to know
 
-- Widgets are drawn *behind* the icons. If icons cover them, move the icons or use **Largest text that fits**.
+- Widgets are drawn *behind* the icons. If icons cover them, move the icons or choose **Tidy up**.
 - It uses an undocumented but common way to draw behind desktop icons, so a Windows update can break it until the app is updated.
 - Other programs that replace the wallpaper, such as Wallpaper Engine, use the same place. Run one at a time.
 - The Do Not Disturb button also relies on an undocumented part of Windows. When it fails, the Windows settings page opens instead.

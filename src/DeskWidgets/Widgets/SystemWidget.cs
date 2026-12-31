@@ -20,6 +20,7 @@ internal sealed class SystemWidget : Widget
 
     public override string Id => "system";
     public override string Name => Lang.T("System");
+    public override string About => Lang.T("Processor, memory, disk and network");
     public override int Width => 300;
     public override int Height => 316;
 

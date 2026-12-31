@@ -58,7 +58,7 @@ Any program can write this file. There is an example in [examples/tasks-from-scr
 
 ## Cards
 
-To show something that is not a task, put a `.txt` or `.json` file in the `cards` folder. It becomes a widget within seconds, waiting under *Hidden* in the **Arrange widgets** window.
+To show something that is not a task, put a `.txt` or `.json` file in the `cards` folder. It becomes a widget within seconds, waiting under **Arrange widgets** > **Add widget**.
 
 ```text
 Shopping

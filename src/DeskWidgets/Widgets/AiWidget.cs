@@ -21,6 +21,7 @@ internal sealed class AiWidget : Widget
 
     public override string Id => "ai";
     public override string Name => Lang.T("AI services");
+    public override string About => Lang.T("Are Claude and ChatGPT working?");
     public override int Height => 115 + (Cfg.ClaudeUsage ? 70 : 0) + (Cfg.CodexUsage ? 96 : 0);
 
     public override IEnumerable<Job> Jobs()

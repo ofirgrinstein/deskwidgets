@@ -18,6 +18,7 @@ internal sealed class WeatherWidget : Widget
 
     public override string Id => "weather";
     public override string Name => Lang.T("Weather");
+    public override string About => Lang.T("Now and the next four days");
     public override int Width => 370;
     public override int Height => 410;
 

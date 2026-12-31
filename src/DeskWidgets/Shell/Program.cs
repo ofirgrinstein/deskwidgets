@@ -38,6 +38,7 @@ internal static class Program
         using var single = new Mutex(true, @"Local\DeskWidgets", out bool first);
         if (!first) return 0;
         using var controller = new Controller();
+        if (args.Contains("--arrange")) controller.Do(Command.Arrange);
         Application.Run();
         return 0;
     }
@@ -74,7 +75,7 @@ internal static class Program
 
     /// <summary>
     /// Writes one screen to a PNG without touching the desktop.
-    /// --render out.png [--size 1920x1080] [--scale 1.25] [--screen 1] [--lang en] [--demo]
+    /// --render out.png [--size 1920x1080] [--scale 1.25] [--screen 1] [--lang en] [--demo [--arrange move|add]]
     /// --demo uses made-up data and the built-in settings: nothing personal can appear, and nothing is fetched.
     /// </summary>
     private static int RenderToFile(string[] args, string path)
@@ -86,22 +87,23 @@ internal static class Program
 
         if (args.Contains("--demo"))
         {
+            if (Value(args, "--arrange") is { } pose) { Editor.SavePicture(path, size, scale, screen, Value(args, "--lang") ?? "en", pose == "add"); return 0; }
             Preview.Save(path, size, scale, screen, Value(args, "--lang") ?? "en");
             return 0;
         }
         var cfg = Config.Load();
         var host = new Preview(cfg);
         var all = WidgetCatalog.Create(host);
-        WidgetCatalog.SyncCards(all, host);
-        var ids = Layout.Load().ElementAtOrDefault(screen) ?? new List<string>();
-        var shown = ids.Select(id => all.Find(w => w.Id == id)).OfType<Widget>().ToList();
+        WidgetCatalog.Sync(all, host);
+        var layout = Layout.Load().ElementAtOrDefault(screen) ?? new ScreenLayout();
+        var shown = layout.Items.Select(i => all.Find(w => w.Id == i.Id)).OfType<Widget>().ToList();
         var jobs = new Scheduler(_ => { });
         jobs.Use(shown, true);
         jobs.RunAllOnce().GetAwaiter().GetResult();
         foreach (var w in shown) w.Tick();
         Thread.Sleep(600);
         foreach (var w in shown) w.Tick();
-        Preview.Draw(path, size, scale, cfg, shown);
+        Preview.Draw(path, size, scale, cfg, all, layout);
         return 0;
     }
 }

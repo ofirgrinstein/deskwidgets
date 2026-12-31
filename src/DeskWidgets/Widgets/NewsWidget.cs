@@ -20,6 +20,7 @@ internal sealed class NewsWidget : Widget
 
     public override string Id => "news";
     public override string Name => Lang.T("News");
+    public override string About => Lang.T("Headlines from the feeds you choose");
     public override int Width => 610;
 
     public override IEnumerable<Job> Jobs() { yield return new("news", TimeSpan.FromMinutes(30), Fetch); }

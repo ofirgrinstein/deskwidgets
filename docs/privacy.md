@@ -25,9 +25,9 @@ Everything is in `%LOCALAPPDATA%\DeskWidgets`:
 | File | Content |
 | --- | --- |
 | `sources.json` | Links of connected services. **Treat it like a password file.** |
-| `config.json`, `layout.json` | Settings and widget order |
+| `config.json`, `layout.json`, `widgets.json` | Settings, places, and what you typed in widgets |
 | `tasks-cache.json`, `my-assignments.txt`, `tasks-done.txt` | Your tasks |
-| `notes.txt`, `cards\` | Your note and cards |
+| `notes.txt`, `habits.txt`, `cards\` | Your note, habits and cards |
 | `log.txt` | Errors. Links are never written to it |
 
 Ticking a task changes only your own list. No service is told.

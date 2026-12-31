@@ -18,16 +18,19 @@ internal sealed class QuoteWidget : Widget
         "Do the difficult part first.", "Small habits, big results.",
     };
     private DateTime _day;
-    private string _today = "";
+    private string _today = "", _language = "";
 
     public override string Id => "quote";
     public override string Name => Lang.T("Sentence of the day");
+    public override string About => Lang.T("One line a day");
     public override bool Strip => true;
+    public override int Width => 1000;
+    public override int Height => 76;
 
     private string Today()
     {
-        if (_day == DateTime.Today) return _today;
-        _day = DateTime.Today;
+        if (_day == DateTime.Today && _language == Lang.Code) return _today;
+        _day = DateTime.Today; _language = Lang.Code;
         var list = BuiltIn.Select(Lang.T).ToArray();
         try
         {

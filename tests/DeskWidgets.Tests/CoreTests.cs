@@ -36,7 +36,7 @@ public class LayoutTests
 {
     [Fact]
     public void A_widget_appears_once() =>
-        Assert.Equal(new[] { "a,b", "c" }, Layout.Parse("""{ "screens": [ ["a","b","a"], ["b","c", 5] ] }""").Select(s => string.Join(',', s)));
+        Assert.Equal(new[] { "a,b", "c" }, Layout.Parse("""{ "screens": [ ["a","b","a"], ["b","c", 5] ] }""").Select(s => string.Join(',', s.Items.Select(i => i.Id))));
 
     [Theory]
     [InlineData(1, "a,b,c")]
@@ -44,17 +44,8 @@ public class LayoutTests
     [InlineData(4, "a|b|c|")]
     public void Widgets_of_missing_screens_move_to_the_last(int monitors, string expected)
     {
-        var screens = new List<List<string>> { new() { "a" }, new() { "b" }, new() { "c" } };
-        Assert.Equal(expected, string.Join('|', Layout.ForMonitors(screens, monitors).Select(s => string.Join(',', s))));
-    }
-
-    [Fact]
-    public void Small_neighbours_share_a_column_and_rows_wrap()
-    {
-        var rows = Flow.Rows(new[] { (300, 300), (320, 400), (300, 740), (300, 740) }, 700);
-        Assert.Equal(new[] { 2, 1 }, rows.Select(r => r.Count));
-        Assert.Equal(new[] { 0, 1 }, rows[0][0].Items);
-        Assert.Equal(320, rows[0][0].Width);
+        var screens = new List<ScreenLayout> { new("a"), new("b"), new("c") };
+        Assert.Equal(expected, string.Join('|', Layout.ForMonitors(screens, monitors).Select(s => string.Join(',', s.Items.Select(i => i.Id)))));
     }
 
     [Fact]
@@ -62,7 +53,7 @@ public class LayoutTests
     {
         var all = WidgetCatalog.Create(new Preview(new Config()));
         Assert.Equal(all.Count, all.Select(w => w.Id).Distinct().Count());
-        foreach (var id in Layout.Default.SelectMany(s => s)) Assert.Contains(all, w => w.Id == id);
+        foreach (var id in Layout.Default().SelectMany(s => s.Items).Select(i => i.Id)) Assert.Contains(all, w => w.Id == id);
         foreach (var w in all) w.Demo(); // Demo data must not need the network or a desktop.
     }
 }

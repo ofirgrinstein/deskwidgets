@@ -13,6 +13,7 @@ internal sealed class NotesWidget : Widget
 
     public override string Id => "notes";
     public override string Name => Lang.T("For today");
+    public override string About => Lang.T("The first lines of your note");
     public override int Height => 44 + Lines * 28;
 
     public override bool Tick()

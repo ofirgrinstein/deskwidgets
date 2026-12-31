@@ -37,6 +37,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
     private Alert? _alert;
     private Process? _maintenance;
     private readonly Dictionary<Command, Form> _dialogs = new();
+    private Editor? _editor;
 
     public Config Config { get; private set; }
     public Web Web { get; }
@@ -46,7 +47,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         Config = Config.Load();
         Web = new Web(() => Config);
         _all = WidgetCatalog.Create(this);
-        WidgetCatalog.SyncCards(_all, this);
+        WidgetCatalog.Sync(_all, this);
         Pomodoro.DoNotDisturb = Native.DoNotDisturb();
         CreateHandle(new CreateParams { Caption = Program.ControllerTitle, Style = Native.WS_POPUP, ExStyle = Native.WS_EX_TOOLWINDOW });
         _jobs = new Scheduler(w => Post(() => { Repaint(w); SyncButtons(); }));
@@ -73,7 +74,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
     {
         switch (command)
         {
-            case Command.Arrange: Open(command, () => new ArrangeDialog(Config.Accent, _all, Layout.Load(), Native.Monitors().Count)); break;
+            case Command.Arrange: StartEditor(); break;
             case Command.Connect: Open(command, () => new SourcesDialog(Config.Accent)); break;
             case Command.NewEvent: Open(command, () => new EntryDialog(Config.Accent)); break;
             case Command.NewTask: Open(command, () => new EntryDialog(Config.Accent, true), () => { Repaint(_all.OfType<TasksWidget>().First()); SyncButtons(); }); break;
@@ -104,7 +105,53 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         form.Activate();
     }
 
+    public void Open(string target) => Launch(target);
+
+    // ---- arranging on the desktop --------------------------------------------------------------------------------
+
+    private void StartEditor()
+    {
+        if (_editor != null) return;
+        var monitors = SortedMonitors();
+        if (monitors.Count == 0) return;
+        _editor = new Editor(this, _all, monitors, Layout.Load(), EndEditor, widgets => { _jobs.Use(widgets, false); _jobs.Tick(); foreach (var w in widgets) TickSafely(w); });
+    }
+
+    private void EndEditor(List<ScreenLayout>? result, string? language)
+    {
+        var editor = _editor;
+        if (editor == null) return;
+        _editor = null;
+        bool saved = false;
+        if (result != null)
+            try { WidgetSettings.Save(); Layout.Save(result); saved = true; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("save layout: " + ex.Message); }
+        if (!saved) WidgetSettings.Reload();
+        if (language != null) WriteLanguage(language);
+        // The desktop is ready before the windows above it go away, so nothing flashes.
+        Config = Config.Load();
+        WidgetCatalog.Sync(_all, this);
+        Attach(language != null);
+        _jobs.Tick();
+        editor.Dispose();
+    }
+
+    private static void WriteLanguage(string code)
+    {
+        try { Config.SaveLanguage(code); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("language: " + ex.Message); }
+    }
+
     // ---- screens -------------------------------------------------------------------------------------------------
+
+    /// <summary>The first list goes to the largest screen as seen after scaling; "swap" turns the order around.</summary>
+    private static List<Native.Monitor> SortedMonitors()
+    {
+        var monitors = Native.Monitors();
+        monitors.Sort((a, b) => (b.Bounds.Width * b.Bounds.Height / (b.Scale * b.Scale)).CompareTo(a.Bounds.Width * a.Bounds.Height / (a.Scale * a.Scale)));
+        if (monitors.Count > 1 && File.Exists(SwapPath)) monitors.Reverse();
+        return monitors;
+    }
 
     /// <summary>Builds the walls again: at start, and after any change to screens, settings or layout.</summary>
     private void Attach(bool restartJobs)
@@ -116,25 +163,29 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         _desktop = Native.FindWallpaperHost();
         if (_desktop == IntPtr.Zero) { Log.Write("wallpaper host not found"); return; }
 
-        var monitors = Native.Monitors();
-        // The first list goes to the largest screen as seen after scaling; "swap" turns the order around.
-        monitors.Sort((a, b) => (b.Bounds.Width * b.Bounds.Height / (b.Scale * b.Scale)).CompareTo(a.Bounds.Width * a.Bounds.Height / (a.Scale * a.Scale)));
-        if (monitors.Count > 1 && File.Exists(SwapPath)) monitors.Reverse();
+        var monitors = SortedMonitors();
+        if (_editor != null && !_editor.SameMonitors(monitors)) Post(() => _editor?.Abort());
         if (monitors.Count == 0) return;
         var screens = Layout.ForMonitors(Layout.Load(), monitors.Count);
         _shown = new();
         for (int i = 0; i < monitors.Count; i++)
         {
-            var widgets = screens[i].Select(id => _all.Find(w => w.Id == id)).OfType<Widget>().Distinct().ToList();
+            var screen = Editor.ScreenFor(monitors[i], Zoom.Get(i), Config);
+            var spots = Arranger.Place(screens[i], id => _all.Find(w => w.Id == id) is { } w ? WidgetCatalog.ShapeOf(w) : null, screen.Size, screen.IconSpace, screen.Zoom, Lang.Rtl);
+            var widgets = spots.ConvertAll(s => _all.Find(w => w.Id == s.Id)!);
             _shown.AddRange(widgets);
-            _walls.Add(new Wall(_desktop, monitors[i], widgets, Config, Zoom.Get(i)));
+            _walls.Add(new Wall(_desktop, monitors[i], widgets, spots, Config));
         }
         _jobs.Use(_shown, restartJobs);
         foreach (var w in _shown) TickSafely(w);
         SyncButtons();
     }
 
-    private void Repaint(Widget widget) { foreach (var w in _walls) if (w.Stale || Covered(w)) w.Stale = true; else w.Invalidate(widget); }
+    private void Repaint(Widget widget)
+    {
+        _editor?.Refresh(widget);
+        foreach (var w in _walls) if (w.Stale || Covered(w)) w.Stale = true; else w.Invalidate(widget);
+    }
 
     /// <summary>
     /// True when the active window covers this whole monitor. SHQueryUserNotificationState is not usable here: it also
@@ -208,8 +259,8 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         ScheduleClock();
         // A new day changes the month grid and every "today"/"tomorrow" label.
         if (_shownDay != DateTime.Today) { _shownDay = DateTime.Today; _jobs.ForceAll(); foreach (var w in _walls) w.Stale = true; }
-        if (!AnyVisible()) return;
-        foreach (var w in _shown) if (w.EveryMinute) Repaint(w);
+        if (!AnyVisible() && _editor == null) return;
+        foreach (var w in _editor?.Session.Screens.SelectMany(s => s.Items).Select(i => i.Widget).ToList() ?? _shown) if (w.EveryMinute) Repaint(w);
         SyncButtons(); // A deadline that passed moves the rows and their buttons.
     }
 
@@ -221,12 +272,13 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         foreach (var t in _targets) t.Window.RestoreIfMinimized();
         // Explorer can drop the window behind the icons (restart, crash): rebuild instead of staying blank.
         if (_desktop == IntPtr.Zero || !Native.IsWindow(_desktop) || _walls.Exists(w => !w.Alive)) Attach(false);
+        if (_editor != null) return; // Settings and new files are picked up when it closes.
         ReloadIfChanged();
         if (!AnyVisible()) return;
         if (OnBattery() && _tick % 3 != 0) return; // A third of the work on battery.
 
         _jobs.Tick();
-        if (WidgetCatalog.SyncCards(_all, this)) { Attach(false); return; }
+        if (WidgetCatalog.Sync(_all, this)) { Attach(false); return; }
         foreach (var w in _shown) if (TickSafely(w)) Repaint(w);
     }
 
@@ -243,11 +295,14 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
 
     private void ReloadIfChanged()
     {
+        if (_editor != null) return;
         DateTime stamp;
         try { stamp = Config.StampOf(); } catch (IOException) { return; }
         if (stamp == Config.Stamp) return;
         Log.Trace("settings reloaded");
         Config = Config.Load();
+        WidgetSettings.Reload();
+        WidgetCatalog.Sync(_all, this);
         Attach(true);
         _jobs.Tick();
         StartMetricsTimer();
@@ -385,9 +440,11 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         Item(menu.Items, "Edit the note", () => Launch("notepad.exe", Config.NotesPath));
         menu.Items.Add(new ToolStripSeparator());
         int screens = Math.Clamp(Native.Monitors().Count, 1, Layout.MaxScreens);
+        var layouts = Layout.Load();
         for (int i = 0; i < screens; i++)
         {
             int screen = i;
+            if (i < layouts.Count && !layouts[i].Auto) continue; // Arranged by hand: each widget has its own size there.
             var size = new ToolStripMenuItem(Lang.T("Text size, screen {0}", i + 1));
             Item(size.DropDownItems, "Larger", () => { Zoom.Change(screen, 0.1f); Attach(false); });
             Item(size.DropDownItems, "Smaller", () => { Zoom.Change(screen, -0.1f); Attach(false); });
@@ -396,6 +453,10 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         }
         Item(menu.Items, "Largest text that fits", () => Do(Command.FitScreens));
         if (screens > 1) Item(menu.Items, "Swap screens", () => Do(Command.SwapScreens));
+        var languages = new ToolStripMenuItem(Lang.Code == "en" ? "Language" : Lang.T("Language") + " (Language)"); // Readable to someone who does not know the current one.
+        foreach (var (code, name) in Lang.Choices)
+            languages.DropDownItems.Add(new ToolStripMenuItem(name, null, (_, _) => Post(() => { if (_editor != null) return; WriteLanguage(code); ReloadIfChanged(); })) { Checked = code == Lang.Code });
+        menu.Items.Add(languages);
         Item(menu.Items, "Edit settings", () => Launch("notepad.exe", Config.ConfigPath));
         Item(menu.Items, "Open the settings folder", () => Launch(Config.Dir));
         menu.Items.Add(new ToolStripSeparator());

@@ -16,6 +16,7 @@ internal sealed class CalendarWidget : Widget
 
     public override string Id => "calendar";
     public override string Name => Lang.T("Calendar");
+    public override string About => Lang.T("The month and your coming events");
     public override int Width => 420;
     public override int Height => 620;
 

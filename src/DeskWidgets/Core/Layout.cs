@@ -1,91 +1,107 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 
 namespace DeskWidgets;
 
-/// <summary>Which widgets are on which screen, and in what order. Saved in layout.json as lists of widget ids.</summary>
+/// <summary>
+/// One widget on a screen. X, Y and Width are in units at 100% scale from the corner of the usable screen area, and
+/// matter only on a screen that was arranged by hand. Scale is the widget's own size.
+/// </summary>
+internal sealed record Placement(string Id, float Scale = 1, float X = 0, float Y = 0, float Width = 0);
+
+/// <summary>The widgets of one screen: in order and placed by the app (Auto), or exactly where the user put them.</summary>
+internal sealed class ScreenLayout
+{
+    public bool Auto = true;
+    /// <summary>Screen size the positions were made for. On another size they are adapted in proportion.</summary>
+    public SizeF Size;
+    public List<Placement> Items = new();
+
+    public ScreenLayout() { }
+    public ScreenLayout(params string[] ids) { Items = ids.Select(id => new Placement(id)).ToList(); }
+    public ScreenLayout Clone() => new() { Auto = Auto, Size = Size, Items = new(Items) };
+}
+
+/// <summary>Saved in layout.json.</summary>
 internal static class Layout
 {
     public const int MaxScreens = 4;
+    public const float MinScale = 0.2f, MaxScale = 2.5f;
     public static readonly string FilePath = Path.Combine(Config.Dir, "layout.json");
 
-    public static readonly string[][] Default =
+    public static List<ScreenLayout> Default() => new()
     {
-        new[] { "clock", "weather", "calendar", "tasks", "quote" },
-        new[] { "news", "ai", "currency", "notes", "system", "tools" },
+        new("clock", "weather", "calendar", "tasks", "quote"),
+        new("news", "ai", "currency", "notes", "system", "tools"),
     };
 
-    public static List<List<string>> Load()
+    public static List<ScreenLayout> Load()
     {
-        try
-        {
-            if (File.Exists(FilePath)) return Parse(File.ReadAllText(FilePath));
-        }
+        try { if (File.Exists(FilePath)) return Parse(File.ReadAllText(FilePath)); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { Log.Write("layout: " + ex.Message); }
-        return Default.Select(s => s.ToList()).ToList();
+        return Default();
     }
 
-    internal static List<List<string>> Parse(string json)
+    internal static List<ScreenLayout> Parse(string json)
     {
         using var doc = JsonDocument.Parse(json, Config.Relaxed);
-        var screens = new List<List<string>>();
+        var screens = new List<ScreenLayout>();
         var seen = new HashSet<string>(); // A widget has one place: a repeated id is ignored.
-        if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("screens", out var list) && list.ValueKind == JsonValueKind.Array)
-            foreach (var s in list.EnumerateArray().Take(MaxScreens))
-                screens.Add(s.ValueKind != JsonValueKind.Array ? new() : s.EnumerateArray()
-                    .Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!).Where(seen.Add).ToList());
+        if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("screens", out var list) || list.ValueKind != JsonValueKind.Array) return screens;
+        foreach (var s in list.EnumerateArray().Take(MaxScreens))
+        {
+            var screen = new ScreenLayout();
+            screens.Add(screen);
+            var items = s; // A plain list of ids is an automatic screen.
+            if (s.ValueKind == JsonValueKind.Object)
+            {
+                screen.Size = new SizeF((float)Config.Num(s, "width", 0, 0, 20000), (float)Config.Num(s, "height", 0, 0, 20000));
+                screen.Auto = screen.Size.Width < 1 || screen.Size.Height < 1;
+                if (!s.TryGetProperty("widgets", out items)) continue;
+            }
+            if (items.ValueKind != JsonValueKind.Array) continue;
+            foreach (var e in items.EnumerateArray())
+            {
+                string id = e.ValueKind == JsonValueKind.String ? e.GetString()! : Config.Str(e, "id");
+                if (id.Length == 0 || !seen.Add(id)) continue;
+                float N(string name, double fallback, double min, double max) => e.ValueKind == JsonValueKind.Object ? (float)Config.Num(e, name, fallback, min, max) : (float)fallback;
+                screen.Items.Add(new Placement(id, N("scale", 1, MinScale, MaxScale), N("x", 0, 0, 20000), N("y", 0, 0, 20000), N("width", 0, 0, 20000)));
+            }
+        }
         return screens;
     }
 
-    public static void Save(List<List<string>> screens)
+    internal static string ToJson(IEnumerable<ScreenLayout> screens)
+    {
+        static double R(float v) => Math.Round(v, 2);
+        return JsonSerializer.Serialize(new
+        {
+            screens = screens.Select(s => s.Auto
+                ? (object)new { widgets = s.Items.Select(i => new { id = i.Id, scale = R(i.Scale) }) }
+                : new { width = R(s.Size.Width), height = R(s.Size.Height), widgets = s.Items.Select(i => new { id = i.Id, scale = R(i.Scale), x = R(i.X), y = R(i.Y), width = R(i.Width) }) }),
+        }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+    }
+
+    public static void Save(IEnumerable<ScreenLayout> screens)
     {
         Directory.CreateDirectory(Config.Dir);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(new Dictionary<string, List<List<string>>> { ["screens"] = screens }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        File.WriteAllText(FilePath, ToJson(screens));
     }
 
-    /// <summary>One list per connected monitor. Screens that are not connected move to the last monitor, so nothing is lost.</summary>
-    public static List<List<string>> ForMonitors(List<List<string>> screens, int monitors)
+    /// <summary>
+    /// One layout per connected monitor. Widgets of a screen that is not connected join the last monitor when it is
+    /// arranged automatically. A screen arranged by hand is left as it is, and they wait for their screen.
+    /// </summary>
+    public static List<ScreenLayout> ForMonitors(List<ScreenLayout> screens, int monitors)
     {
-        var result = new List<List<string>>();
-        for (int i = 0; i < monitors; i++) result.Add(i < screens.Count ? new(screens[i]) : new());
-        for (int i = monitors; i < screens.Count; i++) result[monitors - 1].AddRange(screens[i]);
+        var result = new List<ScreenLayout>();
+        for (int i = 0; i < monitors; i++) result.Add(i < screens.Count ? screens[i].Clone() : new());
+        if (monitors > 0 && result[^1].Auto)
+            for (int i = monitors; i < screens.Count; i++) result[^1].Items.AddRange(screens[i].Items.Select(p => new Placement(p.Id, p.Scale)));
         return result;
     }
-}
-
-/// <summary>Places widgets: small neighbours share a column, columns fill a row, rows wrap.</summary>
-internal static class Flow
-{
-    public const int ColumnHeight = 740, ColumnGap = 45, StackGap = 24, RowGap = 40;
-
-    public sealed class Column { public readonly List<int> Items = new(); public int Width, Height; }
-
-    public static List<List<Column>> Rows(IReadOnlyList<(int width, int height)> sizes, float available)
-    {
-        var columns = new List<Column>();
-        for (int i = 0; i < sizes.Count; i++)
-        {
-            var (w, h) = sizes[i];
-            var last = columns.Count > 0 ? columns[^1] : null;
-            if (last == null || last.Height + StackGap + h > ColumnHeight) { columns.Add(last = new Column()); last.Height = h; }
-            else last.Height += StackGap + h;
-            last.Items.Add(i);
-            last.Width = Math.Max(last.Width, w);
-        }
-        var rows = new List<List<Column>>();
-        float used = 0;
-        foreach (var c in columns)
-        {
-            if (rows.Count == 0 || used + ColumnGap + c.Width > available) { rows.Add(new()); used = c.Width; }
-            else used += ColumnGap + c.Width;
-            rows[^1].Add(c);
-        }
-        return rows;
-    }
-
-    public static int WidthOf(List<Column> row) => row.Sum(c => c.Width) + (row.Count - 1) * ColumnGap;
-    public static int HeightOf(List<Column> row) => row.Max(c => c.Height);
 }
