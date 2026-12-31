@@ -98,8 +98,6 @@ The designs are drawn at the exact size of the screen, so nothing gets blurred. 
 
 ## Connect your services
 
-<img src="docs/images/connect-en.png" alt="The Connect services window" width="420">
-
 Most services can give you a private calendar link. DeskWidgets reads that link: no password and no sign-in.
 
 1. Right-click the tray icon and choose **Connect services**.
