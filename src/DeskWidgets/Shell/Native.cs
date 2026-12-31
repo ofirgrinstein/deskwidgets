@@ -154,7 +154,7 @@ internal static class Native
         return found;
     }
 
-    [DllImport("user32")] private static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
+    [DllImport("user32")] public static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
     [DllImport("kernel32")] private static extern IntPtr OpenProcess(int access, bool inherit, int pid);
     [DllImport("kernel32")] private static extern IntPtr VirtualAllocEx(IntPtr p, IntPtr addr, IntPtr size, int type, int protect);
     [DllImport("kernel32")] private static extern bool VirtualFreeEx(IntPtr p, IntPtr addr, IntPtr size, int type);

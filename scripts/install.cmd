@@ -19,7 +19,7 @@ if not exist "%SRC%\DeskWidgets.exe" (
 if exist "%ROOT%\app\DeskWidgets.exe" "%ROOT%\app\DeskWidgets.exe" --stop
 ping -n 3 127.0.0.1 >nul
 
-robocopy "%SRC%" "%ROOT%\app" /MIR /NJH /NJS /NFL /NDL /NP >nul
+robocopy "%SRC%" "%ROOT%\app" /MIR /NJH /NJS /NFL /NDL /NP /R:5 /W:2 >nul
 if errorlevel 8 (echo Copy failed & pause & exit /b 1)
 for %%F in (start stop uninstall) do copy /y "%HERE%%%F.cmd" "%ROOT%\%%F.cmd" >nul
 

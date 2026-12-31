@@ -20,8 +20,9 @@ Set-Content "$home1\notes.txt" 'keep me'
 Start-Sleep 6
 Check 'running after an update' (Running $home1)
 Check 'an update keeps the files' ((Get-Content "$home1\notes.txt") -eq 'keep me')
+$watch = [Diagnostics.Stopwatch]::StartNew()
 cmd /c "`"$home1\stop.cmd`""
-Start-Sleep 4
+"stopped in $($watch.ElapsedMilliseconds) ms"
 Check 'stop.cmd' (-not (Running $home1))
 cmd /c "`"$home1\start.cmd`""
 Start-Sleep 4

@@ -21,8 +21,11 @@ internal static class Program
         {
             IntPtr h = Native.FindWindow(null, ControllerTitle);
             if (h == IntPtr.Zero) return 1;
+            Native.GetWindowThreadProcessId(h, out int pid);
             Native.PostMessage(h, Controller.WM_QUIT_APP, IntPtr.Zero, IntPtr.Zero);
-            return 0;
+            // Until it has really ended its files are locked, and a new copy would close at once.
+            try { using var running = System.Diagnostics.Process.GetProcessById(pid); return running.WaitForExit(20000) ? 0 : 2; }
+            catch (ArgumentException) { return 0; } // Already gone.
         }
         if (args.Contains("--locate")) return Locate();
         if (args.Contains("--maintain")) return Maintenance.Run(args.Contains("--dry"));
