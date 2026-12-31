@@ -29,11 +29,14 @@ internal sealed class EditScreen
 /// </summary>
 internal sealed class EditSession
 {
-    private sealed record State(List<(bool Auto, List<(Widget Widget, RectangleF Rect, float Scale)> Items)> Screens, object Settings);
+    private sealed record State(List<(bool Auto, List<(Widget Widget, RectangleF Rect, float Scale)> Items)> Screens, object Settings, object? Extra);
 
     private readonly Func<string, Widget?> _find;
     private readonly List<State> _undo = new();
     private readonly List<ScreenLayout> _away;
+    /// <summary>Choices outside the layout, such as language and background, that undo brings back too.</summary>
+    public Func<object?> ReadExtra = () => null;
+    public Action<object?> WriteExtra = _ => { };
     public readonly List<EditScreen> Screens;
 
     /// <param name="layouts">The saved layout, which may have more screens than are connected now.</param>
@@ -63,7 +66,7 @@ internal sealed class EditSession
     /// <summary>Call before a change, so that it can be undone.</summary>
     public void Remember()
     {
-        _undo.Add(new State(Screens.ConvertAll(s => (s.Auto, s.Items.ConvertAll(i => (i.Widget, i.Rect, i.Scale)))), WidgetSettings.Snapshot()));
+        _undo.Add(new State(Screens.ConvertAll(s => (s.Auto, s.Items.ConvertAll(i => (i.Widget, i.Rect, i.Scale)))), WidgetSettings.Snapshot(), ReadExtra()));
         if (_undo.Count > 100) _undo.RemoveAt(1); // The first one stays: it says that something changed.
     }
 
@@ -87,6 +90,7 @@ internal sealed class EditSession
             });
         }
         WidgetSettings.Restore(state.Settings);
+        WriteExtra(state.Extra);
     }
 
     /// <summary>Places the widgets of an automatic screen again, for example after one left it.</summary>

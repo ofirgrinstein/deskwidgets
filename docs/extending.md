@@ -71,6 +71,10 @@ Otherwise derive from `TaskSource` and write `Fetch`. Add one line to `TaskSourc
 
 Be a polite guest: ask rarely, and do not try to get around a site that refuses programs.
 
+## A new background
+
+A design is one line in `Backdrop.All` (id, English name, two gradient colours, accent) and one method in `Core/Backdrop.cs` that draws faint lines. Draw in fractions of the width and height, without randomness: small parts of the screen are repainted on their own and have to match. Add the name to `Core/LangHe.cs`.
+
 ## A new language
 
 Copy `Core/LangHe.cs`, translate the values and register the table in `Lang.Tables` and `Lang.Choices`. Right-to-left follows from the language itself.

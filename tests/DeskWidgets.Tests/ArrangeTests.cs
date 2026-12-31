@@ -149,13 +149,47 @@ public class ArrangeTests
     [Fact]
     public void Language_changes_without_touching_other_settings()
     {
-        Assert.Equal("{\n  // \"language\": \"x\"\n  \"language\": \"he\", // auto\n  \"city\": \"a\"\n}", Config.WithLanguage("{\n  // \"language\": \"x\"\n  \"language\": \"en\", // auto\n  \"city\": \"a\"\n}", "he"));
+        Assert.Equal("{\n  // \"language\": \"x\"\n  \"language\": \"he\", // auto\n  \"city\": \"a\"\n}", Config.With("{\n  // \"language\": \"x\"\n  \"language\": \"en\", // auto\n  \"city\": \"a\"\n}", "language", "he"));
         foreach (var json in new[] { "{ }", "{ \"city\": \"a\" }", DefaultConfig.En, DefaultConfig.He, "{\"language\":\"en\"}" })
         {
             var c = new Config();
-            c.Read(Config.WithLanguage(json, "he"));
+            c.Read(Config.With(json, "language", "he"));
             Assert.Equal("he", c.Language);
         }
+    }
+
+    [Fact]
+    public void Background_is_saved_beside_the_other_settings_and_mistakes_fall_back()
+    {
+        foreach (var json in new[] { "{ }", DefaultConfig.En, DefaultConfig.He })
+        {
+            const string File = "C:\\my \"pictures\"\\תמונה $1.jpg";
+            string saved = Config.With(Config.With(json, "background", "picture"), "backgroundFile", File);
+            saved = Config.With(Config.With(saved, "backgroundFile", File), "language", "he"); // A second time, over the first.
+            var c = new Config(); c.Read(saved);
+            Assert.Equal(("picture", File, "he"), (c.Background, c.BackgroundFile, c.Language));
+        }
+        var cfg = new Config();
+        var own = cfg.Accent;
+        foreach (var design in Backdrop.All)
+        {
+            cfg.UseBackground(design.Id, "");
+            Assert.Equal(design.Id == Backdrop.First ? own : design.Accent, cfg.Accent);
+            Assert.True(LangHe.Table.ContainsKey(design.Name), design.Name);
+        }
+        cfg.UseBackground("no such design", "");
+        Assert.Equal((Backdrop.First, own), (cfg.Background, cfg.Accent));
+        Assert.Null(Backdrop.Load("no such file", new System.Drawing.Size(10, 10)));
+    }
+
+    [Fact]
+    public void Undo_brings_back_choices_outside_the_layout()
+    {
+        string choice = "a";
+        var session = new EditSession(new List<EditScreen>(), new List<ScreenLayout>(), _ => null) { ReadExtra = () => choice, WriteExtra = o => choice = (string)o! };
+        session.Remember(); choice = "b";
+        session.Undo();
+        Assert.Equal("a", choice);
     }
 
     [Fact]

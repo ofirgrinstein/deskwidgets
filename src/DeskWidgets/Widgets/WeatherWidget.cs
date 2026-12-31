@@ -95,8 +95,6 @@ internal sealed class WeatherWidget : Widget
         bool rain = code is (>= 51 and <= 67) or (>= 80 and <= 82), snow = code is (>= 71 and <= 77) or 85 or 86;
 
         if (clear) { Celestial(g, pen, x + s * 0.5f, y + s * 0.5f, s * 0.22f, day); return; }
-        if (partly) Celestial(g, pen, x + s * 0.68f, y + s * 0.32f, s * 0.14f, day);
-
         float cy = y + s * (rain || snow || storm ? 0.42f : 0.55f);
         using (var cloud = new GraphicsPath())
         {
@@ -105,7 +103,14 @@ internal sealed class WeatherWidget : Widget
             cloud.AddArc(x + s * 0.26f, cy - s * 0.26f, s * 0.34f, s * 0.34f, 180, 170);
             cloud.AddArc(x + s * 0.60f, cy - s * 0.10f, s * 0.26f, s * 0.26f, 270, 180);
             cloud.CloseFigure();
-            if (partly) { using var cover = new SolidBrush(c.Cfg.BgTo); g.FillPath(cover, cloud); } // Hides the sun behind the cloud.
+            if (partly)
+            {
+                // Behind the cloud: drawn only outside it, because the background may have a pattern.
+                var state = g.Save();
+                g.SetClip(cloud, CombineMode.Exclude);
+                Celestial(g, pen, x + s * 0.68f, y + s * 0.32f, s * 0.14f, day);
+                g.Restore(state);
+            }
             g.DrawPath(pen, cloud);
         }
 

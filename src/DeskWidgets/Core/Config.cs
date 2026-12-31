@@ -33,8 +33,11 @@ internal sealed class Config
     public string QuoteFont = "Segoe UI Semilight";
     public int MetricsSeconds = 5;
     public int IconMargin = 240;
+    /// <summary>A design from <see cref="Backdrop"/>, or "picture" for the file in BackgroundFile.</summary>
+    public string Background = Backdrop.First, BackgroundFile = "";
     public bool Shabbat, ClaudeUsage = true, CodexUsage = true, Maintenance;
     public Color BgFrom = ColorTranslator.FromHtml("#0B0E13"), BgTo = ColorTranslator.FromHtml("#151A24"), Accent = ColorTranslator.FromHtml("#7CC4FF");
+    private Color _ownFrom, _ownTo, _ownAccent;
 
 
     public DateTime Stamp;
@@ -52,6 +55,7 @@ internal sealed class Config
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { Log.Write("config: " + ex.Message); }
         Lang.Set(c.Language);
         c.TranslateNews();
+        c.UseBackground(c.Background, c.BackgroundFile);
         try { if (!File.Exists(NotesPath)) File.WriteAllText(NotesPath, Lang.T("Edit this note from the tray icon") + "\n"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("notes: " + ex.Message); }
         return c;
@@ -69,17 +73,32 @@ internal sealed class Config
         Sections.AddRange(wanted.Sections);
     }
 
-    /// <summary>Changes only the language in config.json, so the user's comments stay.</summary>
-    public static void SaveLanguage(string code) => File.WriteAllText(ConfigPath, WithLanguage(File.Exists(ConfigPath) ? File.ReadAllText(ConfigPath) : "{ }", code));
-
-    internal static string WithLanguage(string json, string code)
+    /// <summary>Each design has colours that fit it. Plain and the user's picture take them from "colors" in the file.</summary>
+    public void UseBackground(string id, string file)
     {
+        if (_ownAccent.IsEmpty) (_ownFrom, _ownTo, _ownAccent) = (BgFrom, BgTo, Accent);
+        Background = id == Backdrop.Own || Backdrop.Find(id) != null ? id : Backdrop.First;
+        BackgroundFile = file;
+        (BgFrom, BgTo, Accent) = Backdrop.Find(Background) is { } b && b.Id != Backdrop.First ? (b.From, b.To, b.Accent) : (_ownFrom, _ownTo, _ownAccent);
+    }
+
+    /// <summary>Changes only these values in config.json, so the user's comments stay.</summary>
+    public static void Save(params (string Key, string Value)[] values)
+    {
+        string json = File.Exists(ConfigPath) ? File.ReadAllText(ConfigPath) : "{ }";
+        foreach (var (key, value) in values) json = With(json, key, value);
+        File.WriteAllText(ConfigPath, json);
+    }
+
+    internal static string With(string json, string key, string value)
+    {
+        value = JsonSerializer.Serialize(value, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         // Not inside a comment: only when the line starts with it, or right after the opening brace.
-        var known = new System.Text.RegularExpressions.Regex("(?m)^(\\s*\\{?\\s*\"language\"\\s*:\\s*\")[^\"]*");
-        if (known.IsMatch(json)) return known.Replace(json, m => m.Groups[1].Value + code, 1);
+        var known = new System.Text.RegularExpressions.Regex("(?m)^(\\s*\\{?\\s*\"" + key + "\"\\s*:\\s*)\"(?:[^\"\\\\]|\\\\.)*\"");
+        if (known.IsMatch(json)) return known.Replace(json, m => m.Groups[1].Value + value, 1);
         int brace = json.IndexOf('{');
         bool empty = json[(brace + 1)..].Trim() == "}";
-        return json[..(brace + 1)] + "\n  \"language\": \"" + code + "\"" + (empty ? "\n" : ",") + json[(brace + 1)..];
+        return json[..(brace + 1)] + "\n  \"" + key + "\": " + value + (empty ? "\n" : ",") + json[(brace + 1)..];
     }
 
     /// <summary>Latest change to any settings file.</summary>
@@ -100,6 +119,8 @@ internal sealed class Config
         var r = doc.RootElement;
         Language = Str(r, "language", Language);
         City = Str(r, "city", City);
+        Background = Str(r, "background", Background);
+        BackgroundFile = Str(r, "backgroundFile", BackgroundFile);
         Currency = Str(r, "currency", Currency);
         if (r.TryGetProperty("latitude", out var v) && v.ValueKind == JsonValueKind.Number) Latitude = v.GetDouble();
         if (r.TryGetProperty("longitude", out v) && v.ValueKind == JsonValueKind.Number) Longitude = v.GetDouble();

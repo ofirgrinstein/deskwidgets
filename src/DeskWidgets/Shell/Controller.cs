@@ -58,6 +58,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         StartMetricsTimer();
         ScheduleClock();
         _jobs.Tick();
+        if (!Tour.Seen) Post(ShowGuide);
     }
 
     private ToolsWidget Tools => _all.OfType<ToolsWidget>().First();
@@ -75,6 +76,8 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         switch (command)
         {
             case Command.Arrange: StartEditor(); break;
+            case Command.Background: StartEditor(); if (_editor is { BackgroundsOpen: false } e) e.ToggleBackgrounds(); break;
+            case Command.Guide: ShowGuide(); break;
             case Command.Connect: Open(command, () => new SourcesDialog(Config.Accent)); break;
             case Command.NewEvent: Open(command, () => new EntryDialog(Config.Accent)); break;
             case Command.NewTask: Open(command, () => new EntryDialog(Config.Accent, true), () => { Repaint(_all.OfType<TasksWidget>().First()); SyncButtons(); }); break;
@@ -107,6 +110,13 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
 
     public void Open(string target) => Launch(target);
 
+    private void ShowGuide()
+    {
+        if (_editor != null || AlertMonitor is not { } monitor) return;
+        // Posted, so that the guide is gone before the desktop opens for arranging.
+        Open(Command.Guide, () => new Tour(monitor, Config, () => Post(() => StartEditor())), () => _returnAt = _tick + 2);
+    }
+
     // ---- arranging on the desktop --------------------------------------------------------------------------------
 
     private void StartEditor()
@@ -117,7 +127,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         _editor = new Editor(this, _all, monitors, Layout.Load(), EndEditor, widgets => { _jobs.Use(widgets, false); _jobs.Tick(); foreach (var w in widgets) TickSafely(w); });
     }
 
-    private void EndEditor(List<ScreenLayout>? result, string? language)
+    private void EndEditor(List<ScreenLayout>? result, (string Key, string Value)[] values)
     {
         var editor = _editor;
         if (editor == null) return;
@@ -127,20 +137,20 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
             try { WidgetSettings.Save(); Layout.Save(result); saved = true; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("save layout: " + ex.Message); }
         if (!saved) WidgetSettings.Reload();
-        if (language != null) WriteLanguage(language);
+        if (values.Length > 0) SaveSettings(values);
         // The desktop is ready before the windows above it go away, so nothing flashes.
         Config = Config.Load();
         WidgetCatalog.Sync(_all, this);
-        Attach(language != null);
+        Attach(Array.Exists(values, v => v.Key == "language"));
         _jobs.Tick();
         editor.Dispose();
         _returnAt = _tick + 2;
     }
 
-    private static void WriteLanguage(string code)
+    private static void SaveSettings(params (string, string)[] values)
     {
-        try { Config.SaveLanguage(code); }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("language: " + ex.Message); }
+        try { Config.Save(values); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("save settings: " + ex.Message); }
     }
 
     // ---- screens -------------------------------------------------------------------------------------------------
@@ -455,6 +465,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         // Posted, because an action may rebuild this menu.
         void Item(ToolStripItemCollection to, string text, Action act) => to.Add(Lang.T(text), null, (_, _) => Post(act));
         Item(menu.Items, "Arrange widgets", () => Do(Command.Arrange));
+        Item(menu.Items, "Background", () => Do(Command.Background));
         Item(menu.Items, "Connect services", () => Do(Command.Connect));
         Item(menu.Items, "Refresh now", () => { Web.ForgetPlace(); foreach (var w in _shown) w.OnUserRefresh(); _jobs.ForceAll(); _jobs.Tick(); });
         menu.Items.Add(new ToolStripSeparator());
@@ -478,8 +489,9 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         if (screens > 1) Item(menu.Items, "Swap screens", () => Do(Command.SwapScreens));
         var languages = new ToolStripMenuItem(Lang.Code == "en" ? "Language" : Lang.T("Language") + " (Language)"); // Readable to someone who does not know the current one.
         foreach (var (code, name) in Lang.Choices)
-            languages.DropDownItems.Add(new ToolStripMenuItem(name, null, (_, _) => Post(() => { if (_editor != null) return; WriteLanguage(code); ReloadIfChanged(); })) { Checked = code == Lang.Code });
+            languages.DropDownItems.Add(new ToolStripMenuItem(name, null, (_, _) => Post(() => { if (_editor != null) return; SaveSettings(("language", code)); ReloadIfChanged(); })) { Checked = code == Lang.Code });
         menu.Items.Add(languages);
+        Item(menu.Items, "Short guide", () => Do(Command.Guide));
         Item(menu.Items, "Edit settings", () => Launch("notepad.exe", Config.ConfigPath));
         Item(menu.Items, "Open the settings folder", () => Launch(Config.Dir));
         menu.Items.Add(new ToolStripSeparator());

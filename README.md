@@ -38,6 +38,8 @@ scripts\install.cmd
 
 ## First steps
 
+A short guide opens on the first run. Close it at any step; **Short guide** in the tray menu brings it back.
+
 Everything starts from the round clock icon in the tray, near the Windows clock.
 
 1. **Connect services**: choose Moodle, Canvas or another service, and paste its calendar link. [Where to find each link](docs/connect.md).
@@ -58,12 +60,19 @@ Choose **Arrange widgets**. The desktop stays as it is, and every widget can now
 | Change what it shows | The gear, or a double click, on widgets that have settings |
 | Add | **Add widget**, then click a widget or drag it to its place |
 | Let the app arrange | **Tidy up**: everything is balanced beside your icons |
+| Change the background | **Background**, then a design or a picture of your own. The desktop changes at once |
 | Change the language | The button with the name of the other language |
 | Finish | **Save** (Enter) or **Cancel** (Esc). Ctrl+Z undoes one step |
 
 The arrow keys move the selected widget, and Tab selects the next one. A screen that you never arranged by hand is balanced again whenever a widget joins or leaves it.
 
 ![The Add widget panel](docs/images/add-en.png)
+
+## Backgrounds
+
+![Six backgrounds in one style: plain, blue waves, teal height lines, violet orbits, graphite tracks and copper hexagons](docs/images/backgrounds.png)
+
+Six quiet designs in one style, each with its own colour for titles and highlights. They are drawn by the app at the exact size of the screen, so there are no image files and nothing gets blurred. **Your picture** uses a file from the computer, darkened a little so that text stays readable. The picture is only read, never copied or sent.
 
 ## The widgets
 

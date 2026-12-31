@@ -62,7 +62,7 @@ internal sealed class Renderer : IDisposable
             using (var b = Graphics.FromImage(bmp))
             {
                 b.TranslateTransform(-r.X, -r.Y);
-                DrawBackground(b, r);
+                DrawBehind(b, cell, r);
                 Quality(b);
                 b.SetClip(cell.Rect);
                 // One faulty widget leaves its own place empty and nothing more.
@@ -87,13 +87,46 @@ internal sealed class Renderer : IDisposable
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
     }
 
-    private void DrawBackground(Graphics g, Rectangle r) => DrawBackground(g, r, _size, _cfg);
+    // ---- background ------------------------------------------------------------------------------------------------
 
-    public static void DrawBackground(Graphics g, Rectangle r, Size size, Config cfg)
+    private Bitmap? _picture;
+    private bool _pictureTried;
+    /// <summary>The background behind widgets that repaint all the time, so that its pattern is not drawn each time.</summary>
+    private readonly Dictionary<Widget, (int Paints, Bitmap? Back)> _behind = new();
+
+    private void DrawBackground(Graphics g, Rectangle r)
     {
-        using var brush = new LinearGradientBrush(new Rectangle(0, 0, Math.Max(1, size.Width), Math.Max(1, size.Height)), cfg.BgFrom, cfg.BgTo, LinearGradientMode.ForwardDiagonal);
-        g.FillRectangle(brush, r);
+        if (_cfg.Background == Backdrop.Own && !_pictureTried) { _pictureTried = true; _picture = Backdrop.Load(_cfg.BackgroundFile, _size); }
+        DrawBackground(g, r, _size, _cfg, _picture);
     }
 
-    public void Dispose() => _fonts.Dispose();
+    private void DrawBehind(Graphics g, Cell cell, Rectangle r)
+    {
+        // Plain is a single fill, and a picture is copied anyway: nothing to gain from keeping a piece.
+        if (_cfg.Background is Backdrop.First or Backdrop.Own) { DrawBackground(g, r); return; }
+        _behind.TryGetValue(cell.Widget, out var known);
+        if (known.Back == null && ++known.Paints > 3)
+        {
+            known.Back = new Bitmap(cell.Rect.Width, cell.Rect.Height, PixelFormat.Format24bppRgb);
+            using var b = Graphics.FromImage(known.Back);
+            b.TranslateTransform(-cell.Rect.X, -cell.Rect.Y);
+            DrawBackground(b, cell.Rect);
+        }
+        _behind[cell.Widget] = known;
+        if (known.Back == null) DrawBackground(g, r); else g.DrawImage(known.Back, r, r.X - cell.Rect.X, r.Y - cell.Rect.Y, r.Width, r.Height, GraphicsUnit.Pixel);
+    }
+
+    public static void DrawBackground(Graphics g, Rectangle r, Size size, Config cfg, Bitmap? picture)
+    {
+        if (picture != null) g.DrawImage(picture, r, r.X, r.Y, r.Width, r.Height, GraphicsUnit.Pixel);
+        else (Backdrop.Find(cfg.Background) ?? Backdrop.All[0]).Draw(g, r, size, cfg.BgFrom, cfg.BgTo, cfg.Accent);
+    }
+
+    public void Dispose()
+    {
+        _fonts.Dispose();
+        _picture?.Dispose();
+        foreach (var b in _behind.Values) b.Back?.Dispose();
+        _behind.Clear();
+    }
 }

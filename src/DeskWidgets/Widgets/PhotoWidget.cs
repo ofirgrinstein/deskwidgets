@@ -49,7 +49,7 @@ internal sealed class PhotoWidget : Widget
     }
 
     /// <summary>Fills the frame and cuts what is left over, the same amount on both sides.</summary>
-    private static Bitmap Fit(string file, Size size)
+    internal static Bitmap Fit(string file, Size size)
     {
         using var stream = File.OpenRead(file);
         using var picture = Image.FromStream(stream, false, false);

@@ -11,7 +11,7 @@ namespace DeskWidgets;
 /// <summary>One monitor while its widgets are being arranged: drawing and input. The decisions are in <see cref="Editor"/>.</summary>
 internal sealed class EditWindow : Form
 {
-    private enum Part { None, Item, Corner, Hide, Settings, Bar, BarButton, Panel, Card, CardDelete, PanelClose }
+    private enum Part { None, Item, Corner, Hide, Settings, Bar, BarButton, Panel, Card, CardDelete, PanelClose, Tray, Background }
     private readonly record struct Hit(Part Part, EditItem? Item = null, int Index = -1);
     private sealed record BarButton(string Text, Action Click, bool Primary, bool Enabled) { public RectangleF Rect; }
 
@@ -62,7 +62,6 @@ internal sealed class EditWindow : Form
         base.Dispose(disposing);
         if (!disposing) return;
         ForgetPictures();
-        _back?.Dispose();
         foreach (var b in _samples.Values) b.Dispose();
         _samples.Clear();
         _fonts.Dispose();
@@ -83,7 +82,13 @@ internal sealed class EditWindow : Form
         Invalidate(r);
     }
 
-    public void ForgetPictures() { foreach (var p in _pictures.Values) p.Picture.Dispose(); _pictures.Clear(); }
+    public void ForgetPictures()
+    {
+        foreach (var p in _pictures.Values) p.Picture.Dispose();
+        _pictures.Clear();
+        _back?.Dispose(); _ownPicture?.Dispose();
+        _back = _ownPicture = null;
+    }
 
     public void Refresh(Widget widget)
     {
@@ -120,19 +125,20 @@ internal sealed class EditWindow : Form
             if (moving != null && !_editor.Resizing) DrawHeld(g, moving);
             else if (_main && moving == null)
             {
-                if (_editor.GalleryOpen) DrawGallery(g); else DrawBar(g, fade);
+                if (_editor.GalleryOpen) DrawGallery(g); else { DrawBar(g, fade); if (_editor.BackgroundsOpen && !_editor.Asking) DrawTray(g); }
             }
         }
         catch (Exception ex) { Log.Write("arrange: " + ex.Message); }
     }
 
     /// <summary>Kept as a picture while arranging, so that a drag repaints quickly on large screens.</summary>
-    private Bitmap? _back;
+    private Bitmap? _back, _ownPicture;
 
     private void DrawBack(Graphics g, Rectangle clip, float fade)
     {
+        if (_ownPicture == null && _editor.Config.Background == Backdrop.Own) _ownPicture = Backdrop.Load(_editor.Config.BackgroundFile, Monitor.Bounds.Size);
         g.TranslateTransform(-_offset.X, -_offset.Y);
-        Renderer.DrawBackground(g, new Rectangle(clip.Location + (Size)_offset, clip.Size), Monitor.Bounds.Size, _editor.Config);
+        Renderer.DrawBackground(g, new Rectangle(clip.Location + (Size)_offset, clip.Size), Monitor.Bounds.Size, _editor.Config, _ownPicture);
         g.ResetTransform();
         Renderer.Quality(g);
         DrawGrid(g, clip, fade);
@@ -359,6 +365,7 @@ internal sealed class EditWindow : Form
             : new()
             {
                 new("+  " + Lang.T("Add widget"), _editor.ToggleGallery, false, true),
+                new(Lang.T("Background"), _editor.ToggleBackgrounds, false, true),
                 new(Lang.T("Tidy up"), _editor.Tidy, false, _editor.Session.Screens.Exists(s => s.Items.Count > 0)),
                 new(Lang.T("Undo"), _editor.Undo, false, _editor.Session.Changed),
                 new(Lang.Choices[(Array.FindIndex(Lang.Choices, c => c.Code == Lang.Code) + 1) % Lang.Choices.Length].Name, _editor.SwitchLanguage, false, true),
@@ -414,8 +421,8 @@ internal sealed class EditWindow : Form
             Centered(g, b.Text, font, A(b.Primary ? Ink : b.Enabled ? Canvas.Text : Color.FromArgb(0x55, 0x5F, 0x6E), fade), b.Rect);
         }
 
-        string? note = _editor.Message ?? (_editor.Changed || _editor.GalleryOpen ? null : Lang.T("Drag a widget to move it. Drag its corner to change its size."));
-        if (note == null) return;
+        string? note = _editor.Message ?? (_editor.Session.Changed || _editor.GalleryOpen ? null : Lang.T("Drag a widget to move it. Drag its corner to change its size."));
+        if (note == null || _editor.BackgroundsOpen) return;
         var small = F(16);
         float nw = g.MeasureString(note, small).Width + S(28), nh = S(34);
         var r = new RectangleF(_bar.X + (_bar.Width - nw) / 2, _bar.Bottom + S(8) + nh > Height ? _bar.Y - S(8) - nh : _bar.Bottom + S(8), nw, nh);
@@ -423,6 +430,67 @@ internal sealed class EditWindow : Form
         using var shade = new SolidBrush(A(Color.FromArgb(225, 0x10, 0x15, 0x1E), fade));
         g.FillPath(shade, bubble);
         Centered(g, note, small, A(Canvas.Text, fade), r);
+    }
+
+    // ---- the backgrounds -------------------------------------------------------------------------------------------
+
+    private RectangleF _tray;
+    private readonly List<(string Id, RectangleF Rect)> _choices = new();
+
+    /// <summary>A narrow tray under the bar: the desktop itself is the preview, so it is not dimmed.</summary>
+    private void DrawTray(Graphics g)
+    {
+        int count = Backdrop.All.Length + 1;
+        float gap = S(10), pad = S(14), wide = Math.Min(S(136), (Width - S(24) - pad * 2 - gap * (count - 1)) / count), high = wide * 9 / 16, name = S(26);
+        float width = pad * 2 + count * wide + (count - 1) * gap, height = pad * 2 + high + name;
+        float x = Math.Clamp(_bar.X + (_bar.Width - width) / 2, S(6), Width - width - S(6));
+        float y = _bar.Bottom + S(8) + height > Height ? _bar.Y - S(8) - height : _bar.Bottom + S(8);
+        _tray = new RectangleF(x, y, width, height);
+        using (var path = Canvas.Rounded(_tray, S(18)))
+        {
+            using var fill = new SolidBrush(Color.FromArgb(244, Panel));
+            using var pen = new Pen(Edge, Math.Max(1, S(1)));
+            g.FillPath(fill, path); g.DrawPath(pen, path);
+        }
+        _choices.Clear();
+        for (int i = 0; i < count; i++)
+        {
+            var design = i < Backdrop.All.Length ? Backdrop.All[i] : null;
+            string id = design?.Id ?? Backdrop.Own;
+            int at = Lang.Rtl ? count - 1 - i : i;
+            var r = new RectangleF(x + pad + at * (wide + gap), y + pad, wide, high);
+            _choices.Add((id, new RectangleF(r.X, r.Y, r.Width, r.Height + name)));
+            bool chosen = _editor.Config.Background == id, hot = _hover == new Hit(Part.Background, null, i);
+            using var frame = Canvas.Rounded(r, S(9));
+            if (design != null)
+            {
+                using var picture = new TextureBrush(Thumbnail(design, Size.Ceiling(r.Size)), WrapMode.Clamp);
+                picture.TranslateTransform(r.X, r.Y);
+                g.FillPath(picture, frame);
+            }
+            else
+            {
+                using var empty = new SolidBrush(Color.FromArgb(hot ? 40 : 20, 255, 255, 255));
+                g.FillPath(empty, frame);
+                Centered(g, "\uE8B9", F(24, FontStyle.Regular, "Segoe MDL2 Assets"), Canvas.Text, r);
+            }
+            using var edge = new Pen(chosen ? _editor.Config.Accent : Color.FromArgb(hot ? 130 : 45, 255, 255, 255), S(chosen ? 2.6f : 1.2f));
+            g.DrawPath(edge, frame);
+            Centered(g, Lang.T(design?.Name ?? "Your picture"), F(14, chosen ? FontStyle.Bold : FontStyle.Regular), chosen ? Canvas.Text : Canvas.Muted, new RectangleF(r.X - gap / 2, r.Bottom + S(4), r.Width + gap, name));
+        }
+    }
+
+    private Bitmap Thumbnail(Backdrop design, Size size)
+    {
+        string key = "background:" + design.Id + size;
+        if (_samples.TryGetValue(key, out var known)) return known;
+        // Drawn larger and reduced, so that the lines keep their proportions.
+        var large = new Size(size.Width * 4, size.Height * 4);
+        using var whole = new Bitmap(large.Width, large.Height, PixelFormat.Format32bppPArgb);
+        using (var g = Graphics.FromImage(whole)) design.Draw(g, new Rectangle(Point.Empty, large), large, design.From, design.To, design.Accent);
+        var small = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
+        using (var g = Graphics.FromImage(small)) { g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.DrawImage(whole, new Rectangle(Point.Empty, size)); }
+        return _samples[key] = small;
     }
 
     // ---- the Add widget panel --------------------------------------------------------------------------------------
@@ -517,6 +585,7 @@ internal sealed class EditWindow : Form
             {
                 for (int i = 0; i < _buttons.Count; i++) if (_buttons[i].Rect.Contains(p)) return new(Part.BarButton, null, i);
                 if (_bar.Contains(p)) return new(Part.Bar);
+                if (_editor.BackgroundsOpen && !_editor.Asking && _tray.Contains(p)) { int at = _choices.FindIndex(c => c.Rect.Contains(p)); return at < 0 ? new(Part.Tray) : new(Part.Background, null, at); }
             }
             else
             {
@@ -552,13 +621,14 @@ internal sealed class EditWindow : Form
         {
             if (_main) Invalidate(Rectangle.Ceiling(_bar));
             if (_editor.GalleryOpen) Invalidate(Rectangle.Ceiling(_panel));
+            if (_editor.BackgroundsOpen) Invalidate(Rectangle.Ceiling(_tray));
         }
         _hover = hit;
         Cursor = hit.Part switch
         {
             Part.Item or Part.Bar => Cursors.SizeAll,
             Part.Corner => Cursors.SizeNWSE,
-            Part.None or Part.Panel => Cursors.Default,
+            Part.None or Part.Panel or Part.Tray => Cursors.Default,
             Part.BarButton when !_buttons[hit.Index].Enabled => Cursors.Default,
             _ => Cursors.Hand,
         };
@@ -611,6 +681,7 @@ internal sealed class EditWindow : Form
             case Part.BarButton when _buttons[hit.Index].Enabled: Later(_buttons[hit.Index].Click); break;
             case Part.Hide: Later(() => _editor.Hide(hit.Item!)); break;
             case Part.Settings: Later(() => _editor.Settings(hit.Item!)); break;
+            case Part.Background: string chosen = _choices[hit.Index].Id; Later(() => _editor.SetBackground(chosen)); break;
             case Part.PanelClose: case Part.Panel when hit.Index == 0: Later(_editor.ToggleGallery); break;
             case Part.Card: var card = _editor.Gallery[hit.Index]; Later(() => _editor.AddFromGallery(card, Screen)); break;
             case Part.CardDelete: var gone = _editor.Gallery[hit.Index]; Later(() => _editor.Delete(gone)); break;
@@ -651,6 +722,7 @@ internal sealed class EditWindow : Form
             case Keys.Escape:
                 if (_editor.Moving != null) { _pressed = default; _editor.CancelMove(); }
                 else if (_editor.GalleryOpen) _editor.ToggleGallery();
+                else if (_editor.BackgroundsOpen) _editor.ToggleBackgrounds();
                 else if (_editor.Asking) { _editor.Asking = false; _editor.Repaint(); }
                 else BeginInvoke(_editor.Cancel);
                 return true;

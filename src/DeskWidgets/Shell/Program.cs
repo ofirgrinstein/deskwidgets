@@ -75,7 +75,7 @@ internal static class Program
 
     /// <summary>
     /// Writes one screen to a PNG without touching the desktop.
-    /// --render out.png [--size 1920x1080] [--scale 1.25] [--screen 1] [--lang en] [--demo [--arrange move|add]]
+    /// --render out.png [--size 1920x1080] [--scale 1.25] [--screen 1] [--lang en] [--demo [--arrange move|add|background]]
     /// --demo uses made-up data and the built-in settings: nothing personal can appear, and nothing is fetched.
     /// </summary>
     private static int RenderToFile(string[] args, string path)
@@ -87,8 +87,8 @@ internal static class Program
 
         if (args.Contains("--demo"))
         {
-            if (Value(args, "--arrange") is { } pose) { Editor.SavePicture(path, size, scale, screen, Value(args, "--lang") ?? "en", pose == "add"); return 0; }
-            Preview.Save(path, size, scale, screen, Value(args, "--lang") ?? "en");
+            if (Value(args, "--arrange") is { } pose) { Editor.SavePicture(path, size, scale, screen, Value(args, "--lang") ?? "en", pose); return 0; }
+            Preview.Save(path, size, scale, screen, Value(args, "--lang") ?? "en", Value(args, "--background") ?? Backdrop.First);
             return 0;
         }
         var cfg = Config.Load();

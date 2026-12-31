@@ -14,7 +14,7 @@ internal sealed class Editor : IDisposable
 {
     private readonly List<Widget> _all;
     private readonly IHost _host;
-    private readonly Action<List<ScreenLayout>?, string?> _finish;
+    private readonly Action<List<ScreenLayout>?, (string, string)[]> _finish;
     private readonly Action<List<Widget>> _need;
     private readonly List<EditWindow> _windows = new();
     private readonly System.Windows.Forms.Timer _clock = new() { Interval = 15 };
@@ -25,9 +25,9 @@ internal sealed class Editor : IDisposable
     public readonly List<GalleryCard> Gallery = new();
     public Config Config => _host.Config;
     private readonly string _firstLanguage = Lang.Code;
-    public bool Changed => Session.Changed || Lang.Code != _firstLanguage;
+    private readonly (string Id, string File) _firstBackground;
     public EditItem? Selected;
-    public bool Asking, GalleryOpen;
+    public bool Asking, GalleryOpen, BackgroundsOpen;
     public string? Message;
     /// <summary>The controls appear softly over a desktop that does not move.</summary>
     public float Fade;
@@ -46,15 +46,20 @@ internal sealed class Editor : IDisposable
     private float _scaleBefore;
     private bool _isNew;
 
-    /// <param name="finish">Gets the layout to save, or null when nothing changed or the user cancelled, and the new language, if any.</param>
+    /// <param name="finish">Gets the layout to save, or null when nothing changed or the user cancelled, and the changed values for config.json.</param>
     /// <param name="need">Told which widgets are on screen, so that a new one gets its data.</param>
-    public Editor(IHost host, List<Widget> all, List<Native.Monitor> monitors, List<ScreenLayout> layouts, Action<List<ScreenLayout>?, string?> finish, Action<List<Widget>> need, bool show = true)
+    public Editor(IHost host, List<Widget> all, List<Native.Monitor> monitors, List<ScreenLayout> layouts, Action<List<ScreenLayout>?, (string, string)[]> finish, Action<List<Widget>> need, bool show = true)
     {
         _host = host; _finish = finish; _need = need;
         _all = new(all);
+        _firstBackground = (host.Config.Background, host.Config.BackgroundFile);
         var screens = new List<EditScreen>();
         for (int i = 0; i < monitors.Count; i++) screens.Add(ScreenFor(monitors[i], show ? Zoom.Get(i) : 1, host.Config, show));
-        Session = new EditSession(screens, layouts, id => _all.Find(w => w.Id == id));
+        Session = new EditSession(screens, layouts, id => _all.Find(w => w.Id == id))
+        {
+            ReadExtra = () => (Lang.Code, Config.Background, Config.BackgroundFile),
+            WriteExtra = o => { var (language, id, file) = ((string, string, string))o!; Lang.Set(language); Config.UseBackground(id, file); },
+        };
         for (int i = 0; i < monitors.Count; i++) _windows.Add(new EditWindow(this, screens[i], monitors[i], i == 0));
         _clock.Tick += (_, _) => Step();
         if (!show) { Fade = 1; return; }
@@ -273,6 +278,7 @@ internal sealed class Editor : IDisposable
         Session.Undo(); Selected = null; Message = null;
         foreach (var w in _windows) w.ForgetPictures();
         if (GalleryOpen) FillGallery();
+        foreach (var s in Session.Screens) Session.Balance(s); // The language may have turned around.
         Animate(); Repaint();
     }
 
@@ -285,9 +291,35 @@ internal sealed class Editor : IDisposable
         Repaint();
     }
 
+    public void ToggleBackgrounds() { BackgroundsOpen = !BackgroundsOpen; Message = null; Selected = null; Repaint(); }
+
+    /// <summary>Seen at once on every screen, and saved or cancelled with the rest.</summary>
+    public void SetBackground(string id)
+    {
+        string file = Config.BackgroundFile;
+        if (id == Backdrop.Own)
+        {
+            if (_busy) return;
+            _busy = true;
+            try
+            {
+                using var open = new OpenFileDialog { Filter = Lang.T("Picture") + "|*.jpg;*.jpeg;*.png;*.bmp;*.gif" };
+                if (open.ShowDialog(_windows[0]) != DialogResult.OK || _closing) return;
+                file = open.FileName;
+            }
+            finally { _busy = false; }
+        }
+        if (id == Config.Background && file == Config.BackgroundFile) return;
+        Session.Remember();
+        Config.UseBackground(id, file);
+        foreach (var w in _windows) w.ForgetPictures();
+        Repaint();
+    }
+
     /// <summary>Shown at once, and saved or cancelled with the rest.</summary>
     public void SwitchLanguage()
     {
+        Session.Remember();
         int at = Array.FindIndex(Lang.Choices, c => c.Code == Lang.Code);
         Lang.Set(Lang.Choices[(at + 1) % Lang.Choices.Length].Code);
         Message = null;
@@ -325,6 +357,7 @@ internal sealed class Editor : IDisposable
     public void ToggleGallery()
     {
         GalleryOpen = !GalleryOpen;
+        BackgroundsOpen = false;
         Message = null; Selected = null;
         if (GalleryOpen) FillGallery();
         Repaint();
@@ -390,15 +423,24 @@ internal sealed class Editor : IDisposable
     private void Need() => _need(Session.Screens.SelectMany(s => s.Items).Select(i => i.Widget).ToList());
 
     /// <summary>Made-up widgets while they are being arranged, for the documentation. Nothing appears on the screen.</summary>
-    public static void SavePicture(string path, Size size, float scale, int screen, string language, bool gallery)
+    public static void SavePicture(string path, Size size, float scale, int screen, string language, string pose)
     {
-        var (cfg, all, screens) = Preview.Demo(language);
+        var screens = Preview.Demo(language).Screens;
+        using var picture = Picture(size, scale, language, screens[Math.Clamp(screen, 0, screens.Count - 1)], pose, pose == "background" ? "current" : Backdrop.First);
+        picture.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+    }
+
+    public static Bitmap Picture(Size size, float scale, string language, ScreenLayout layout, string pose, string background)
+    {
+        var (cfg, all, _) = Preview.Demo(language);
+        cfg.UseBackground(background, "");
         var monitor = new Native.Monitor(new Rectangle(Point.Empty, size), new Rectangle(0, 0, size.Width, size.Height - (int)(48 * scale)), scale, true);
-        using var editor = new Editor(new Preview(cfg), all, new() { monitor }, new() { screens[Math.Clamp(screen, 0, screens.Count - 1)] }, (_, _) => { }, _ => { }, false);
+        using var editor = new Editor(new Preview(cfg), all, new() { monitor }, new() { layout }, (_, _) => { }, _ => { }, false);
         var window = editor._windows[0];
         window.CreateControl();
         _ = window.Handle;
-        if (gallery) editor.ToggleGallery();
+        if (pose == "add") editor.ToggleGallery();
+        else if (pose == "background") editor.ToggleBackgrounds();
         else
         {
             var item = editor.Session.Screens[0].Items[1];
@@ -407,9 +449,10 @@ internal sealed class Editor : IDisposable
             editor.MoveTo(window.PointToScreen(new Point((int)(to.X * scale), (int)(to.Y * scale))), false);
             foreach (var i in editor.Session.Screens[0].Items) if (i != item) i.Shown = i.Rect;
         }
-        using var picture = new Bitmap(window.Width, window.Height);
-        window.DrawToBitmap(picture, new Rectangle(Point.Empty, picture.Size));
-        picture.Save(path, System.Drawing.Imaging.ImageFormat.Png);
+        var picture = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+        using (var g = Graphics.FromImage(picture)) Renderer.DrawBackground(g, new Rectangle(Point.Empty, size), size, cfg, null); // Under the taskbar.
+        window.DrawToBitmap(picture, new Rectangle(Point.Empty, window.Size));
+        return picture;
     }
 
     // ---- end -------------------------------------------------------------------------------------------------------
@@ -418,21 +461,24 @@ internal sealed class Editor : IDisposable
     {
         if (_closing || _busy) return;
         CancelMove();
-        Finish(Session.Changed ? Session.Result() : null, Lang.Code != _firstLanguage ? Lang.Code : null);
+        var values = new List<(string, string)>();
+        if (Lang.Code != _firstLanguage) values.Add(("language", Lang.Code));
+        if ((Config.Background, Config.BackgroundFile) != _firstBackground) { values.Add(("background", Config.Background)); values.Add(("backgroundFile", Config.BackgroundFile)); }
+        Finish(Session.Changed ? Session.Result() : null, values.ToArray());
     }
 
     public void Cancel()
     {
         if (_closing || _busy) return;
         CancelMove();
-        if (Changed && !Asking) { Asking = true; GalleryOpen = false; Repaint(); return; }
+        if (Session.Changed && !Asking) { Asking = true; GalleryOpen = BackgroundsOpen = false; Repaint(); return; }
         Finish(null);
     }
 
     /// <summary>Ends without saving, for example when a monitor was unplugged.</summary>
     public void Abort() { if (!_closing) Finish(null); }
 
-    private void Finish(List<ScreenLayout>? result, string? language = null) { _closing = true; _clock.Stop(); _finish(result, language); }
+    private void Finish(List<ScreenLayout>? result, params (string, string)[] values) { _closing = true; _clock.Stop(); _finish(result, values); }
 
     public void Dispose()
     {

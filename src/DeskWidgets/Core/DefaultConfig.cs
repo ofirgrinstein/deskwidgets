@@ -42,6 +42,10 @@ internal static class DefaultConfig
   // Space kept free for desktop icons on the left, used only when their position cannot be read
   "iconMargin": 240,
 
+  // Background: "plain", "current", "contour", "orbit", "circuit", "lattice" or "picture".
+  // Easier to choose in: tray icon > Arrange widgets > Background. "colors" are for "plain" and "picture".
+  "background": "plain",
+  "backgroundFile": "",
   "colors": { "from": "#0B0E13", "to": "#151A24", "accent": "#7CC4FF" }
 }
 """;
@@ -89,6 +93,10 @@ internal static class DefaultConfig
   // רוחב שנשמר משמאל לאייקונים, רק כשאי אפשר לקרוא את המיקום שלהם
   "iconMargin": 240,
 
+  // רקע: "plain", "current", "contour", "orbit", "circuit", "lattice" או "picture".
+  // קל יותר לבחור כך: סמל התוכנה במגש > סידור הרקע > רקע. "colors" חל רק על "plain" ועל "picture".
+  "background": "plain",
+  "backgroundFile": "",
   "colors": { "from": "#0B0E13", "to": "#151A24", "accent": "#7CC4FF" }
 }
 """;
