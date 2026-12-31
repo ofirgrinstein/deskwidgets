@@ -9,4 +9,5 @@ First public version.
 - Hebrew and English, right-to-left and left-to-right, switched with one click.
 - Tasks from Moodle, Canvas, any calendar (ICS) link or a JSON file.
 - Cards: any text or JSON file becomes a widget.
+- Small footprint: rests when covered, and works less on battery.
 - Computer maintenance is off until you turn it on.

@@ -32,7 +32,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
     private List<Widget> _shown = new();
     private IntPtr _desktop;
     private bool _locked, _dndBusy, _asking;
-    private int _tick;
+    private int _tick, _returnAt = 6; // By then the first downloads are done.
     private DateTime _dndCheckAfter, _shownDay = DateTime.Today;
     private Alert? _alert;
     private Process? _maintenance;
@@ -134,6 +134,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         Attach(language != null);
         _jobs.Tick();
         editor.Dispose();
+        _returnAt = _tick + 2;
     }
 
     private static void WriteLanguage(string code)
@@ -264,9 +265,31 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         SyncButtons(); // A deadline that passed moves the rows and their buttons.
     }
 
+    /// <summary>With --trace: what the app itself uses, once a minute.</summary>
+    private void TraceUsage()
+    {
+        if (!Log.Verbose || Environment.TickCount64 - _usageAt < 60_000) return;
+        using var me = Process.GetCurrentProcess();
+        double cpu = me.TotalProcessorTime.TotalMilliseconds, seconds = (Environment.TickCount64 - _usageAt) / 1000.0;
+        Log.Trace(string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"usage: {(cpu - _usageCpu) / seconds / 10:0.00}% of one core, {me.PrivateMemorySize64 >> 20} MB private, {me.WorkingSet64 >> 20} MB in memory, {me.HandleCount} handles{(_editor != null ? ", arranging" : "")}"));
+        _usageAt = Environment.TickCount64; _usageCpu = cpu;
+    }
+    private long _usageAt = Environment.TickCount64;
+    private double _usageCpu;
+
+    /// <summary>Gives back what starting up or arranging needed for a moment. Not done regularly: collecting costs work too.</summary>
+    private static void ReturnMemory()
+    {
+        System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
+    }
+
     private void OnMetricsTick()
     {
         _tick++;
+        if (_tick == _returnAt && _editor == null) ReturnMemory();
+        TraceUsage();
         ShowReminders();
         RefreshDoNotDisturb();
         foreach (var t in _targets) t.Window.RestoreIfMinimized();

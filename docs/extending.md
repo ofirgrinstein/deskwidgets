@@ -82,4 +82,10 @@ DeskWidgets.exe --render out.png --demo --lang en --screen 1 --size 1920x1080 --
 DeskWidgets.exe --render arrange.png --demo --arrange move
 ```
 
+With `--trace`, `log.txt` gets one line a minute with the processor time and memory that the app itself uses:
+
+```text
+DeskWidgets.exe --trace
+```
+
 Without `--demo` it uses your own settings and real information, so do not publish that picture.

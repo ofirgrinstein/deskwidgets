@@ -63,10 +63,20 @@ internal sealed class SystemWidget : Widget
         return k >= 1000 ? (k / 1000).ToString("0.0", CultureInfo.InvariantCulture) + " Mb" : k.ToString("0", CultureInfo.InvariantCulture) + " Kb";
     }
 
-    private static NetworkInterface[] Interfaces()
+    private NetworkInterface[] _interfaces = Array.Empty<NetworkInterface>();
+    private long _listed = -60_000;
+
+    /// <summary>Listing the adapters is by far the costliest part of a sample, and they rarely change. Reading a known one is cheap.</summary>
+    private NetworkInterface[] Interfaces()
     {
-        try { return NetworkInterface.GetAllNetworkInterfaces(); }
-        catch (NetworkInformationException) { return Array.Empty<NetworkInterface>(); } // The other figures are still worth showing.
+        if (Environment.TickCount64 - _listed < 60_000) return _interfaces;
+        _listed = Environment.TickCount64;
+        try
+        {
+            _interfaces = Array.FindAll(NetworkInterface.GetAllNetworkInterfaces(), n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType is not (NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel));
+        }
+        catch (NetworkInformationException) { _interfaces = Array.Empty<NetworkInterface>(); } // The other figures are still worth showing.
+        return _interfaces;
     }
 
     private void Sample()
@@ -82,9 +92,8 @@ internal sealed class SystemWidget : Widget
         long rx = 0, tx = 0;
         foreach (var nic in Interfaces())
         {
-            if (nic.OperationalStatus != OperationalStatus.Up || nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
-            var st = nic.GetIPStatistics();
-            rx += st.BytesReceived; tx += st.BytesSent;
+            try { var st = nic.GetIPStatistics(); rx += st.BytesReceived; tx += st.BytesSent; }
+            catch (NetworkInformationException) { _listed = -60_000; } // Unplugged since: list again next time.
         }
         long time = Environment.TickCount64;
         double seconds = (time - _time) / 1000.0, down = 0, up = 0;
