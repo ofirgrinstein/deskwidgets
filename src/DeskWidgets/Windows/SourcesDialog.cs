@@ -21,9 +21,10 @@ internal sealed class SourcesDialog : DarkForm
 
     private static TextBox Input() => new() { BorderStyle = BorderStyle.FixedSingle, BackColor = Field, ForeColor = Fg, Width = 520, Margin = new Padding(0, 6, 0, 12) };
 
-    public SourcesDialog(Color accent) : base(accent)
+    /// <param name="demo">Made-up services for a picture, instead of the saved ones.</param>
+    public SourcesDialog(Color accent, List<SourceConfig>? demo = null) : base(accent)
     {
-        _sources = SourceList.Load();
+        _sources = demo ?? SourceList.Load();
         Text = Lang.T("Connect services");
         var root = Stack();
         root.Padding = new Padding(26, 18, 26, 22);
@@ -63,6 +64,25 @@ internal sealed class SourcesDialog : DarkForm
         Controls.Add(root);
         AcceptButton = add; CancelButton = close;
         ShowList();
+    }
+
+    /// <summary>Draws the window to a file, with made-up services.</summary>
+    public static void SavePicture(string path, string language, Color accent)
+    {
+        Lang.Set(language);
+        bool he = Lang.Rtl;
+        using var window = new SourcesDialog(accent, new()
+        {
+            new() { Type = "moodle", Name = he ? "האוניברסיטה שלי" : "My university" },
+            new() { Type = "calendar", Name = he ? "יומן אישי" : "Personal calendar" },
+        }) { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, 0), ShowInTaskbar = false };
+        window._name.Text = he ? "הקורס השני" : "Second degree";
+        window._link.Text = "https://moodle.example.edu/calendar/export_execute.php?...";
+        window.Show();
+        Application.DoEvents();
+        using var picture = new Bitmap(window.ClientSize.Width, window.ClientSize.Height);
+        window.Controls[0].DrawToBitmap(picture, window.Controls[0].Bounds);
+        picture.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
 
     private void ShowList()

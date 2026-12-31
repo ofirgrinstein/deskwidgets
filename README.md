@@ -1,23 +1,34 @@
+<div align="center">
+
 # DeskWidgets
 
-**Your deadlines, calendar and day, drawn on the Windows wallpaper behind your icons.**
+**Your deadlines, calendar and day, on the Windows desktop itself, behind your icons.**
 
-[עברית](README.he.md)
+[![CI](https://github.com/ofirgrinstein/deskwidgets/actions/workflows/ci.yml/badge.svg)](https://github.com/ofirgrinstein/deskwidgets/actions/workflows/ci.yml)
 
-![Clock, weather, calendar and tasks on the desktop](docs/images/en1.png)
+**English** · [עברית](README.he.md)
 
-DeskWidgets shows your assignments from Moodle or Canvas next to your calendar, the weather, news and more. It sits on the desktop itself, so there is no window to open and nothing in the way of your work.
+[Install](#install) · [First run](#first-run) · [Arrange](#arrange-the-desktop) · [Backgrounds](#backgrounds) · [Connect services](#connect-your-services) · [Widgets](#the-widgets) · [Privacy](docs/privacy.md)
 
-- **Assignments from your university.** Moodle, Canvas, Blackboard, Brightspace, Todoist, or any calendar link, in one list by due date.
-- **Build your own screen, on the screen.** Drag the widgets themselves, change their size, hide or add. You see the result as you go, and nothing changes until you save.
-- **Your own widgets without code.** Drop a text or JSON file in a folder and it becomes a card.
-- **Light.** One small native program. No embedded browser, no extra libraries, and it rests while a full-screen window covers it.
+</div>
+
+![A desktop with a clock, weather, calendar, tasks and a sentence of the day](docs/images/en-1.png)
+
+DeskWidgets puts your assignments from Moodle or Canvas next to your calendar, the weather, the news and more. It is part of the desktop, so there is no window to open and nothing in the way of your work.
+
+- **Assignments from your university.** Moodle, Canvas, Blackboard, Brightspace, Todoist or any calendar link, in one list by due date.
+- **Arranged on the desktop itself.** Drag the real widgets, change their size, hide or add. You see the result as you go, and nothing changes until you save.
+- **One to three screens, and more.** The first window asks what you have and recommends widgets for each screen.
+- **Your own widgets without code.** Put a text or JSON file in a folder and it becomes a card.
+- **Light.** One small native program, without an embedded browser or extra libraries. [Measured below](#how-light-it-is).
 - **Private.** No account and no tracking. [What leaves your computer](docs/privacy.md) is one short table.
-- **English and Hebrew**, each in its own direction. Switch with one click.
+- **English and Hebrew**, each in its own direction, switched with one click.
 
-![News, AI services, exchange rates, notes, system and shortcuts](docs/images/en2.png)
+| | |
+| --- | --- |
+| ![News, AI services, exchange rates, notes, system and shortcuts](docs/images/en-2.png) | ![Round clock, countdown, sticky note, habits, world clock, links, progress and a picture](docs/images/en-3.png) |
 
-<sub>The information in these pictures is made up.</sub>
+<sub>Everything shown in the pictures is made up.</sub>
 
 ## Install
 
@@ -36,20 +47,25 @@ scripts\install.cmd
 
 `install.cmd /autostart` also starts it when you sign in. Running it again updates the app and keeps your settings. `uninstall.cmd` removes everything. Your Windows wallpaper is never changed.
 
-## First steps
+## First run
 
-![The first window: how many screens there are, with a small picture of each choice](docs/images/welcome-en.png)
+![The first window asks how many screens there are](docs/images/welcome-en.png)
 
-The first window asks how many screens you have and which widgets go on each one. It recommends a set that fits your screens, and shows them as they will look. A guide of four short steps follows. Close it whenever you like: **Screens and widgets** and **Short guide** in the tray menu bring both back.
+**1. Your screens.** The window finds the connected screens and marks the answer. You can change it, and choose the language.
 
-Everything starts from the round clock icon in the tray, near the Windows clock.
+![Three drawn screens, and the list of widgets below them](docs/images/choose-en.png)
 
-1. **Connect services**: choose Moodle, Canvas or another service, and paste its calendar link. [Where to find each link](docs/connect.md).
-2. **Arrange widgets**: put everything where you want it, on the desktop itself.
+**2. Your widgets.** A recommended set for the size of each screen is already marked. Click a screen, then click widgets to add them or take them off. The drawn screens change with every click.
 
-## Arranging
+**3. A short guide** of four steps follows. Close it whenever you like.
 
-![A widget is dragged to a new place and the others make room](docs/images/arrange-en.png)
+**4. Save.** The desktop opens for arranging, and the bar glows until you press **Save** for the first time.
+
+Afterwards everything is in the round clock icon in the tray, near the Windows clock. **Screens and widgets** and **Short guide** open these windows again.
+
+## Arrange the desktop
+
+![A widget is dragged to a new place and the others make room](docs/images/move-en.png)
 
 Choose **Arrange widgets**. The desktop stays as it is, and every widget can now be moved.
 
@@ -68,13 +84,40 @@ Choose **Arrange widgets**. The desktop stays as it is, and every widget can now
 
 The arrow keys move the selected widget, and Tab selects the next one. A screen that you never arranged by hand is balanced again whenever a widget joins or leaves it.
 
-![The Add widget panel](docs/images/add-en.png)
+![The Add widget panel, with a small picture of each widget](docs/images/add-en.png)
 
 ## Backgrounds
 
-![Six backgrounds in one style: plain, blue waves, teal height lines, violet orbits, graphite tracks and copper hexagons](docs/images/backgrounds.png)
+![Six backgrounds: plain, blue waves, teal height lines, violet orbits, graphite tracks and copper hexagons](docs/images/backgrounds.png)
 
-Six quiet designs in one style, each with its own colour for titles and highlights. They are drawn by the app at the exact size of the screen, so there are no image files and nothing gets blurred. **Your picture** uses a file from the computer, darkened a little so that text stays readable. The picture is only read, never copied or sent.
+Six quiet designs in one style, each with its own colour for titles and highlights. Press **Background** while arranging, and the whole desktop changes at once. It stays only if you save.
+
+![The backgrounds tray while arranging](docs/images/background-en.png)
+
+The designs are drawn at the exact size of the screen, so nothing gets blurred. **Your picture** uses a file from the computer, darkened a little so that text stays readable. The picture is only read, never copied or sent.
+
+## Connect your services
+
+<img src="docs/images/connect-en.png" alt="The Connect services window" width="420">
+
+Most services can give you a private calendar link. DeskWidgets reads that link: no password and no sign-in.
+
+1. Right-click the tray icon and choose **Connect services**.
+2. Choose the service and paste its link.
+3. Press **Connect**.
+
+| Service | Where the link is |
+| --- | --- |
+| Moodle | *Calendar > Import or export calendars > Export calendar > Get calendar URL* |
+| Canvas | *Calendar > Calendar Feed* |
+| Blackboard | *Calendar > settings > Share calendar* |
+| Brightspace | *Calendar > Subscribe* |
+| Todoist | The calendar feed of a project |
+| Google Calendar | *Settings > your calendar > Secret address in iCal format* |
+| Outlook, Apple | Share or publish the calendar and copy its ICS link |
+| Anything else | A JSON file that a script of yours writes |
+
+[The full guide](docs/connect.md) links to each service's own instructions and explains how often it is asked. A link works like a password, so it is saved only on your computer. Do not share it.
 
 ## The widgets
 
@@ -108,6 +151,10 @@ These wait under **Add widget**. The last four can be added more than once:
 | Picture | A picture from your computer |
 
 Cities, currency, news feeds, colours and optional parts are in **Edit settings**. Each setting is explained in the file, and changes apply when you save.
+
+## How light it is
+
+Measured on one PC with two screens, over several minutes at rest: about 0.3% of one processor core and about 20 MB of private memory. Arranging takes more while it is open. The app rests while a full-screen window covers it, and works less on battery.
 
 ## Good to know
 

@@ -450,6 +450,7 @@ internal sealed class Editor : IDisposable
         var monitor = new Native.Monitor(new Rectangle(Point.Empty, size), new Rectangle(0, 0, size.Width, size.Height - (int)(48 * scale)), scale, true);
         using var editor = new Editor(new Preview(cfg), all, new() { monitor }, new() { layout }, (_, _) => { }, _ => { }, false);
         var window = editor._windows[0];
+        window.Screen.Icons.Clear(); // Only their room is wanted, not their outline.
         window.CreateControl();
         _ = window.Handle;
         if (pose == "add") editor.ToggleGallery();
@@ -463,8 +464,9 @@ internal sealed class Editor : IDisposable
             foreach (var i in editor.Session.Screens[0].Items) if (i != item) i.Shown = i.Rect;
         }
         var picture = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
-        using (var g = Graphics.FromImage(picture)) Renderer.DrawBackground(g, new Rectangle(Point.Empty, size), size, cfg, null); // Under the taskbar.
-        window.DrawToBitmap(picture, new Rectangle(Point.Empty, window.Size));
+        using var g = Graphics.FromImage(picture);
+        Renderer.DrawBackground(g, new Rectangle(Point.Empty, size), size, cfg, null); // Under the taskbar.
+        window.DrawTo(g);
         return picture;
     }
 

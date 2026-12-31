@@ -80,6 +80,9 @@ internal sealed class Welcome : Form
         _clock.Tick += (_, _) => { if (Progress >= 1) { _clock.Stop(); _layer?.Dispose(); _layer = null; } Invalidate(); };
     }
 
+    // The size it is meant to have. Windows limits the real one to the screen, which must not cut a picture for the documentation.
+    private new int Width => P(W);
+    private new int Height => P(H);
     private int P(float v) => (int)Math.Round(v * _scale);
     private float S(float v) => v * _scale;
     private RectangleF R(float x, float y, float w, float h) => new(S(x), S(y), S(w), S(h));
@@ -652,8 +655,9 @@ internal sealed class Welcome : Form
     /// <summary>Draws one page to a file, with pretended screens. Nothing is saved or shown.</summary>
     public static void SavePicture(string path, float scale, string language, int screens, int page, int active)
     {
+        int P(int units) => (int)(units * scale);
         Lang.Set(language);
-        var monitors = Enumerable.Range(0, screens).Select(i => new Native.Monitor(new Rectangle(i * 1920, 0, 1920, 1080), new Rectangle(i * 1920, 0, 1920, 1032), 1, i == 0)).ToList();
+        var monitors = Enumerable.Range(0, screens).Select(i => new Native.Monitor(new Rectangle(i * P(1920), 0, P(1920), P(1080)), new Rectangle(i * P(1920), 0, P(1920), P(1032)), scale, i == 0)).ToList();
         using var window = new Welcome(monitors, null, true, _ => { }, _ => { }, () => { });
         window._at = Math.Clamp(page, 0, window._pages.Length - 1); window._screen = Math.Clamp(active, 0, screens - 1);
         using var picture = new Bitmap(window.Width, window.Height, PixelFormat.Format32bppPArgb);

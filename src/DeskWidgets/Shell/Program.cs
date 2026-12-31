@@ -75,7 +75,7 @@ internal static class Program
 
     /// <summary>
     /// Writes one screen to a PNG without touching the desktop.
-    /// --render out.png [--size 1920x1080] [--scale 1.25] [--screen 1] [--lang en] [--demo [--arrange move|add|background] [--welcome 1..6 --screens 1..3]]
+    /// --render out.png [--size 1920x1080] [--scale 1.25] [--screen 1] [--lang en] [--demo [--arrange move|add|background] [--welcome 1..6 --screens 1..3] [--connect]]
     /// --demo uses made-up data and the built-in settings: nothing personal can appear, and nothing is fetched.
     /// </summary>
     private static int RenderToFile(string[] args, string path)
@@ -88,6 +88,7 @@ internal static class Program
         if (args.Contains("--demo"))
         {
             if (Value(args, "--arrange") is { } pose) { Editor.SavePicture(path, size, scale, screen, Value(args, "--lang") ?? "en", pose); return 0; }
+            if (args.Contains("--connect")) { SourcesDialog.SavePicture(path, Value(args, "--lang") ?? "en", Backdrop.Find("current")!.Accent); return 0; }
             if (Value(args, "--welcome") is { } page)
             {
                 Welcome.SavePicture(path, scale, Value(args, "--lang") ?? "en", int.Parse(Value(args, "--screens") ?? "1", CultureInfo.InvariantCulture), int.Parse(page, CultureInfo.InvariantCulture) - 1, screen);

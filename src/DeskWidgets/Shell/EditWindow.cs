@@ -47,6 +47,11 @@ internal sealed class EditWindow : Form
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
     }
 
+    // The size it is meant to have. Windows limits the real one to the screen, which must not cut a picture for the documentation.
+    private new int Width => Monitor.Work.Width;
+    private new int Height => Monitor.Work.Height;
+    public void DrawTo(Graphics g) => OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, Width, Height)));
+
     protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); Bounds = Monitor.Work; }
     protected override void OnDpiChanged(DpiChangedEventArgs e) { e.Cancel = true; base.OnDpiChanged(e); }
 
@@ -111,7 +116,7 @@ internal sealed class EditWindow : Form
                 {
                     _back = new Bitmap(Width, Height, PixelFormat.Format32bppPArgb);
                     using var b = Graphics.FromImage(_back);
-                    DrawBack(b, ClientRectangle, 1);
+                    DrawBack(b, new Rectangle(0, 0, Width, Height), 1);
                 }
                 g.CompositingMode = CompositingMode.SourceCopy;
                 g.DrawImage(_back, e.ClipRectangle, e.ClipRectangle, GraphicsUnit.Pixel);
@@ -267,7 +272,7 @@ internal sealed class EditWindow : Form
     public void InvalidateDrag(EditItem item)
     {
         if (_editor.LandingOn == null) return;
-        void Mark(RectangleF r, float around) { var area = Rectangle.Ceiling(r); area.Inflate((int)S(around), (int)S(around)); if (area.IntersectsWith(ClientRectangle)) Invalidate(area); }
+        void Mark(RectangleF r, float around) { var area = Rectangle.Ceiling(r); area.Inflate((int)S(around), (int)S(around)); if (area.IntersectsWith(new Rectangle(0, 0, Width, Height))) Invalidate(area); }
         if (_editor.Resizing) { if (_editor.LandingOn == this) InvalidateItem(item); return; }
         Mark(HeldRect(item), 34);
         if (_editor.LandingOn != this) return;
@@ -288,7 +293,7 @@ internal sealed class EditWindow : Form
         }
         var r = HeldRect(item);
         var frame = r; frame.Inflate(S(6), S(6));
-        if (!frame.IntersectsWith(ClientRectangle)) return;
+        if (!frame.IntersectsWith(new Rectangle(0, 0, Width, Height))) return;
         for (int i = 4; i > 0; i--)
         {
             var glow = frame; glow.Offset(0, S(6)); glow.Inflate(S(i * 3), S(i * 3));
@@ -540,7 +545,7 @@ internal sealed class EditWindow : Form
     private void DrawGallery(Graphics g)
     {
         LayPanel();
-        using (var dim = new SolidBrush(Color.FromArgb(120, 0, 0, 0))) g.FillRectangle(dim, ClientRectangle);
+        using (var dim = new SolidBrush(Color.FromArgb(120, 0, 0, 0))) g.FillRectangle(dim, new Rectangle(0, 0, Width, Height));
         using (var path = Canvas.Rounded(_panel, S(22)))
         {
             using var fill = new SolidBrush(Color.FromArgb(250, 0x14, 0x1A, 0x25));
@@ -587,7 +592,7 @@ internal sealed class EditWindow : Form
         float scale = Math.Max(Math.Min(Math.Min((CardW - 24) / w.Width, 124f / w.Height), 0.62f), Math.Min(0.38f, (CardW - 24) / w.Width)) * _dpi;
         using var fonts = new FontCache();
         using var whole = Render(w, new Size(Math.Max(1, (int)(w.Width * scale)), Math.Max(1, (int)(w.Height * scale))), scale, fonts);
-        return _samples[key] = whole.Clone(new Rectangle(0, 0, whole.Width, Math.Min(whole.Height, (int)S(124) + Pad * 2)), whole.PixelFormat);
+        return _samples[key] = whole.Clone(new Rectangle(0, 0, whole.Width, Math.Min(whole.Height, (int)S(124))), whole.PixelFormat);
     }
 
     // ---- mouse -----------------------------------------------------------------------------------------------------
