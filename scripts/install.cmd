@@ -9,7 +9,10 @@ rem Next to this script in a downloaded release, in dist\app after build.cmd.
 set "SRC=%HERE%app"
 if not exist "%SRC%\DeskWidgets.exe" set "SRC=%HERE%..\dist\app"
 if not exist "%SRC%\DeskWidgets.exe" (
-  echo DeskWidgets.exe was not found. Run build.cmd first, or download a release.
+  echo DeskWidgets.exe was not found.
+  echo Downloaded a zip? Extract all of it first, then run install.cmd from the new folder.
+  echo Building from source? Run build.cmd first.
+  pause
   exit /b 1
 )
 
@@ -17,7 +20,7 @@ if exist "%ROOT%\app\DeskWidgets.exe" "%ROOT%\app\DeskWidgets.exe" --stop
 ping -n 3 127.0.0.1 >nul
 
 robocopy "%SRC%" "%ROOT%\app" /MIR /NJH /NJS /NFL /NDL /NP >nul
-if errorlevel 8 (echo Copy failed & exit /b 1)
+if errorlevel 8 (echo Copy failed & pause & exit /b 1)
 for %%F in (start stop uninstall) do copy /y "%HERE%%%F.cmd" "%ROOT%\%%F.cmd" >nul
 
 if /i "%~1"=="/autostart" (

@@ -8,7 +8,9 @@ choice /m "Continue"
 if errorlevel 2 exit /b 1
 if exist "%ROOT%\app\DeskWidgets.exe" "%ROOT%\app\DeskWidgets.exe" --stop
 ping -n 3 127.0.0.1 >nul
-reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v DeskWidgets /f >nul 2>&1
+rem Only the entry of this copy.
+set "RUN=HKCU\Software\Microsoft\Windows\CurrentVersion\Run"
+reg query "%RUN%" /v DeskWidgets 2>nul | find /i "%ROOT%\app\DeskWidgets.exe" >nul && reg delete "%RUN%" /v DeskWidgets /f >nul
 cd /d "%TEMP%"
 echo DeskWidgets removed.
 (goto) 2>nul & rmdir /s /q "%ROOT%"
