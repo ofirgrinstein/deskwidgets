@@ -6,7 +6,8 @@ using System.Linq;
 
 namespace DeskWidgets;
 
-/// <summary>One sentence a day, the same all day. A quotes.txt with one sentence per line replaces the built-in ones.</summary>
+/// <summary>One sentence a day, the same all day. The built-in ones are English in every language.
+/// A quotes.txt with one sentence per line replaces them.</summary>
 internal sealed class QuoteWidget : Widget
 {
     private static readonly string CustomPath = Path.Combine(Config.Dir, "quotes.txt");
@@ -18,7 +19,7 @@ internal sealed class QuoteWidget : Widget
         "Do the difficult part first.", "Small habits, big results.",
     };
     private DateTime _day;
-    private string _today = "", _language = "";
+    private string _today = "";
 
     public override string Id => "quote";
     public override string Name => Lang.T("Sentence of the day");
@@ -29,9 +30,9 @@ internal sealed class QuoteWidget : Widget
 
     private string Today()
     {
-        if (_day == DateTime.Today && _language == Lang.Code) return _today;
-        _day = DateTime.Today; _language = Lang.Code;
-        var list = BuiltIn.Select(Lang.T).ToArray();
+        if (_day == DateTime.Today) return _today;
+        _day = DateTime.Today;
+        var list = BuiltIn;
         try
         {
             if (File.Exists(CustomPath) && File.ReadAllLines(CustomPath).Where(l => !string.IsNullOrWhiteSpace(l)).ToArray() is { Length: > 0 } own) list = own;
@@ -41,6 +42,9 @@ internal sealed class QuoteWidget : Widget
         int day = (_day - new DateTime(2024, 1, 1)).Days;
         return _today = list[(day % list.Length + list.Length) % list.Length].Trim();
     }
+
+    /// <summary>The direction of the sentence itself, not of the app: its first letter decides.</summary>
+    internal static bool IsRtl(string text) => text.FirstOrDefault(char.IsLetter) is >= '\u0590' and <= '\u08FF';
 
     public override void OnUserRefresh() => _day = default;
 
@@ -55,10 +59,11 @@ internal sealed class QuoteWidget : Widget
         while (width > r.Width && size * c.S(1) > r.Height * 0.28f);
 
         float x = r.Left + Math.Max(0, (r.Width - width) / 2), span = Math.Min(width, r.Width);
-        using var format = new StringFormat(StringFormatFlags.NoWrap | (Lang.Rtl ? StringFormatFlags.DirectionRightToLeft : 0)) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord };
+        bool rtl = IsRtl(text);
+        using var format = new StringFormat(StringFormatFlags.NoWrap | (rtl ? StringFormatFlags.DirectionRightToLeft : 0)) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord };
         Color white = Color.FromArgb(0xE3, 0xEC, 0xF6);
         // From the accent colour, where reading starts, to a soft white.
-        using var brush = new LinearGradientBrush(new RectangleF(x - 1, r.Top, span + 2, r.Height), Lang.Rtl ? white : Cfg.Accent, Lang.Rtl ? Cfg.Accent : white, LinearGradientMode.Horizontal);
+        using var brush = new LinearGradientBrush(new RectangleF(x - 1, r.Top, span + 2, r.Height), rtl ? white : Cfg.Accent, rtl ? Cfg.Accent : white, LinearGradientMode.Horizontal);
         c.G.DrawString(text, font, brush, r, format);
     }
 }

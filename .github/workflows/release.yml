@@ -28,4 +28,4 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*.zip) --generate-notes
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*.zip) --title "DeskWidgets $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file CHANGELOG.md

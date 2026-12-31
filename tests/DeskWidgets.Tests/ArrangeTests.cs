@@ -273,4 +273,11 @@ public class ArrangeTests
         Assert.True(plan.Result()[0].Auto);
         Assert.Equal(new[] { "card:x" }, plan.Result()[3].Items.Select(p => p.Id));
     }
+
+    [Theory]
+    [InlineData("Start small. Start now.", false)]
+    [InlineData("\"Ask.\" It helps.", false)]
+    [InlineData("לאט זה בסדר.", true)]
+    [InlineData("...", false)]
+    public void A_sentence_is_read_in_its_own_direction(string text, bool rtl) => Assert.Equal(rtl, QuoteWidget.IsRtl(text));
 }

@@ -122,7 +122,7 @@ public class LanguageTests
         }
         for (int code = 0; code < 100; code++) keys.Add(WeatherWidget.Describe(code));
         foreach (var k in TaskSource.Types) { if (k.Type is "ics" or "file") keys.Add(k.Label); keys.Add(k.Help); }
-        foreach (var file in new[] { "ToolsWidget.cs", "QuoteWidget.cs" })
+        foreach (var file in new[] { "ToolsWidget.cs" })
         {
             string code = File.ReadAllText(Path.Combine(app, "Widgets", file));
             int from = code.IndexOf("private static readonly", StringComparison.Ordinal), to = code.IndexOf("    };", from, StringComparison.Ordinal);

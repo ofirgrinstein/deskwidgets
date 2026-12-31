@@ -34,7 +34,7 @@ DeskWidgets puts your assignments from Moodle or Canvas next to your calendar, t
 
 You need Windows 10 (version 2004 or later) or Windows 11. No administrator rights.
 
-**From a release:** download `win-x64.zip` from [Releases](https://github.com/ofirgrinstein/deskwidgets/releases), extract it and run `install.cmd`. Windows may warn that the publisher is unknown, because the program is not signed.
+**From a release:** download the file that ends in `win-x64.zip` from the [latest release](https://github.com/ofirgrinstein/deskwidgets/releases/latest), extract it and run `install.cmd`. Windows may warn that the publisher is unknown, because the program is not signed.
 
 **From the source**, with the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
@@ -131,7 +131,7 @@ Most services can give you a private calendar link. DeskWidgets reads that link:
 | Notes | The first lines of a text file |
 | System | Processor, memory, disk, network, battery |
 | Shortcuts | New task, new event, arrange, connect |
-| Sentence of the day | One line along the bottom. `quotes.txt` replaces the built-in ones |
+| Sentence of the day | One line along the bottom. The built-in sentences are in English, and `quotes.txt` replaces them |
 | Cards | Anything you or a script writes to a file |
 
 These wait under **Add widget**. The last four can be added more than once:
