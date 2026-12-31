@@ -22,7 +22,10 @@ Check 'running after an update' (Running $home1)
 Check 'an update keeps the files' ((Get-Content "$home1\notes.txt") -eq 'keep me')
 $watch = [Diagnostics.Stopwatch]::StartNew()
 cmd /c "`"$home1\stop.cmd`""
-"stopped in $($watch.ElapsedMilliseconds) ms"
+"stopped in $($watch.ElapsedMilliseconds) ms, code $LASTEXITCODE"
+Get-Content "$home1\log.txt" -ErrorAction SilentlyContinue | ForEach-Object { "log: $_" }
+Get-Process DeskWidgets -ErrorAction SilentlyContinue | ForEach-Object { "process $($_.Id), session $($_.SessionId), window '$($_.MainWindowTitle)', started $($_.StartTime)" }
+$p = Start-Process "$home1\app\DeskWidgets.exe" -ArgumentList '--stop' -Wait -PassThru; "again: code $($p.ExitCode)"
 Check 'stop.cmd' (-not (Running $home1))
 cmd /c "`"$home1\start.cmd`""
 Start-Sleep 4
