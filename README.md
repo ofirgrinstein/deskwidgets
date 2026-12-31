@@ -152,7 +152,7 @@ Cities, currency, news feeds, colours and optional parts are in **Edit settings*
 
 ## How light it is
 
-Measured on one PC with two screens, over several minutes at rest: about 0.3% of one processor core and about 20 MB of private memory. Arranging takes more while it is open. The app rests while a full-screen window covers it, and works less on battery.
+Measured on one PC with two screens, over several minutes at rest: mostly 0.1 to 0.6% of one processor core, and 18 to 25 MB of private memory. Arranging takes more while it is open. The app rests while a full-screen window covers it, and works less on battery.
 
 ## Good to know
 
