@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/DeskWidgets -c Release -o dist/app -warnaserror
+      - run: dotnet test tests/DeskWidgets.Tests
+      - name: Draw every screen with made-up data
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory shots | Out-Null
+          foreach ($lang in 'en', 'he') { foreach ($screen in 1, 2) {
+            $p = Start-Process dist/app/DeskWidgets.exe -Wait -PassThru -ArgumentList "--render shots/$lang$screen.png --demo --lang $lang --screen $screen"
+            if ($p.ExitCode -ne 0 -or -not (Test-Path "shots/$lang$screen.png")) { throw "render failed: $lang $screen" }
+          } }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: shots

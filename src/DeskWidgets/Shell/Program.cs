@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Globalization;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace DeskWidgets;
+
+internal static class Program
+{
+    public const string ControllerTitle = "DeskWidgetsController";
+
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        if (args.Contains("--stop"))
+        {
+            IntPtr h = Native.FindWindow(null, ControllerTitle);
+            if (h == IntPtr.Zero) return 1;
+            Native.PostMessage(h, Controller.WM_QUIT_APP, IntPtr.Zero, IntPtr.Zero);
+            return 0;
+        }
+        if (args.Contains("--locate")) return Locate();
+        if (args.Contains("--maintain")) return Maintenance.Run(args.Contains("--dry"));
+        if (Value(args, "--dnd") is { } dnd) return DndSwitch.Run(dnd == "on");
+        Log.Verbose = args.Contains("--trace");
+        if (Value(args, "--timer-seconds") is { } seconds) Pomodoro.TestSeconds = double.Parse(seconds, CultureInfo.InvariantCulture);
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+        Application.ThreadException += (_, e) => Log.Write("ui: " + e.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("fatal: " + e.ExceptionObject);
+        Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+        if (Value(args, "--render") is { } path) return RenderToFile(args, path);
+
+        using var single = new Mutex(true, @"Local\DeskWidgets", out bool first);
+        if (!first) return 0;
+        using var controller = new Controller();
+        Application.Run();
+        return 0;
+    }
+
+    private static string? Value(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+    }
+
+    /// <summary>
+    /// Helper run: prints "lat,lon" from the Windows location service and exits. It is a separate process so the
+    /// wallpaper itself never loads the Windows Runtime layer. Fails quietly when location is turned off.
+    /// </summary>
+    private static int Locate()
+    {
+        try
+        {
+            var task = Task.Run(async () =>
+            {
+                // An unpackaged app must ask first. Windows shows its own consent prompt the first time.
+                var access = await Windows.Devices.Geolocation.Geolocator.RequestAccessAsync();
+                if (access != Windows.Devices.Geolocation.GeolocationAccessStatus.Allowed) throw new UnauthorizedAccessException("location access: " + access);
+                return await new Windows.Devices.Geolocation.Geolocator().GetGeopositionAsync();
+            });
+            if (!task.Wait(TimeSpan.FromSeconds(60))) return 2;
+            var p = task.Result.Coordinate.Point.Position;
+            Console.Out.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{p.Latitude},{p.Longitude}"));
+            Console.Out.Flush();
+            return 0;
+        }
+        catch (Exception ex) { Console.Error.WriteLine(ex.GetBaseException().GetType().Name + ": " + ex.GetBaseException().Message); return 1; }
+    }
+
+    /// <summary>
+    /// Writes one screen to a PNG without touching the desktop.
+    /// --render out.png [--size 1920x1080] [--scale 1.25] [--screen 1] [--lang en] [--demo]
+    /// --demo uses made-up data and the built-in settings: nothing personal can appear, and nothing is fetched.
+    /// </summary>
+    private static int RenderToFile(string[] args, string path)
+    {
+        var size = new Size(1920, 1080);
+        if (Value(args, "--size")?.Split('x') is { Length: 2 } p) size = new Size(int.Parse(p[0], CultureInfo.InvariantCulture), int.Parse(p[1], CultureInfo.InvariantCulture));
+        float scale = float.Parse(Value(args, "--scale") ?? "1", CultureInfo.InvariantCulture);
+        int screen = int.Parse(Value(args, "--screen") ?? "1", CultureInfo.InvariantCulture) - 1;
+
+        if (args.Contains("--demo"))
+        {
+            Preview.Save(path, size, scale, screen, Value(args, "--lang") ?? "en");
+            return 0;
+        }
+        var cfg = Config.Load();
+        var host = new Preview(cfg);
+        var all = WidgetCatalog.Create(host);
+        WidgetCatalog.SyncCards(all, host);
+        var ids = Layout.Load().ElementAtOrDefault(screen) ?? new List<string>();
+        var shown = ids.Select(id => all.Find(w => w.Id == id)).OfType<Widget>().ToList();
+        var jobs = new Scheduler(_ => { });
+        jobs.Use(shown, true);
+        jobs.RunAllOnce().GetAwaiter().GetResult();
+        foreach (var w in shown) w.Tick();
+        Thread.Sleep(600);
+        foreach (var w in shown) w.Tick();
+        Preview.Draw(path, size, scale, cfg, shown);
+        return 0;
+    }
+}

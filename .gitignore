@@ -1,0 +1,22 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+
+# Personal files of a running copy. They must never be committed: links in them work like passwords.
+config.json
+sources.json
+layout.json
+tasks-cache.json
+tasks-done.txt
+my-assignments.txt
+course-names.txt
+notes.txt
+reminders.txt
+zoom.txt
+pomodoro.txt
+maintenance*.txt
+maintenance*.json
+log.txt
+*.ics

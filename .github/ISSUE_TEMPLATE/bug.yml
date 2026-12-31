@@ -1,0 +1,16 @@
+name: Bug report
+description: Something does not work
+body:
+  - type: markdown
+    attributes:
+      value: "**Do not paste your calendar or Moodle links.** They work like passwords. Check log lines and screenshots for personal details too."
+  - type: textarea
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Windows version, placeholder: "Windows 11 25H2 (run: winver)" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Screens and their scaling, placeholder: "1920x1080 at 125%, 2560x1440 at 100%" }
+  - type: textarea
+    attributes: { label: Related lines from log.txt, render: text }

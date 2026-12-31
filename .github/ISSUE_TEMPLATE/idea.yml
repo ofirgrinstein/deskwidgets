@@ -1,0 +1,8 @@
+name: New widget or service
+description: Suggest something to add
+body:
+  - type: textarea
+    attributes: { label: What would it show, and when is it useful? }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Where does the information come from?, description: "A public address or its documentation. Never a private link of your own." }

@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/DeskWidgets.Tests
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          foreach ($kind in @{ name = 'win-x64'; self = 'true' }, @{ name = 'win-x64-needs-dotnet'; self = 'false' }) {
+            $dir = "dist/$($kind.name)"
+            dotnet publish src/DeskWidgets -c Release -r win-x64 --self-contained $kind.self -p:Version=$version -o "$dir/app"
+            if ($LASTEXITCODE) { exit 1 }
+            Copy-Item scripts/install.cmd, scripts/start.cmd, scripts/stop.cmd, scripts/uninstall.cmd, README.md, README.he.md, LICENSE $dir
+            Compress-Archive "$dir/*" "dist/DeskWidgets-$version-$($kind.name).zip"
+          }
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*.zip) --generate-notes
