@@ -2,19 +2,19 @@
 
 # חיבור מערכות
 
-[English](connect.md)
+גרסה באנגלית: [English](connect.md)
 
 לוחצים לחיצה ימנית על סמל הרקע במגש ובוחרים **חיבור מערכות**. בוחרים מערכת, מדביקים את הקישור שלה ולוחצים **חיבור**. אין התחברות ואין סיסמה: הקישור עצמו נותן גישה לקריאה, ולכן לא כדאי לשתף אותו.
 
 | מערכת | מה לבחור בחלון | איפה הקישור |
 | --- | --- | --- |
-| **Moodle** (גם כשהמוסד קורא לו בשם אחר) | Moodle | לוח שנה, ייבוא או ייצוא של לוחות שנה, ייצוא. בוחרים אירועים של קורסים וטווח זמן, ואז "קבלת כתובת". [המדריך של Moodle](https://docs.moodle.org/500/en/Calendar_export) |
-| **Canvas** | Canvas | Calendar ואז Calendar Feed. [המדריך של Canvas](https://community.canvaslms.com/t5/Student-Guide/How-do-I-view-the-Calendar-iCal-feed-to-subscribe-to-an-external/ta-p/331) |
+| מערכת **Moodle** (גם כשהמוסד קורא לה בשם אחר) | Moodle | לוח שנה, ייבוא או ייצוא של לוחות שנה, ייצוא. בוחרים אירועים של קורסים וטווח זמן, ואז "קבלת כתובת". [המדריך של Moodle](https://docs.moodle.org/500/en/Calendar_export) |
+| **Canvas** | Canvas | בוחרים Calendar ואז Calendar Feed. [המדריך של Canvas](https://community.canvaslms.com/t5/Student-Guide/How-do-I-view-the-Calendar-iCal-feed-to-subscribe-to-an-external/ta-p/331) |
 | **Blackboard** | קישור ICS | בהגדרות לוח השנה, Share calendar. [המדריך של Blackboard](https://help.anthology.com/blackboard/instructor/en/getting-started/calendar.html) |
-| **Brightspace (D2L)** | קישור ICS | Calendar ואז Subscribe. [מדריך ל-Brightspace](https://www.cdli.ca/help-centre/student/brightspace/calendar-subscriptions.html) |
+| **Brightspace (D2L)** | קישור ICS | בוחרים Calendar ואז Subscribe. [מדריך ל-Brightspace](https://www.cdli.ca/help-centre/student/brightspace/calendar-subscriptions.html) |
 | **Todoist** | קישור ICS | קישור היומן של פרויקט. [המדריך של Todoist](https://www.todoist.com/help/todoist/integrations/add-a-todoist-calendar-feed-pAk3tk) |
 | **Google Calendar** | יומן | הגדרות, היומן שלך, "כתובת סודית בפורמט iCal" |
-| **Outlook, Apple ואחרים** | יומן | מפרסמים או משתפים את היומן ומעתיקים את קישור ה-ICS |
+| יומני **Outlook, Apple** ואחרים | יומן | מפרסמים או משתפים את היומן ומעתיקים את קישור ה-ICS |
 | **כל דבר אחר** | קובץ JSON | קובץ שסקריפט שלך כותב. הסבר בהמשך |
 
 "יומן" מופיע בלוח השנה. כל השאר מופיעות יחד ברשימת המטלות, לפי תאריך ההגשה.
@@ -23,7 +23,7 @@
 
 ## כל כמה זמן פונים לכל מערכת
 
-Moodle פעם ביום, קישורים אחרים כל 6 שעות, וקובץ כל 15 דקות. אתרי Moodle רבים חוסמים תוכנות שפונות לעיתים קרובות, ולכן אחרי סירוב לא מנסים שוב עד למחרת. הרשימה הקיימת נשארת, ולצד הכותרת מופיע תאריך העדכון האחרון. "רענון עכשיו" בתפריט שבמגש פונה פעם אחת, מיד.
+אל Moodle פונים פעם ביום, אל קישורים אחרים כל 6 שעות, וקובץ נקרא כל 15 דקות. אתרי Moodle רבים חוסמים תוכנות שפונות לעיתים קרובות, ולכן אחרי סירוב לא מנסים שוב עד למחרת. הרשימה הקיימת נשארת, ולצד הכותרת מופיע תאריך העדכון האחרון. "רענון עכשיו" בתפריט שבמגש פונה פעם אחת, מיד.
 
 ## אפשרויות נוספות
 
@@ -48,9 +48,9 @@ Moodle פעם ביום, קישורים אחרים כל 6 שעות, וקובץ כ
 
 <div dir="rtl">
 
-- `hours`: הזמן בין פנייה לפנייה.
-- `courses`: להציג רק את הקורסים האלה, בשמות שבחרת.
-- `match`: להציג רק אירועים שהטקסט הזה מופיע בכותרת שלהם.
+- השדה `hours`: הזמן בין פנייה לפנייה.
+- השדה `courses`: להציג רק את הקורסים האלה, בשמות שבחרת.
+- השדה `match`: להציג רק אירועים שהטקסט הזה מופיע בכותרת שלהם.
 
 אם במערכת חסר שם הקורס, אפשר להשלים אותו בקובץ `course-names.txt`, שורה לכל קורס: `מילים מהכותרת|שם הקורס`.
 
