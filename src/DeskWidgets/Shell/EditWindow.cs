@@ -332,14 +332,21 @@ internal sealed class EditWindow : Form
         g.DrawString(text, font, brush, r, format);
     }
 
+    private static Color Mix(Color a, Color b, float t) => Color.FromArgb((int)(a.R + (b.R - a.R) * t), (int)(a.G + (b.G - a.G) * t), (int)(a.B + (b.B - a.B) * t));
+
     // ---- the bar ---------------------------------------------------------------------------------------------------
 
     private RectangleF _bar;
     private List<BarButton> _buttons = new();
 
     private PointF? _barPlace;
+    private int _barFor;
+    private int Rests() { var hash = new HashCode(); foreach (var i in Screen.Items) hash.Add(i.Rect); return hash.ToHashCode(); }
 
-    /// <summary>Where the bar covers the least of the widgets, near the middle if possible. Chosen once, so it never jumps.</summary>
+    /// <summary>The bar with its light and its note, for the pulse of the first run.</summary>
+    public void InvalidateBar() { if (_main) Invalidate(Rectangle.Ceiling(RectangleF.Inflate(_bar, S(40), S(60)))); }
+
+    /// <summary>Where the bar covers the least of the widgets, near the middle if possible. Chosen again only when widgets came to rest under it.</summary>
     private PointF FreePlace(float width)
     {
         float middle = (Width - width) / 2, least = float.MaxValue;
@@ -377,6 +384,9 @@ internal sealed class EditWindow : Form
         var widths = _buttons.ConvertAll(b => g.MeasureString(b.Text, font).Width + S(30));
         float question = _editor.Asking ? g.MeasureString(Lang.T("Discard the changes?"), font).Width + S(16) : 0;
         width += widths.Sum() + gap * (_buttons.Count - 1) + question + S(14);
+        // Not while something is dragged, and never after the user put the bar somewhere.
+        if (_barPlace != null && _barMoved.IsEmpty && _editor.Moving == null && _barFor != Rests() && Screen.Items.Exists(i => Px(i.Rect).IntersectsWith(_bar))) _barPlace = null;
+        if (_barPlace == null) _barFor = Rests();
         var place = _barPlace ??= FreePlace(width);
         float x = Math.Clamp(place.X + _barMoved.X, 0, Math.Max(0, Width - width)), y = Math.Clamp(place.Y + _barMoved.Y, 0, Height - height - S(20));
         _bar = new RectangleF(x, y, width, height + S(20));
@@ -392,10 +402,13 @@ internal sealed class EditWindow : Form
     private void DrawBar(Graphics g, float fade)
     {
         LayBar(g);
+        bool urge = _editor.Urging && !_editor.Asking;
+        float pulse = urge ? _editor.Pulse : 0;
+        if (urge) Canvas.Glow(g, _bar, S(18), S(6), _editor.Config.Accent, 10 + 80 * pulse);
         using (var path = Canvas.Rounded(_bar, S(18)))
         {
             using var fill = new SolidBrush(A(Color.FromArgb(244, Panel), fade));
-            using var pen = new Pen(A(Edge, fade), Math.Max(1, S(1)));
+            using var pen = urge ? new Pen(Color.FromArgb((int)(70 + 185 * pulse), _editor.Config.Accent), S(1 + 1.4f * pulse)) : new Pen(A(Edge, fade), Math.Max(1, S(1)));
             g.FillPath(fill, path); g.DrawPath(pen, path);
         }
         using (var dots = new SolidBrush(A(Canvas.Muted, fade)))
@@ -415,13 +428,14 @@ internal sealed class EditWindow : Form
             var b = _buttons[i];
             bool hot = b.Enabled && _hover == new Hit(Part.BarButton, null, i);
             using var path = Canvas.Rounded(b.Rect, S(11));
-            Color fill = b.Primary ? hot ? ControlPaint.Light(_editor.Config.Accent, 0.4f) : _editor.Config.Accent : hot ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(14, 255, 255, 255);
+            if (urge && b.Primary) Canvas.Glow(g, b.Rect, S(11), S(3.4f), Color.White, 90 * pulse);
+            Color fill = b.Primary ? hot || pulse > 0 ? Mix(_editor.Config.Accent, Color.White, hot ? 0.4f : 0.5f * pulse) : _editor.Config.Accent : hot ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(14, 255, 255, 255);
             using var brush = new SolidBrush(A(fill, fade));
             g.FillPath(brush, path);
             Centered(g, b.Text, font, A(b.Primary ? Ink : b.Enabled ? Canvas.Text : Color.FromArgb(0x55, 0x5F, 0x6E), fade), b.Rect);
         }
 
-        string? note = _editor.Message ?? (_editor.Session.Changed || _editor.GalleryOpen ? null : Lang.T("Drag a widget to move it. Drag its corner to change its size."));
+        string? note = _editor.Message ?? (urge ? Lang.T("To start using DeskWidgets, press Save") : null) ?? (_editor.Session.Changed || _editor.GalleryOpen ? null : Lang.T("Drag a widget to move it. Drag its corner to change its size."));
         if (note == null || _editor.BackgroundsOpen) return;
         var small = F(16);
         float nw = g.MeasureString(note, small).Width + S(28), nh = S(34);
@@ -429,6 +443,7 @@ internal sealed class EditWindow : Form
         using var bubble = Canvas.Rounded(r, nh / 2 - 1);
         using var shade = new SolidBrush(A(Color.FromArgb(225, 0x10, 0x15, 0x1E), fade));
         g.FillPath(shade, bubble);
+        if (urge) { using var line = new Pen(Color.FromArgb((int)(60 + 150 * pulse), _editor.Config.Accent), S(1.2f)); g.DrawPath(line, bubble); }
         Centered(g, note, small, A(Canvas.Text, fade), r);
     }
 

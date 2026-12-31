@@ -66,6 +66,11 @@ internal sealed class Editor : IDisposable
         foreach (var w in Enumerable.Reverse(_windows)) w.Show();
         _windows[0].Activate();
         Animate();
+        Urging = !System.IO.File.Exists(SavedOncePath);
+        if (!Urging || !SystemInformation.UIEffectsEnabled) return;
+        _pulseFrom = Environment.TickCount64;
+        _pulse.Tick += (_, _) => { if (!GalleryOpen && Moving == null) _windows[0].InvalidateBar(); };
+        _pulse.Start();
     }
 
     public static EditScreen ScreenFor(Native.Monitor m, float zoom, Config cfg, bool readIcons = true)
@@ -85,6 +90,14 @@ internal sealed class Editor : IDisposable
 
     /// <summary>New content of a widget, such as the next minute.</summary>
     public void Refresh(Widget widget) { foreach (var w in _windows) w.Refresh(widget); }
+    /// <summary>Until something is saved for the first time, the bar pulses softly and asks for it.</summary>
+    public bool Urging { get; private set; }
+    private static readonly string SavedOncePath = System.IO.Path.Combine(Config.Dir, "saved-once");
+    private readonly System.Windows.Forms.Timer _pulse = new() { Interval = 55 };
+    private long _pulseFrom;
+    /// <summary>0 to 1 and back in a second and a half. Steady when Windows is set to show no animations.</summary>
+    public float Pulse => _pulse.Enabled ? (1 - MathF.Cos((Environment.TickCount64 - _pulseFrom) % 1500 / 1500f * 2 * MathF.PI)) / 2 : 0.7f;
+
     public void Repaint() { foreach (var w in _windows) w.Invalidate(); }
 
     // ---- animation -------------------------------------------------------------------------------------------------
@@ -461,6 +474,9 @@ internal sealed class Editor : IDisposable
     {
         if (_closing || _busy) return;
         CancelMove();
+        if (Urging)
+            try { System.IO.File.WriteAllText(SavedOncePath, ""); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { Log.Write("saved once: " + ex.Message); }
         var values = new List<(string, string)>();
         if (Lang.Code != _firstLanguage) values.Add(("language", Lang.Code));
         if ((Config.Background, Config.BackgroundFile) != _firstBackground) { values.Add(("background", Config.Background)); values.Add(("backgroundFile", Config.BackgroundFile)); }
@@ -478,12 +494,12 @@ internal sealed class Editor : IDisposable
     /// <summary>Ends without saving, for example when a monitor was unplugged.</summary>
     public void Abort() { if (!_closing) Finish(null); }
 
-    private void Finish(List<ScreenLayout>? result, params (string, string)[] values) { _closing = true; _clock.Stop(); _finish(result, values); }
+    private void Finish(List<ScreenLayout>? result, params (string, string)[] values) { _closing = true; _clock.Stop(); _pulse.Stop(); _finish(result, values); }
 
     public void Dispose()
     {
         _closing = true;
-        _clock.Dispose();
+        _clock.Dispose(); _pulse.Dispose();
         foreach (var w in _windows) w.Dispose();
         _windows.Clear();
     }

@@ -213,4 +213,64 @@ public class ArrangeTests
             Assert.True(LangHe.Table.ContainsKey(city), city);
         }
     }
+
+    private static SetupPlan Plan(int screens, List<ScreenLayout>? existing = null)
+    {
+        var all = WidgetCatalog.Create(new Preview(new Config()));
+        return new SetupPlan(Enumerable.Repeat(new SizeF(1920, 1032), screens).ToList(), existing, id => all.Find(w => w.Id == id) is { } w ? WidgetCatalog.ShapeOf(w) : null);
+    }
+
+    [Fact]
+    public void Setup_offers_only_widgets_that_exist_and_recommends_a_set_for_each_screen()
+    {
+        var ids = WidgetCatalog.Create(new Preview(new Config())).Select(w => w.Id).ToList();
+        Assert.Equal(ids.OrderBy(x => x), SetupPlan.Offered.OrderBy(x => x));
+        for (int count = 1; count <= SetupPlan.Most; count++)
+        {
+            var plan = Plan(1);
+            plan.SetCount(count);
+            var result = plan.Result();
+            Assert.Equal(count, result.Count);
+            for (int i = 0; i < count; i++)
+            {
+                Assert.InRange(result[i].Items.Count, 3, 8);
+                Assert.Equal(plan.Recommended(i), result[i].Items.Count);
+                Assert.False(plan.IsCrowded(i));
+            }
+            Assert.Equal(result.Sum(s => s.Items.Count), result.SelectMany(s => s.Items).Select(p => p.Id).Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void Setup_keeps_one_place_for_each_widget_and_remembers_choices()
+    {
+        var plan = Plan(2);
+        plan.Toggle(1, "clock"); // From the first screen to the second.
+        Assert.Equal(1, plan.ScreenOf("clock"));
+        plan.SetCount(1);
+        Assert.Equal(-1, plan.ScreenOf("clock"));
+        plan.SetCount(2);
+        Assert.Equal(1, plan.ScreenOf("clock"));
+        plan.Toggle(1, "clock");
+        Assert.Equal(-1, plan.ScreenOf("clock"));
+        foreach (string id in SetupPlan.Offered) if (plan.ScreenOf(id) != 0) plan.Toggle(0, id);
+        Assert.True(plan.IsCrowded(0));
+    }
+
+    [Fact]
+    public void Setup_leaves_an_existing_layout_alone()
+    {
+        var byHand = new ScreenLayout { Auto = false, Size = new SizeF(1920, 1032), Items = { new("clock", 1.2f, 100, 50, 450), new("photo:1", 1, 700, 50, 300), new("news", 1, 1100, 50, 610) } };
+        var before = new List<ScreenLayout> { byHand, new("weather"), new("tasks"), new("quote", "card:x") };
+        Assert.Equal(Layout.ToJson(before), Layout.ToJson(Plan(3, before).Result()));
+
+        var plan = Plan(3, before);
+        plan.Toggle(0, "news");
+        Assert.Equal(new[] { "clock", "photo:1" }, plan.Result()[0].Items.Select(p => p.Id));
+        Assert.False(plan.Result()[0].Auto);
+        plan.Toggle(0, "quote"); // From the fourth screen, which the window does not show.
+        Assert.True(plan.Rearranges(0));
+        Assert.True(plan.Result()[0].Auto);
+        Assert.Equal(new[] { "card:x" }, plan.Result()[3].Items.Select(p => p.Id));
+    }
 }

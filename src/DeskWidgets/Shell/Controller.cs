@@ -58,7 +58,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         StartMetricsTimer();
         ScheduleClock();
         _jobs.Tick();
-        if (!Tour.Seen) Post(ShowGuide);
+        if (!Welcome.Seen) Post(() => ShowWelcome(true));
     }
 
     private ToolsWidget Tools => _all.OfType<ToolsWidget>().First();
@@ -77,7 +77,8 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         {
             case Command.Arrange: StartEditor(); break;
             case Command.Background: StartEditor(); if (_editor is { BackgroundsOpen: false } e) e.ToggleBackgrounds(); break;
-            case Command.Guide: ShowGuide(); break;
+            case Command.Guide: ShowWelcome(false); break;
+            case Command.Setup: ShowWelcome(true); break;
             case Command.Connect: Open(command, () => new SourcesDialog(Config.Accent)); break;
             case Command.NewEvent: Open(command, () => new EntryDialog(Config.Accent)); break;
             case Command.NewTask: Open(command, () => new EntryDialog(Config.Accent, true), () => { Repaint(_all.OfType<TasksWidget>().First()); SyncButtons(); }); break;
@@ -110,11 +111,22 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
 
     public void Open(string target) => Launch(target);
 
-    private void ShowGuide()
+    /// <param name="setup">Asks about screens and widgets first. Otherwise only the short guide.</param>
+    private void ShowWelcome(bool setup)
     {
-        if (_editor != null || AlertMonitor is not { } monitor) return;
-        // Posted, so that the guide is gone before the desktop opens for arranging.
-        Open(Command.Guide, () => new Tour(monitor, Config, () => Post(() => StartEditor())), () => _returnAt = _tick + 2);
+        var monitors = SortedMonitors();
+        if (_editor != null || monitors.Count == 0) return;
+        // One window for both, under one key. "Arrange" is posted, so that the window is gone before the desktop opens for it.
+        Open(Command.Guide, () => new Welcome(monitors, File.Exists(Layout.FilePath) ? Layout.Load() : null, setup,
+            code => { SaveSettings(("language", code)); ReloadIfChanged(); }, SaveLayout, () => Post(() => StartEditor())), () => _returnAt = _tick + 2);
+    }
+
+    private void SaveLayout(List<ScreenLayout> screens)
+    {
+        try { Layout.Save(screens); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("save layout: " + ex.Message); return; }
+        Attach(false);
+        _jobs.Tick();
     }
 
     // ---- arranging on the desktop --------------------------------------------------------------------------------
@@ -491,6 +503,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         foreach (var (code, name) in Lang.Choices)
             languages.DropDownItems.Add(new ToolStripMenuItem(name, null, (_, _) => Post(() => { if (_editor != null) return; SaveSettings(("language", code)); ReloadIfChanged(); })) { Checked = code == Lang.Code });
         menu.Items.Add(languages);
+        Item(menu.Items, "Screens and widgets", () => Do(Command.Setup));
         Item(menu.Items, "Short guide", () => Do(Command.Guide));
         Item(menu.Items, "Edit settings", () => Launch("notepad.exe", Config.ConfigPath));
         Item(menu.Items, "Open the settings folder", () => Launch(Config.Dir));

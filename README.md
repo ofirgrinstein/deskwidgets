@@ -38,7 +38,9 @@ scripts\install.cmd
 
 ## First steps
 
-A short guide opens on the first run. Close it at any step; **Short guide** in the tray menu brings it back.
+![The first window: how many screens there are, with a small picture of each choice](docs/images/welcome-en.png)
+
+The first window asks how many screens you have and which widgets go on each one. It recommends a set that fits your screens, and shows them as they will look. A guide of four short steps follows. Close it whenever you like: **Screens and widgets** and **Short guide** in the tray menu bring both back.
 
 Everything starts from the round clock icon in the tray, near the Windows clock.
 

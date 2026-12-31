@@ -126,6 +126,17 @@ internal sealed class Canvas
         SayCentered(text, F(size), Text, Mirror((RectangleF)b)); // Mirrored twice: b is final already.
     }
 
+    /// <summary>Soft light around a shape, from a few wide and faint outlines.</summary>
+    public static void Glow(Graphics g, RectangleF r, float radius, float unit, Color color, float strength)
+    {
+        using var path = Rounded(r, radius);
+        for (int i = 1; i <= 6; i++)
+        {
+            using var pen = new Pen(Color.FromArgb((int)Math.Clamp(strength * (1 - i / 8f), 0, 255), color), unit * i) { LineJoin = LineJoin.Round };
+            g.DrawPath(pen, path);
+        }
+    }
+
     public static GraphicsPath Rounded(RectangleF b, float radius)
     {
         var path = new GraphicsPath();

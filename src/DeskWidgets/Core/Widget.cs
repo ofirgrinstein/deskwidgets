@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace DeskWidgets;
 
 /// <summary>Things a widget may ask the app to do.</summary>
-internal enum Command { Arrange, Background, Guide, Connect, SwapScreens, FitScreens, NewEvent, NewTask, Maintain, ToggleDoNotDisturb, PomodoroChanged }
+internal enum Command { Arrange, Background, Guide, Setup, Connect, SwapScreens, FitScreens, NewEvent, NewTask, Maintain, ToggleDoNotDisturb, PomodoroChanged }
 
 /// <summary>What a widget sees of the app.</summary>
 internal interface IHost
