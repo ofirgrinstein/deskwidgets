@@ -20,7 +20,7 @@ internal abstract class TaskSource
 
     public static readonly Kind[] Types =
     {
-        new("moodle", "Moodle", "In Moodle: Calendar > Import or export calendars > Export calendar. Choose \"Events related to courses\", then \"Get calendar URL\".", c => new MoodleSource(c)),
+        new("moodle", "Moodle", "In Moodle: Calendar > Import or export calendars > Export calendar. Choose \"All events\" and \"Recent and next 60 days\", press \"Get calendar URL\" and copy it.", c => new MoodleSource(c)),
         new("canvas", "Canvas", "In Canvas: Calendar > Calendar Feed (at the side of the page). Copy the link.", c => new CanvasSource(c)),
         new("ics", "Blackboard, Brightspace, Todoist or another ICS link", "Any service that offers a calendar link (ICS or iCal). Every event in it is shown as a task.", c => new IcsSource(c)),
         new("file", "JSON file on this computer", "Full path of a file that your own script writes: [{ \"title\": \"...\", \"due\": \"2026-03-01T23:59\", \"course\": \"...\" }]", c => new FileSource(c)),

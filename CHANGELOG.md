@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- Clearer Moodle instructions in the Connect services window.
+
 ## 1.0.0
 
 First public version.

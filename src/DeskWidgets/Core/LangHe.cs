@@ -212,7 +212,7 @@ internal static class LangHe
         ["The link must start with https:// or webcal://"] = "הקישור צריך להתחיל ב-https:// או webcal://",
         ["Blackboard, Brightspace, Todoist or another ICS link"] = "Blackboard, Brightspace, Todoist או קישור ICS אחר",
         ["JSON file on this computer"] = "קובץ JSON במחשב הזה",
-        ["In Moodle: Calendar > Import or export calendars > Export calendar. Choose \"Events related to courses\", then \"Get calendar URL\"."] = "ב-Moodle: לוח שנה, ייבוא או ייצוא של לוחות שנה, ייצוא. בוחרים אירועים של קורסים ואז \"קבלת כתובת\".",
+        ["In Moodle: Calendar > Import or export calendars > Export calendar. Choose \"All events\" and \"Recent and next 60 days\", press \"Get calendar URL\" and copy it."] = "בתוך Moodle: לוח-שנה, ניהול לוחות-שנה (חיצוניים), יצוא לוח שנה. בוחרים \"כל האירועים\" ואת הטווח של 60 הימים הבאים, לוחצים \"השג את כתובת ה-URL של לוח השנה\" ומעתיקים.",
         ["In Canvas: Calendar > Calendar Feed (at the side of the page). Copy the link."] = "ב-Canvas: Calendar, ואז Calendar Feed בצד העמוד. מעתיקים את הקישור.",
         ["Any service that offers a calendar link (ICS or iCal). Every event in it is shown as a task."] = "כל מערכת שמציעה קישור יומן (ICS או iCal). כל אירוע בו מוצג כמטלה.",
         ["Full path of a file that your own script writes: [{ \"title\": \"...\", \"due\": \"2026-03-01T23:59\", \"course\": \"...\" }]"] = "נתיב מלא לקובץ שסקריפט שלך כותב: [{ \"title\": \"...\", \"due\": \"2026-03-01T23:59\", \"course\": \"...\" }]",

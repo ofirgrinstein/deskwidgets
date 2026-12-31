@@ -106,7 +106,7 @@ Most services can give you a private calendar link. DeskWidgets reads that link:
 
 | Service | Where the link is |
 | --- | --- |
-| Moodle | *Calendar > Import or export calendars > Export calendar > Get calendar URL* |
+| Moodle | *Calendar > Import or export calendars > Export calendar*, then *Recent and next 60 days* and *Get calendar URL*. [Step by step](docs/connect.md#moodle-step-by-step) |
 | Canvas | *Calendar > Calendar Feed* |
 | Blackboard | *Calendar > settings > Share calendar* |
 | Brightspace | *Calendar > Subscribe* |

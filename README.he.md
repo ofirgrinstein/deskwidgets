@@ -122,7 +122,7 @@ scripts\install.cmd
 
 | מערכת | איפה נמצא הקישור |
 | --- | --- |
-| Moodle | לוח שנה > ייבוא או ייצוא של לוחות שנה > ייצוא > קבלת כתובת |
+| Moodle | לוח-שנה > ניהול לוחות-שנה (חיצוניים) > יצוא לוח שנה, ואז "השג את כתובת ה-URL של לוח השנה". [שלב אחר שלב](docs/connect.he.md#moodle) |
 | Canvas | Calendar > Calendar Feed |
 | Blackboard | Calendar > settings > Share calendar |
 | Brightspace | Calendar > Subscribe |
