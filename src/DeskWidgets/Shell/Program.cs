@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -17,16 +18,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        if (args.Contains("--stop"))
-        {
-            IntPtr h = Native.FindWindow(null, ControllerTitle);
-            if (h == IntPtr.Zero) return 1;
-            Native.GetWindowThreadProcessId(h, out int pid);
-            Native.PostMessage(h, Controller.WM_QUIT_APP, IntPtr.Zero, IntPtr.Zero);
-            // Until it has really ended its files are locked, and a new copy would close at once.
-            try { using var running = System.Diagnostics.Process.GetProcessById(pid); return running.WaitForExit(20000) ? 0 : 2; }
-            catch (ArgumentException) { return 0; } // Already gone.
-        }
+        if (args.Contains("--stop")) return Stop();
         if (args.Contains("--locate")) return Locate();
         if (args.Contains("--maintain")) return Maintenance.Run(args.Contains("--dry"));
         if (Value(args, "--dnd") is { } dnd) return DndSwitch.Run(dnd == "on");
@@ -44,6 +36,41 @@ internal static class Program
         if (args.Contains("--arrange")) controller.Do(Command.Arrange);
         Application.Run();
         return 0;
+    }
+
+    /// <summary>
+    /// Closes the running copy and returns once it has really ended: until then its files are locked, and a new copy
+    /// would close at once. A helper it started, such as one still waiting for the location prompt, ends too.
+    /// </summary>
+    private static int Stop()
+    {
+        IntPtr h = Native.FindWindow(null, ControllerTitle);
+        string? path = Environment.ProcessPath;
+        int result = 1;
+        if (h != IntPtr.Zero)
+        {
+            Native.GetWindowThreadProcessId(h, out int pid);
+            result = 0;
+            try
+            {
+                using var running = Process.GetProcessById(pid);
+                path = running.MainModule?.FileName ?? path;
+                Native.PostMessage(h, Controller.WM_QUIT_APP, IntPtr.Zero, IntPtr.Zero);
+                if (!running.WaitForExit(20000)) result = 2;
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            { Native.PostMessage(h, Controller.WM_QUIT_APP, IntPtr.Zero, IntPtr.Zero); } // Ended meanwhile, or not ours to look into.
+        }
+        if (result == 2) return result;
+        foreach (var p in Process.GetProcessesByName("DeskWidgets"))
+            using (p)
+                try
+                {
+                    if (p.Id == Environment.ProcessId || !string.Equals(p.MainModule?.FileName, path, StringComparison.OrdinalIgnoreCase)) continue;
+                    p.Kill(); p.WaitForExit(5000);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+        return result;
     }
 
     private static string? Value(string[] args, string name)
