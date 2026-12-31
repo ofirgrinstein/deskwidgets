@@ -117,8 +117,10 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         var monitors = SortedMonitors();
         if (_editor != null || monitors.Count == 0) return;
         // One window for both, under one key. "Arrange" is posted, so that the window is gone before the desktop opens for it.
-        Open(Command.Guide, () => new Welcome(monitors, File.Exists(Layout.FilePath) ? Layout.Load() : null, setup,
-            code => { SaveSettings(("language", code)); ReloadIfChanged(); }, SaveLayout, () => Post(() => StartEditor())), () => _returnAt = _tick + 2);
+        Open(Command.Guide, () => new Welcome(monitors, File.Exists(Layout.FilePath) ? Layout.Load() : null, setup, (Config.Background, Config.BackgroundFile),
+            code => { SaveSettings(("language", code)); ReloadIfChanged(); },
+            (id, file) => { SaveSettings(("background", id), ("backgroundFile", file)); ReloadIfChanged(); },
+            SaveLayout, type => Open(Command.Connect, () => new SourcesDialog(Config.Accent, null, type)), () => Post(() => StartEditor())), () => _returnAt = _tick + 2);
     }
 
     private void SaveLayout(List<ScreenLayout> screens)

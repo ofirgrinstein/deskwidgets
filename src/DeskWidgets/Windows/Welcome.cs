@@ -22,8 +22,7 @@ internal sealed class Welcome : Form
 
     private const float W = 1000, H = 700;
     private static readonly string SeenPath = Path.Combine(Config.Dir, "welcome-seen");
-    private static readonly Backdrop Look = Backdrop.Find("current")!;
-    private static readonly Color Accent = Look.Accent, Ink = Color.FromArgb(0x07, 0x0E, 0x1A), Bezel = Color.FromArgb(0x05, 0x09, 0x10);
+    private static readonly Color Ink = Color.FromArgb(0x07, 0x0E, 0x1A), Bezel = Color.FromArgb(0x05, 0x09, 0x10);
 
     private readonly float _scale;
     private readonly IReadOnlyList<Native.Monitor> _monitors;
@@ -37,7 +36,12 @@ internal sealed class Welcome : Form
     private readonly Dictionary<string, Bitmap> _pictures = new();
     private readonly List<Area> _areas = new();
     private readonly System.Windows.Forms.Timer _clock = new() { Interval = 15 };
-    private readonly Bitmap _back;
+    private readonly Dictionary<string, Bitmap> _designs = new();
+    private readonly Action<string, string> _background;
+    private readonly Action<string> _connect;
+    private Bitmap _back = null!;
+    private Backdrop _look = null!;
+    private string _chosen = "", _file = "", _problem = "";
     private Config _demo = null!;
     private List<Widget> _widgets = null!;
     private Bitmap? _layer;
@@ -50,11 +54,16 @@ internal sealed class Welcome : Form
     /// <param name="monitors">Largest first, as the layout counts them. The window opens on the primary one.</param>
     /// <param name="existing">The saved layout, or null on a first run.</param>
     /// <param name="setup">False opens only the short guide.</param>
-    public Welcome(IReadOnlyList<Native.Monitor> monitors, List<ScreenLayout>? existing, bool setup, Action<string> language, Action<List<ScreenLayout>> save, Action arrange)
+    /// <param name="look">The background in use: a design and the file of the user's own picture.</param>
+    /// <param name="background">Changes it on the desktop at once.</param>
+    /// <param name="connect">Opens the window that connects a service of this type.</param>
+    public Welcome(IReadOnlyList<Native.Monitor> monitors, List<ScreenLayout>? existing, bool setup, (string Id, string File) look,
+        Action<string> language, Action<string, string> background, Action<List<ScreenLayout>> save, Action<string> connect, Action arrange)
     {
-        _monitors = monitors; _setup = setup; _language = language; _save = save; _arrange = arrange;
+        _monitors = monitors; _setup = setup; _language = language; _background = background; _save = save; _connect = connect; _arrange = arrange;
         var home = monitors.FirstOrDefault(m => m.Primary) ?? monitors[0];
         _scale = Math.Min(home.Scale, Math.Min(home.Work.Width / (W + 20), home.Work.Height / (H + 20)));
+        Wear(look.Id, look.File);
         LoadDemo();
         _plan = new SetupPlan(monitors.Select(m => new SizeF(m.Work.Width / m.Scale, m.Work.Height / m.Scale)).ToList(), existing, id => _widgets.Find(w => w.Id == id) is { } w ? WidgetCatalog.ShapeOf(w) : null);
 
@@ -66,23 +75,22 @@ internal sealed class Welcome : Form
             pages.Add(new(DrawWidgets, () => Lang.T("Put them on the desktop"), () => Enumerable.Range(0, _plan.Count).Any(i => _plan.On(i).Count > 0), () => _save(_plan.Result())));
         }
         pages.Add(new(g => DrawGuide(g, "arrange", setup ? "Your desktop is ready" : "Arrange it your way", "Drag widgets, change their size, hide some and add others. Nothing changes until you save."), Continue));
-        pages.Add(new(g => DrawGuide(g, "looks", "Choose a look", "Pick a background, or use a picture of your own. One button switches between Hebrew and English."), Continue));
-        pages.Add(new(g => DrawGuide(g, "services", "Connect your services", "Paste a calendar link to see your events and deadlines. The links stay on this computer."), Continue));
+        pages.Add(new(DrawLooks, Continue));
+        pages.Add(new(g => DrawGuide(g, "services", "Connect your services", "Click a service and paste its calendar link to see your events and deadlines. The links stay on this computer."), Continue));
         pages.Add(new(g => DrawGuide(g, "tray", "Everything is in the tray", "Right-click the round clock icon near the Windows clock. If you do not see it, press the small arrow there."), () => Lang.T("Start arranging"), null, () => { Close(); _arrange(); }));
         _pages = pages.ToArray();
 
         Text = "DeskWidgets"; AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; MaximizeBox = false; ShowIcon = false; KeyPreview = true;
-        StartPosition = FormStartPosition.Manual; DoubleBuffered = true; BackColor = Look.From;
+        StartPosition = FormStartPosition.Manual; DoubleBuffered = true; BackColor = _look.From;
         Size = new Size(P(W), P(H));
         Location = new Point(home.Work.Left + (home.Work.Width - Width) / 2, home.Work.Top + (home.Work.Height - Height) / 2);
-        _back = new Bitmap(Width, Height, PixelFormat.Format32bppPArgb);
-        using (var g = Graphics.FromImage(_back)) Look.Draw(g, new Rectangle(Point.Empty, _back.Size), _back.Size, Look.From, Look.To, Accent);
         _clock.Tick += (_, _) => { if (Progress >= 1) { _clock.Stop(); _layer?.Dispose(); _layer = null; } Invalidate(); };
     }
 
     // The size it is meant to have. Windows limits the real one to the screen, which must not cut a picture for the documentation.
     private new int Width => P(W);
     private new int Height => P(H);
+    private Color Accent => _look.Accent;
     private int P(float v) => (int)Math.Round(v * _scale);
     private float S(float v) => v * _scale;
     private RectangleF R(float x, float y, float w, float h) => new(S(x), S(y), S(w), S(h));
@@ -93,9 +101,48 @@ internal sealed class Welcome : Form
     private void LoadDemo()
     {
         (_demo, _widgets, _) = Preview.Demo(Lang.Code);
-        _demo.UseBackground(Look.Id, "");
+        _demo.UseBackground(_look.Id, "");
+        ForgetPictures();
+    }
+
+    private void ForgetPictures()
+    {
         foreach (var p in _pictures.Values) p.Dispose();
         _pictures.Clear();
+    }
+
+    /// <summary>The window wears the chosen background itself. False when the picture cannot be opened, and then nothing changes.</summary>
+    private bool Wear(string id, string file)
+    {
+        var size = new Size(Width, Height);
+        Bitmap? own = id == Backdrop.Own ? Backdrop.Load(file, size) : null;
+        if (id == Backdrop.Own && own == null && _look != null) return false;
+        _look = Backdrop.Find(id) ?? Backdrop.All[0];
+        _back?.Dispose();
+        _back = own ?? new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
+        if (own == null) using (var g = Graphics.FromImage(_back)) _look.Draw(g, new Rectangle(Point.Empty, size), size, _look.From, _look.To, Accent);
+        (_chosen, _file) = (id == Backdrop.Own && own == null ? "" : id, file);
+        return true;
+    }
+
+    /// <summary>Seen at once in this window and on the desktop behind it.</summary>
+    private void Choose(string id)
+    {
+        string file = _file;
+        _problem = "";
+        if (id == Backdrop.Own)
+        {
+            using var open = new OpenFileDialog { Filter = Lang.T("Picture") + "|*.jpg;*.jpeg;*.png;*.bmp;*.gif" };
+            if (open.ShowDialog(this) != DialogResult.OK) return;
+            file = open.FileName;
+        }
+        else if (id == _chosen) return;
+        if (!Wear(id, file)) { _problem = "This picture could not be opened"; return; }
+        BackColor = _look.From;
+        _demo.UseBackground(_look.Id, "");
+        ForgetPictures();
+        _background(id, file);
+        Invalidate();
     }
 
     // ---- moving between pages --------------------------------------------------------------------------------------
@@ -106,6 +153,7 @@ internal sealed class Welcome : Form
     {
         page = Math.Clamp(page, 0, _pages.Length - 1);
         if (page == _at) return;
+        _problem = "";
         _direction = page > _at ? 1 : -1;
         _at = page; _hover = ""; _focus = "";
         if (_screen >= _plan.Count) _screen = 0;
@@ -133,6 +181,13 @@ internal sealed class Welcome : Form
         if (!Ready) return;
         _pages[_at].Leave?.Invoke();
         if (!IsDisposed && _at < _pages.Length - 1) Go(_at + 1);
+    }
+
+    /// <summary>The dots at the bottom. Going forward passes every page, so that nothing chosen on the way is lost.</summary>
+    private void Jump(int page)
+    {
+        if (page <= _at) { Go(page); return; }
+        while (_at < page && Ready) Next();
     }
 
     private void SetLanguage(string code)
@@ -167,7 +222,8 @@ internal sealed class Welcome : Form
         base.Dispose(disposing);
         if (!disposing) return;
         _clock.Dispose(); _fonts.Dispose(); _back.Dispose(); _layer?.Dispose();
-        foreach (var p in _pictures.Values) p.Dispose();
+        ForgetPictures();
+        foreach (var d in _designs.Values) d.Dispose();
     }
 
     // ---- mouse and keyboard ----------------------------------------------------------------------------------------
@@ -224,9 +280,10 @@ internal sealed class Welcome : Form
 
     private void MoveFocus(int by)
     {
-        if (_areas.Count == 0) return;
-        int at = _areas.FindIndex(a => a.Id == _focus);
-        _focus = _areas[(at < 0 ? (by > 0 ? 0 : _areas.Count - 1) : at + by + _areas.Count) % _areas.Count].Id;
+        var stops = _areas.FindAll(a => !a.Id.StartsWith("dot:")); // Next and Back do the same.
+        if (stops.Count == 0) return;
+        int at = stops.FindIndex(a => a.Id == _focus);
+        _focus = stops[(at < 0 ? (by > 0 ? 0 : stops.Count - 1) : at + by + stops.Count) % stops.Count].Id;
         Invalidate();
     }
 
@@ -269,7 +326,7 @@ internal sealed class Welcome : Form
             g.DrawLine(pen, x - d, y - d, x + d, y + d); g.DrawLine(pen, x - d, y + d, x + d, y - d);
         }
 
-        if (_setup && _at == 0)
+        if (_setup && _at == 0 || _pages[_at].Draw == DrawLooks)
         {
             const float Wide = 86;
             var pill = R(Side(24, Wide * Lang.Choices.Length + 8), 18, Wide * Lang.Choices.Length + 8, 36);
@@ -289,7 +346,10 @@ internal sealed class Welcome : Form
         for (int i = 0; i < _pages.Length; i++)
         {
             float wide = i == _at ? 26 : 8;
-            Fill(g, R(Side(dot, wide), H - 53, wide, 8), 3.9f, i == _at ? Accent : Color.FromArgb(i < _at ? 120 : 60, Accent));
+            int page = i;
+            string id = "dot:" + i;
+            Fill(g, R(Side(dot, wide), H - 53, wide, 8), 3.9f, i == _at ? Accent : Color.FromArgb(Hot(id) ? 220 : i < _at ? 120 : 60, Accent));
+            if (i != _at) _areas.Add(new(id, R(Side(dot - 4, wide + 8), H - 63, wide + 8, 28), () => Jump(page)));
             dot += wide + 8;
         }
 
@@ -420,9 +480,7 @@ internal sealed class Welcome : Form
             var mark = R(Lang.Rtl ? cx + 11 : cx + Wide - 33, cy + 10, 22, 22);
             if (here)
             {
-                Fill(g, mark, 10.9f, Accent);
-                using var tick = new Pen(Ink, S(2.1f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
-                g.DrawLines(tick, new PointF[] { new(mark.X + S(6.4f), mark.Y + S(11.4f)), new(mark.X + S(9.8f), mark.Y + S(14.8f)), new(mark.X + S(15.8f), mark.Y + S(7.8f)) });
+                Tick(g, mark, Accent);
             }
             else if (where >= 0) { Fill(g, mark, 7, Color.FromArgb(46, 255, 255, 255)); Say(g, (where + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), F(13, true), Canvas.Text, mark); }
             else Edge(g, mark, 10.9f, Color.FromArgb(hot ? 130 : 54, 255, 255, 255), 1.3f);
@@ -521,8 +579,7 @@ internal sealed class Welcome : Form
         if (!_pictures.TryGetValue(key, out var drawn))
             _pictures[key] = drawn = picture switch
             {
-                "arrange" => Editor.Picture(Size.Ceiling(r.Size), _scale * 0.5f, Lang.Code, new ScreenLayout("clock", "weather", "calendar"), "move", Look.Id),
-                "looks" => Looks(Size.Ceiling(r.Size)),
+                "arrange" => Editor.Picture(Size.Ceiling(r.Size), _scale * 0.5f, Lang.Code, new ScreenLayout("clock", "weather", "calendar"), "move", _look.Id),
                 "services" => Services(Size.Ceiling(r.Size)),
                 _ => Tray(Size.Ceiling(r.Size)),
             };
@@ -534,6 +591,21 @@ internal sealed class Welcome : Form
             g.FillPath(brush, path);
         }
         Edge(g, r, 18, Color.FromArgb(60, 255, 255, 255));
+        if (picture == "services") ServiceAreas(g);
+        else
+        {
+            // These two only show how it looks on the desktop, and must not pass for something to click.
+            string word = Lang.T("Example");
+            float wide = g.MeasureString(word, F(13)).Width / _scale + 24;
+            var chip = R(Side(130, wide), 38, wide, 26);
+            Fill(g, chip, 12.9f, Color.FromArgb(225, Ink)); Edge(g, chip, 12.9f, Color.FromArgb(70, 255, 255, 255));
+            Say(g, word, F(13), Canvas.Muted, chip);
+        }
+        Caption(g, title, text);
+    }
+
+    private void Caption(Graphics g, string title, string text)
+    {
         Say(g, Lang.T(title), F(30, true), Canvas.Text, R(40, 470, W - 80, 42));
         SayWrapped(g, Lang.T(text), F(17), Color.FromArgb(0xAE, 0xBA, 0xCB), R(120, 517, W - 240, 60));
     }
@@ -542,47 +614,97 @@ internal sealed class Welcome : Form
     {
         var picture = new Bitmap(size.Width, size.Height, PixelFormat.Format32bppPArgb);
         using var g = Graphics.FromImage(picture);
-        Look.Draw(g, new Rectangle(Point.Empty, size), size, Look.From, Look.To, Accent);
+        _look.Draw(g, new Rectangle(Point.Empty, size), size, _look.From, _look.To, Accent);
         Renderer.Quality(g);
         draw(g);
         return picture;
     }
 
-    private Bitmap Looks(Size size) => Blank(size, g =>
+    // ---- page "choose a look" --------------------------------------------------------------------------------------
+
+    private void DrawLooks(Graphics g)
     {
-        const float Pad = 30, Gap = 18, Wide = (740 - Pad * 2 - Gap * 2) / 3, High = (372 - Pad * 2 - Gap) / 2;
+        const float Gap = 18, Wide = (740 - Gap * 2) / 3, High = 146;
         for (int i = 0; i < Backdrop.All.Length; i++)
         {
             var design = Backdrop.All[i];
-            var r = R(Pad + i % 3 * (Wide + Gap), Pad + i / 3 * (High + Gap), Wide, High);
-            var cfg = new Config();
-            cfg.UseBackground(design.Id, "");
-            var full = new Size((int)(r.Width * 2), (int)(r.Height * 2));
-            using var large = Preview.Picture(full, full.Width / 1500f, cfg, _widgets, new ScreenLayout(), 0);
-            using var small = Reduce(large, Size.Ceiling(r.Size));
-            using var brush = new TextureBrush(small, WrapMode.Clamp);
-            brush.TranslateTransform(r.X, r.Y);
-            using var path = Canvas.Rounded(r, S(12));
-            g.FillPath(brush, path);
-            Edge(g, r, 12, Color.FromArgb(170, design.Accent), 1.4f);
-            Say(g, Lang.T(design.Name), F(15, true), design.Accent, new RectangleF(r.X, r.Bottom - S(36), r.Width, S(28)));
+            var r = R(Side(130 + i % 3 * (Wide + Gap), Wide), 72 + i / 3 * (High + Gap), Wide, High);
+            string id = "look:" + design.Id;
+            bool on = _chosen == design.Id, hot = Hot(id);
+            if (on) Canvas.Glow(g, r, S(14), S(4), design.Accent, 26);
+            using (var brush = new TextureBrush(Design(design, Size.Ceiling(r.Size)), WrapMode.Clamp))
+            {
+                brush.TranslateTransform(r.X, r.Y);
+                using var path = Canvas.Rounded(r, S(14));
+                g.FillPath(brush, path);
+            }
+            if (hot && !on) Fill(g, r, 14, Color.FromArgb(16, 255, 255, 255));
+            Edge(g, r, 14, on ? design.Accent : Color.FromArgb(hot ? 150 : 56, 255, 255, 255), on ? 2.6f : hot ? 1.6f : 1);
+            Say(g, Lang.T(design.Name), F(15.5f, true), on || hot ? design.Accent : Canvas.Text, new RectangleF(r.X, r.Bottom - S(38), r.Width, S(28)));
+            if (on) Tick(g, new RectangleF(Lang.Rtl ? r.X + S(12) : r.Right - S(38), r.Y + S(12), S(26), S(26)), design.Accent);
+            _areas.Add(new(id, r, () => Choose(design.Id)));
         }
-    });
+
+        bool own = _chosen == Backdrop.Own, over = Hot("look:own");
+        string text = Lang.T("Your picture") + (own ? "  ·  " + Path.GetFileName(_file) : "…");
+        const float Button = 330;
+        var b = R((W - Button) / 2, 400, Button, 44);
+        Fill(g, b, 21.9f, Color.FromArgb(215, 0x0C, 0x18, 0x2B));
+        Fill(g, b, 21.9f, own ? Color.FromArgb(62, Accent) : Color.FromArgb(over ? 44 : 22, 255, 255, 255));
+        Edge(g, b, 21.9f, own ? Accent : Color.FromArgb(over ? 130 : 56, 255, 255, 255), own ? 2 : 1);
+        Say(g, text, Fitting(g, text, 15.5f, true, Button - 84), Canvas.Text, R((W - Button) / 2 + 40, 400, Button - 80, 44));
+        if (own) Tick(g, R(Side((W + Button) / 2 - 35, 26), 409, 26, 26), Accent);
+        _areas.Add(new("look:own", b, () => Choose(Backdrop.Own)));
+
+        Caption(g, "Choose a look", "Click a background to see it on your desktop right away. You can change it at any time.");
+        if (_problem.Length > 0) Say(g, Lang.T(_problem), F(15.5f), Canvas.Warn, R(60, 566, W - 120, 28));
+    }
+
+    private void Tick(Graphics g, RectangleF r, Color color)
+    {
+        Fill(g, r, r.Width / _scale / 2 - 0.1f, color);
+        float k = r.Width / 22;
+        using var pen = new Pen(Ink, 2.1f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        g.DrawLines(pen, new PointF[] { new(r.X + 6.4f * k, r.Y + 11.4f * k), new(r.X + 9.8f * k, r.Y + 14.8f * k), new(r.X + 15.8f * k, r.Y + 7.8f * k) });
+    }
+
+    private Bitmap Design(Backdrop design, Size size)
+    {
+        if (_designs.TryGetValue(design.Id, out var known)) return known;
+        using var large = new Bitmap(size.Width * 2, size.Height * 2, PixelFormat.Format32bppPArgb);
+        using (var g = Graphics.FromImage(large)) design.Draw(g, new Rectangle(Point.Empty, large.Size), large.Size, design.From, design.To, design.Accent);
+        return _designs[design.Id] = Reduce(large, size);
+    }
+
+    private static readonly (string Name, string Type)[] Known = { ("Moodle", "moodle"), ("Canvas", "canvas"), ("Google Calendar", "calendar"), ("Outlook", "calendar"), ("Todoist", "ics"), ("Blackboard", "ics") };
+    private static (float X, float Y) Place(int service) => (service % 2 == 0 ? 46 : 740 - 46 - 176, 52 + service / 2 * 104);
+
+    private void ServiceAreas(Graphics g)
+    {
+        for (int i = 0; i < Known.Length; i++)
+        {
+            var (name, type) = Known[i];
+            var (x, y) = Place(i);
+            var r = R(130 + x, 72 + y, 176, 60);
+            string id = "service:" + name;
+            if (Hot(id)) { Fill(g, r, 16, Color.FromArgb(40, Accent)); Edge(g, r, 16, Accent, 1.6f); }
+            _areas.Add(new(id, r, () => _connect(type)));
+        }
+    }
 
     private Bitmap Services(Size size) => Blank(size, g =>
     {
-        string[] names = { "Moodle", "Canvas", "Google Calendar", "Outlook", "Todoist", "Blackboard" };
         var hub = new PointF(S(370), S(186));
         using var line = new Pen(Color.FromArgb(120, Accent), S(1.4f)) { DashStyle = DashStyle.Dash };
-        for (int i = 0; i < names.Length; i++)
+        for (int i = 0; i < Known.Length; i++)
         {
-            float x = i % 2 == 0 ? 46 : 740 - 46 - 176, y = 52 + i / 2 * 104;
+            var (x, y) = Place(i);
             var r = R(x, y, 176, 60);
             var from = new PointF(i % 2 == 0 ? r.Right : r.X, r.Y + r.Height / 2);
             float bend = S(i % 2 == 0 ? 60 : -60);
             g.DrawBezier(line, from, new(from.X + bend, from.Y), new(hub.X - bend, hub.Y), hub);
             Fill(g, r, 16, Color.FromArgb(236, 0x12, 0x20, 0x35)); Edge(g, r, 16, Color.FromArgb(110, Accent));
-            Say(g, names[i], F(16.5f, true), Canvas.Text, r);
+            Say(g, Known[i].Name, F(16.5f, true), Canvas.Text, r);
         }
         var center = R(370 - 46, 186 - 46, 92, 92);
         Glow(g, center, 28, 30);
@@ -653,12 +775,12 @@ internal sealed class Welcome : Form
     // ---- pictures for the documentation ----------------------------------------------------------------------------
 
     /// <summary>Draws one page to a file, with pretended screens. Nothing is saved or shown.</summary>
-    public static void SavePicture(string path, float scale, string language, int screens, int page, int active)
+    public static void SavePicture(string path, float scale, string language, int screens, int page, int active, string background)
     {
         int P(int units) => (int)(units * scale);
         Lang.Set(language);
         var monitors = Enumerable.Range(0, screens).Select(i => new Native.Monitor(new Rectangle(i * P(1920), 0, P(1920), P(1080)), new Rectangle(i * P(1920), 0, P(1920), P(1032)), scale, i == 0)).ToList();
-        using var window = new Welcome(monitors, null, true, _ => { }, _ => { }, () => { });
+        using var window = new Welcome(monitors, null, true, (background, ""), _ => { }, (_, _) => { }, _ => { }, _ => { }, () => { });
         window._at = Math.Clamp(page, 0, window._pages.Length - 1); window._screen = Math.Clamp(active, 0, screens - 1);
         using var picture = new Bitmap(window.Width, window.Height, PixelFormat.Format32bppPArgb);
         using (var g = Graphics.FromImage(picture)) window.Paint(g);

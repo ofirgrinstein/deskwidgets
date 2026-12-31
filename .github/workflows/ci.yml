@@ -38,6 +38,7 @@ jobs:
             foreach ($pose in 'move', 'add', 'background') { Draw "$pose-$lang" "--lang $lang --arrange $pose" }
             Draw "welcome-$lang" "--lang $lang --welcome 1 --screens 2 --scale 1.4"
             Draw "choose-$lang" "--lang $lang --welcome 2 --screens 3 --scale 1.4"
+            Draw "look-$lang" "--lang $lang --welcome 4 --screens 2 --scale 1.4"
             Draw "connect-$lang" "--lang $lang --connect"
           }
           foreach ($b in 'plain', 'current', 'contour', 'orbit', 'circuit', 'lattice') { Draw "background-$b" "--lang en --screen 1 --background $b" }

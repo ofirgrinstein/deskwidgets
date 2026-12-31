@@ -57,7 +57,7 @@ scripts\install.cmd
 
 **2. Your widgets.** A recommended set for the size of each screen is already marked. Click a screen, then click widgets to add them or take them off. The drawn screens change with every click.
 
-**3. A short guide** of four steps follows. Close it whenever you like.
+**3. A short guide** of four steps follows. In it you choose a background with one click, and can connect a service. Close it whenever you like.
 
 **4. Save.** The desktop opens for arranging, and the bar glows until you press **Save** for the first time.
 

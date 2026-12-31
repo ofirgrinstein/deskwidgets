@@ -121,7 +121,7 @@ internal static class Program
             if (args.Contains("--connect")) { SourcesDialog.SavePicture(path, Value(args, "--lang") ?? "en", Backdrop.Find("current")!.Accent); return 0; }
             if (Value(args, "--welcome") is { } page)
             {
-                Welcome.SavePicture(path, scale, Value(args, "--lang") ?? "en", int.Parse(Value(args, "--screens") ?? "1", CultureInfo.InvariantCulture), int.Parse(page, CultureInfo.InvariantCulture) - 1, screen);
+                Welcome.SavePicture(path, scale, Value(args, "--lang") ?? "en", int.Parse(Value(args, "--screens") ?? "1", CultureInfo.InvariantCulture), int.Parse(page, CultureInfo.InvariantCulture) - 1, screen, Value(args, "--background") ?? "current");
                 return 0;
             }
             Preview.Save(path, size, scale, screen, Value(args, "--lang") ?? "en", Value(args, "--background") ?? Backdrop.First);

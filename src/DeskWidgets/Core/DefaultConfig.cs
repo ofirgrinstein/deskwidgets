@@ -44,7 +44,7 @@ internal static class DefaultConfig
 
   // Background: "plain", "current", "contour", "orbit", "circuit", "lattice" or "picture".
   // Easier to choose in: tray icon > Arrange widgets > Background. "colors" are for "plain" and "picture".
-  "background": "plain",
+  "background": "current",
   "backgroundFile": "",
   "colors": { "from": "#0B0E13", "to": "#151A24", "accent": "#7CC4FF" }
 }
@@ -95,7 +95,7 @@ internal static class DefaultConfig
 
   // רקע: "plain", "current", "contour", "orbit", "circuit", "lattice" או "picture".
   // קל יותר לבחור כך: סמל התוכנה במגש > סידור הרקע > רקע. "colors" חל רק על "plain" ועל "picture".
-  "background": "plain",
+  "background": "current",
   "backgroundFile": "",
   "colors": { "from": "#0B0E13", "to": "#151A24", "accent": "#7CC4FF" }
 }

@@ -22,7 +22,8 @@ internal sealed class SourcesDialog : DarkForm
     private static TextBox Input() => new() { BorderStyle = BorderStyle.FixedSingle, BackColor = Field, ForeColor = Fg, Width = 520, Margin = new Padding(0, 6, 0, 12) };
 
     /// <param name="demo">Made-up services for a picture, instead of the saved ones.</param>
-    public SourcesDialog(Color accent, List<SourceConfig>? demo = null) : base(accent)
+    /// <param name="type">The service that is chosen when it opens.</param>
+    public SourcesDialog(Color accent, List<SourceConfig>? demo = null, string? type = null) : base(accent)
     {
         _sources = demo ?? SourceList.Load();
         Text = Lang.T("Connect services");
@@ -42,7 +43,7 @@ internal sealed class SourcesDialog : DarkForm
         _kind.Items.AddRange(new object[] { new Kind("calendar", Lang.T("Calendar: Google, Outlook or Apple"), Lang.T("In Google Calendar: Settings > your calendar > \"Secret address in iCal format\". Shown in the calendar widget.")) });
         foreach (var t in TaskSource.Types) _kind.Items.Add(new Kind(t.Type, Lang.T(t.Label), Lang.T(t.Help)));
         _kind.SelectedIndexChanged += (_, _) => _help.Text = ((Kind)_kind.SelectedItem!).Help;
-        _kind.SelectedIndex = 1;
+        _kind.SelectedIndex = Math.Max(0, type == null ? 1 : _kind.Items.Cast<Kind>().ToList().FindIndex(k => k.Type == type));
         _link.RightToLeft = RightToLeft.No;
         root.Controls.Add(Caption(Lang.T("Service")));
         root.Controls.Add(_kind);
