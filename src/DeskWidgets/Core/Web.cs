@@ -114,12 +114,12 @@ internal sealed class Web
     private static string Geocode(string city) => "https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&language=" + Lang.Code + "&name=" + Uri.EscapeDataString(city);
 
     /// <summary>
-    /// Windows location service, through a short helper process. The position is rounded to about 1 km before any
+    /// The location service of Windows or of the Mac, through a short helper process. The position is rounded to about 1 km before any
     /// service sees it: plenty for a forecast and for sunset times. Returns false when location is off.
     /// </summary>
     private async Task<bool> LocateByWindows(CancellationToken ct)
     {
-        if (!OperatingSystem.IsWindows() || Environment.ProcessPath is not { } exe) return false;
+        if (!(OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()) || Environment.ProcessPath is not { } exe) return false;
         using var helper = Process.Start(new ProcessStartInfo(exe, "--locate") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true });
         if (helper == null) return false;
         string output;

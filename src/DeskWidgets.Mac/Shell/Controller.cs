@@ -51,7 +51,7 @@ internal sealed class Controller : IHost, IDisposable
         Web = new Web(() => Config);
         _jobs = new Scheduler(Redraw);
         _menu = NSStatusBar.SystemStatusBar.CreateStatusItem(NSStatusItemLength.Square);
-        if (_menu.Button is { } button) button.Image = NSImage.GetSystemSymbol("square.grid.2x2", "DeskWidgets");
+        if (_menu.Button is { } button) button.Image = NSImage.GetSystemSymbol(AppIcon.Symbol, "DeskWidgets");
         Attach(true);
         StartTimers();
         if (_demo == null) { _jobs.Tick(); if (!Welcome.Seen) Post(() => ShowWelcome(true)); }

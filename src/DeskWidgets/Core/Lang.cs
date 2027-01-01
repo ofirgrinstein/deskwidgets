@@ -61,7 +61,10 @@ internal static class Lang
         return new CultureInfo(_now.Culture);
     }
 
-    public static string T(string english) => _table != null && _table.TryGetValue(english, out var s) ? s : english;
+    /// <summary>On a Mac: the texts that say where things are there, by language and English text. Null on Windows.</summary>
+    internal static Func<string, string, string?>? Local;
+
+    public static string T(string english) => Local?.Invoke(_now.Code, english) is { } here ? here : _table != null && _table.TryGetValue(english, out var s) ? s : english;
 
     public static string T(string english, params object[] args) => string.Format(CultureInfo.InvariantCulture, T(english), args);
 

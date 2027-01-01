@@ -13,6 +13,8 @@ internal static class Program
         Log.Verbose = args.Contains("--trace");
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("fatal: " + e.ExceptionObject);
         NSApplication.Init();
+        Lang.Local = Words.Find;
+        if (args.Contains("--locate")) return Location.Print();
         if (Value(args, "--render") is { } path) return RenderToFile(args, path);
 
         var app = NSApplication.SharedApplication;

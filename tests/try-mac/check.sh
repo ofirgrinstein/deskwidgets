@@ -17,7 +17,7 @@ fi
 "$app" --render "$out/he-2.png" --lang he --screen 2 --background contour || exit 1
 "$app" --render "$out/arrange-add.png" --arrange add
 "$app" --render "$out/arrange-move-ar.png" --arrange move --lang ar --screen 2
-"$app" --render "$out/welcome-2.png" --welcome 2 --scale 1.5
+"$app" --render "$out/welcome-6.png" --welcome 6 --lang he
 swiftc -o "$TMPDIR/mouse" "$(dirname "$0")/mouse.swift" || exit 1
 
 log="$DESKWIDGETS_HOME/log.txt"
@@ -45,4 +45,11 @@ start --open arrange; shot arranging
 start --open setup --lang he; shot welcome; stop
 start --open connect; shot connect; stop
 start --open newevent --lang he; shot event; stop
-tail -n 60 "$log"
+
+# As a user has it, with widgets that fetch nothing: the values are this machine's own.
+home="$DESKWIDGETS_HOME"; touch "$home/welcome-seen"
+echo '{"screens":[{"widgets":["clock","system","habits","pomodoro","tools"]}]}' > "$home/layout.json"
+: > "$log"; "$app" --trace & pid=$!; sleep 8; shot real-before
+grep "button at" "$log" | sed 's/.*button at //' | while read -r x y; do [ "$x" -lt 560 ] && { "$TMPDIR/mouse" click "$x" "$y"; sleep 0.6; }; done
+sleep 2; shot real; use "with real values:"; stop
+tail -n 60 "$log"; ls -la "$home"; cat "$home/widgets.json" 2>/dev/null
