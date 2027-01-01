@@ -30,7 +30,7 @@ jobs:
             $p = Start-Process dist/app/DeskWidgets.exe -Wait -PassThru -ArgumentList "--render shots/$name.png --demo $options"
             if ($p.ExitCode -ne 0 -or -not (Test-Path "shots/$name.png")) { throw "render failed: $name" }
           }
-          foreach ($lang in 'en', 'he') {
+          foreach ($lang in 'en', 'zh', 'hi', 'es', 'ar', 'fr', 'he') {
             Draw "$lang-1" "--lang $lang --screen 1 --background current"
             Draw "$lang-2" "--lang $lang --screen 2 --background contour"
             Draw "$lang-3" "--lang $lang --screen 3 --background orbit"

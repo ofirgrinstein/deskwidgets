@@ -17,7 +17,7 @@ internal sealed class ProgressWidget : Widget
     {
         var now = DateTime.Now;
         float y = c.Header(Name);
-        var first = Lang.Code == "he" ? DayOfWeek.Sunday : Lang.Culture.DateTimeFormat.FirstDayOfWeek;
+        var first = Lang.FirstDay;
         double day = now.TimeOfDay.TotalDays, week = (((int)now.DayOfWeek - (int)first + 7) % 7 + day) / 7;
         Line(c, ref y, "Day", day);
         Line(c, ref y, "Week", week);

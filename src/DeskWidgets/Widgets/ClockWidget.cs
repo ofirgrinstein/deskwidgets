@@ -34,7 +34,7 @@ internal sealed class ClockWidget : Widget
         float side = Math.Clamp((c.G.MeasureString(time, face).Width - c.G.MeasureString(time, face, PointF.Empty, StringFormat.GenericTypographic).Width) / 2, 0, c.S(22));
         c.Say(time, face, Canvas.Text, c.R.Right + side, y, c.R.Width + side);
         y += c.S(226);
-        c.Say(now.ToString(Lang.Code == "he" ? "dddd, d בMMMM yyyy" : "dddd, MMMM d, yyyy", Lang.Culture), c.F(28), Canvas.Text, c.R.Right, y, c.R.Width);
+        c.Say(Lang.FullDate(now), c.F(28), Canvas.Text, c.R.Right, y, c.R.Width);
         if (!Cfg.Shabbat) return;
         y += c.S(42);
         c.Say(now.ToString("d בMMMM yyyy", HebrewCalendar), c.F(22), Canvas.Muted, c.R.Right, y, c.R.Width);

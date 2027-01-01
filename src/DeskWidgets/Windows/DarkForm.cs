@@ -15,7 +15,7 @@ internal abstract class DarkForm : Form
     {
         Accent = accent;
         RightToLeft = Lang.Rtl ? RightToLeft.Yes : RightToLeft.No; RightToLeftLayout = Lang.Rtl;
-        BackColor = Bg; ForeColor = Fg; Font = new Font("Segoe UI", 11f);
+        BackColor = Bg; ForeColor = Fg; Font = new Font(Lang.Face("Segoe UI"), 11f);
         FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = MinimizeBox = false; ShowIcon = false;
         StartPosition = FormStartPosition.CenterScreen; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         TopMost = true;
@@ -32,8 +32,8 @@ internal abstract class DarkForm : Form
         DwmSetWindowAttribute(Handle, 35, ref caption, 4); // Title bar in the window's own colour.
     }
 
-    protected static Label Caption(string text) => new() { Text = text, AutoSize = true, ForeColor = Dim, Font = new Font("Segoe UI", 10f), Margin = new Padding(2, 0, 0, 0) };
-    protected static Label Title(string text) => new() { Text = text, AutoSize = true, ForeColor = Fg, Font = new Font("Segoe UI Semibold", 17f), Margin = new Padding(0, 0, 0, 2) };
+    protected static Label Caption(string text) => new() { Text = text, AutoSize = true, ForeColor = Dim, Font = new Font(Lang.Face("Segoe UI"), 10f), Margin = new Padding(2, 0, 0, 0) };
+    protected static Label Title(string text) => new() { Text = text, AutoSize = true, ForeColor = Fg, Font = new Font(Lang.Face("Segoe UI Semibold"), 17f), Margin = new Padding(0, 0, 0, 2) };
     protected static FlowLayoutPanel Stack() => new() { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Margin = Padding.Empty };
     protected static FlowLayoutPanel Side() => new() { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = false, Margin = Padding.Empty };
 
@@ -43,7 +43,7 @@ internal abstract class DarkForm : Form
         {
             Text = text, FlatStyle = FlatStyle.Flat, Height = 42, MinimumSize = new Size(primary ? 180 : 100, 42), AutoSize = true, Cursor = Cursors.Hand,
             BackColor = primary ? Accent : Bg, ForeColor = primary ? Color.FromArgb(0x0B, 0x10, 0x18) : Fg,
-            Font = new Font("Segoe UI Semibold", 11.5f), Margin = new Padding(0, 0, 10, 0),
+            Font = new Font(Lang.Face("Segoe UI Semibold"), 11.5f), Margin = new Padding(0, 0, 10, 0),
         };
         b.FlatAppearance.BorderColor = primary ? Accent : Line;
         b.FlatAppearance.MouseOverBackColor = primary ? ControlPaint.Light(Accent, 0.25f) : Field;
@@ -56,7 +56,7 @@ internal abstract class DarkForm : Form
         var list = new ListBox
         {
             Width = width, Height = height, BackColor = Field, ForeColor = Fg, BorderStyle = BorderStyle.None, IntegralHeight = false,
-            Font = new Font("Segoe UI", 11.5f), Margin = new Padding(0, 6, 14, 10), DrawMode = DrawMode.OwnerDrawFixed,
+            Font = new Font(Lang.Face("Segoe UI"), 11.5f), Margin = new Padding(0, 6, 14, 10), DrawMode = DrawMode.OwnerDrawFixed,
         };
         list.ItemHeight = list.Font.Height * 3 / 2;
         list.DrawItem += (_, e) =>

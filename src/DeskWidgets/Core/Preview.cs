@@ -20,8 +20,8 @@ internal sealed class Preview : IHost
     public static (Config Config, List<Widget> All, List<ScreenLayout> Screens) Demo(string language)
     {
         var cfg = new Config();
-        cfg.Read(language == "he" ? DefaultConfig.He : DefaultConfig.En);
-        cfg.Currency = language == "he" ? "ILS" : "CAD";
+        cfg.Read(DefaultConfig.Text);
+        cfg.Currency = language switch { "he" => "ILS", "zh" => "CNY", "hi" => "INR", "es" => "MXN", "ar" => "EGP", "fr" => "CHF", _ => "CAD" };
         cfg.ClaudeUsage = cfg.CodexUsage = true;
         Lang.Set(language);
         var host = new Preview(cfg);

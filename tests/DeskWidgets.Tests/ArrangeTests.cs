@@ -171,7 +171,7 @@ public class ArrangeTests
     public void Language_changes_without_touching_other_settings()
     {
         Assert.Equal("{\n  // \"language\": \"x\"\n  \"language\": \"he\", // auto\n  \"city\": \"a\"\n}", Config.With("{\n  // \"language\": \"x\"\n  \"language\": \"en\", // auto\n  \"city\": \"a\"\n}", "language", "he"));
-        foreach (var json in new[] { "{ }", "{ \"city\": \"a\" }", DefaultConfig.En, DefaultConfig.He, "{\"language\":\"en\"}" })
+        foreach (var json in new[] { "{ }", "{ \"city\": \"a\" }", DefaultConfig.Text, "{\"language\":\"en\"}" })
         {
             var c = new Config();
             c.Read(Config.With(json, "language", "he"));
@@ -182,7 +182,7 @@ public class ArrangeTests
     [Fact]
     public void Background_is_saved_beside_the_other_settings_and_mistakes_fall_back()
     {
-        foreach (var json in new[] { "{ }", DefaultConfig.En, DefaultConfig.He })
+        foreach (var json in new[] { "{ }", DefaultConfig.Text })
         {
             const string File = "C:\\my \"pictures\"\\תמונה $1.jpg";
             string saved = Config.With(Config.With(json, "background", "picture"), "backgroundFile", File);
@@ -196,7 +196,6 @@ public class ArrangeTests
         {
             cfg.UseBackground(design.Id, "");
             Assert.Equal(design.Id == Backdrop.First ? own : design.Accent, cfg.Accent);
-            Assert.True(LangHe.Table.ContainsKey(design.Name), design.Name);
         }
         cfg.UseBackground("no such design", "");
         Assert.Equal((Backdrop.First, own), (cfg.Background, cfg.Accent));
@@ -214,15 +213,16 @@ public class ArrangeTests
     }
 
     [Fact]
-    public void Untouched_news_follows_the_language_and_own_feeds_stay()
+    public void Untouched_news_of_an_earlier_version_is_renewed_and_own_feeds_stay()
     {
-        Lang.Set("he");
-        var c = new Config(); c.Read(DefaultConfig.En); c.TranslateNews();
-        var he = new Config(); he.Read(DefaultConfig.He);
-        Assert.Equal(he.Sections.Select(s => s.Title), c.Sections.Select(s => s.Title));
-        var own = new Config(); own.Read("""{ "newsSections": [ { "title": "Mine", "popular": "x" } ] }"""); own.TranslateNews();
+        foreach (string earlier in DefaultConfig.EarlierNews)
+        {
+            var c = new Config(); c.Read(earlier); c.RenewNews();
+            Assert.Equal("auto", c.Sections[0].Country);
+            Assert.Equal(3, c.Sections.Count);
+        }
+        var own = new Config(); own.Read("""{ "newsSections": [ { "title": "Mine", "popular": "x" } ] }"""); own.RenewNews();
         Assert.Equal("Mine", own.Sections.Single().Title);
-        Lang.Set("en");
     }
 
     [Fact]
@@ -231,7 +231,6 @@ public class ArrangeTests
         foreach (var (city, zone) in WorldClockWidget.Cities)
         {
             Assert.True(TimeZoneInfo.TryFindSystemTimeZoneById(zone, out _), zone);
-            Assert.True(LangHe.Table.ContainsKey(city), city);
         }
     }
 

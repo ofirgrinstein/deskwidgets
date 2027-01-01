@@ -10,7 +10,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <Version>1.0.2</Version>
+    <Version>1.1.0</Version>
     <Product>DeskWidgets</Product>
     <Company>DeskWidgets contributors</Company>
     <!-- Lets the app compile (not run) on other systems. -->
@@ -29,6 +29,7 @@
     <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Sources/*.txt" LogicalName="%(Filename)%(Extension)" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
   </ItemGroup>
 </Project>

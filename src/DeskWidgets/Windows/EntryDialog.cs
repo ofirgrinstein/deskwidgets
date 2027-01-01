@@ -29,11 +29,11 @@ internal sealed class EntryDialog : DarkForm
     private static readonly int[] RemindMinutes = { -1, 0, 5, 15, 30, 60, 1440 };
     private static readonly string[] Rules = { "", "DAILY", "WEEKLY", "MONTHLY", "YEARLY" };
 
-    private static TextBox Box() => new() { BorderStyle = BorderStyle.None, BackColor = Field, ForeColor = Fg, Font = new Font("Segoe UI", 12f) };
+    private static TextBox Box() => new() { BorderStyle = BorderStyle.None, BackColor = Field, ForeColor = Fg, Font = new Font(Lang.Face("Segoe UI"), 12f) };
 
     private static ComboBox Combo(params string[] items)
     {
-        var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Field, ForeColor = Fg, Font = new Font("Segoe UI", 11.5f), Margin = new Padding(0, 6, 0, 14) };
+        var c = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Field, ForeColor = Fg, Font = new Font(Lang.Face("Segoe UI"), 11.5f), Margin = new Padding(0, 6, 0, 14) };
         c.Items.AddRange(items);
         c.SelectedIndex = 0;
         return c;
@@ -81,8 +81,8 @@ internal sealed class EntryDialog : DarkForm
         var col = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Padding = new Padding(26, 18, 26, 22) };
         if (task)
         {
-            col.Controls.Add(new Label { Text = Lang.T("New task"), AutoSize = true, ForeColor = Fg, Font = new Font("Segoe UI Semibold", 17f), Margin = new Padding(0, 0, 0, 2) });
-            col.Controls.Add(new Label { Text = Lang.T("Shown only in the task list on the wallpaper"), AutoSize = true, ForeColor = Dim, Font = new Font("Segoe UI", 10f), Margin = new Padding(2, 0, 0, 18) });
+            col.Controls.Add(new Label { Text = Lang.T("New task"), AutoSize = true, ForeColor = Fg, Font = new Font(Lang.Face("Segoe UI Semibold"), 17f), Margin = new Padding(0, 0, 0, 2) });
+            col.Controls.Add(new Label { Text = Lang.T("Shown only in the task list on the wallpaper"), AutoSize = true, ForeColor = Dim, Font = new Font(Lang.Face("Segoe UI"), 10f), Margin = new Padding(2, 0, 0, 18) });
             _title.PlaceholderText = Lang.T("For example: Homework 4");
             _course.PlaceholderText = Lang.T("For example: Statistics");
             col.Controls.Add(Caption(Lang.T("Task")));
@@ -108,8 +108,8 @@ internal sealed class EntryDialog : DarkForm
             AcceptButton = add; CancelButton = no;
             return;
         }
-        col.Controls.Add(new Label { Text = Lang.T("New calendar event"), AutoSize = true, ForeColor = Fg, Font = new Font("Segoe UI Semibold", 17f), Margin = new Padding(0, 0, 0, 2) });
-        col.Controls.Add(new Label { Text = Lang.T("Opens in Google Calendar, filled in and ready to save"), AutoSize = true, ForeColor = Dim, Font = new Font("Segoe UI", 10f), Margin = new Padding(2, 0, 0, 18) });
+        col.Controls.Add(new Label { Text = Lang.T("New calendar event"), AutoSize = true, ForeColor = Fg, Font = new Font(Lang.Face("Segoe UI Semibold"), 17f), Margin = new Padding(0, 0, 0, 2) });
+        col.Controls.Add(new Label { Text = Lang.T("Opens in Google Calendar, filled in and ready to save"), AutoSize = true, ForeColor = Dim, Font = new Font(Lang.Face("Segoe UI"), 10f), Margin = new Padding(2, 0, 0, 18) });
 
         Control Pair(params (string label, Control c)[] items)
         {

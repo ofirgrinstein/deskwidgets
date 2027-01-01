@@ -15,5 +15,5 @@ A few rules keep the app small:
 - No packages in the app itself. The .NET library is enough.
 - No timer faster than the displayed information changes, and no work while a screen is covered.
 - New widgets that use the network say so in [docs/privacy.md](docs/privacy.md).
-- Every text goes through `Lang.T`. A test fails when its Hebrew translation is missing.
+- Every text goes through `Lang.T`. A test fails when a translation is missing.
 - Never commit real links, names or data. `.gitignore` covers the app's own files.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0
+
+- Five more languages: Chinese, Hindi, Spanish, Arabic and French, next to English and Hebrew.
+- A new installation starts in English. Choose another language in the first window, while arranging, or in the tray menu. Existing installations keep their language.
+- News from your country: headlines of popular outlets where you are, in your language when there are some. News sections that you wrote yourself stay as they are.
+- World news in your language.
+- Exchange rates for many more currencies.
+
 ## 1.0.2
 
 - One installer, `DeskWidgets-Setup.exe`, instead of a zip to extract. It updates older versions and keeps their settings.

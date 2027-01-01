@@ -11,15 +11,32 @@ namespace DeskWidgets.Tests;
 public class ConfigTests
 {
     [Fact]
-    public void Built_in_settings_are_valid_in_both_languages()
+    public void A_copy_from_the_Store_keeps_its_files_in_the_folder_of_its_package()
     {
-        foreach (var (json, sections) in new[] { (DefaultConfig.En, 2), (DefaultConfig.He, 3) })
-        {
-            var c = new Config();
-            c.Read(json);
-            Assert.Equal(sections, c.Sections.Count);
-            Assert.False(c.Maintenance); // It deletes files: off unless the user turns it on.
-        }
+        Assert.Equal(Path.Combine("local", "DeskWidgets"), Config.Folder("local", null));
+        Assert.Equal(Path.Combine("local", "Packages", "A.B_c", "LocalState"), Config.Folder("local", "A.B_c"));
+    }
+
+    [Fact]
+    public void Built_in_settings_are_valid()
+    {
+        var c = new Config();
+        c.Read(DefaultConfig.Text);
+        Assert.Equal(new[] { "auto/False//3", "/True//2", "/False/AI/2" }, c.Sections.Select(s => $"{s.Country}/{s.World}/{s.Popular}/{s.Items}"));
+        Assert.Equal("en", c.Language);
+        Assert.False(c.Maintenance); // It deletes files: off unless the user turns it on.
+    }
+
+    [Fact]
+    public void Shabbat_times_follow_hebrew_unless_the_file_says_otherwise()
+    {
+        var usual = new Config(); usual.Read(DefaultConfig.Text);
+        var never = new Config(); never.Read("""{ "show": { "shabbat": false } }""");
+        var always = new Config(); always.Read("""{ "show": { "shabbat": true } }""");
+        Lang.Set("he");
+        Assert.Equal((true, false, true), (usual.Shabbat, never.Shabbat, always.Shabbat));
+        Lang.Set("en");
+        Assert.Equal((false, false, true), (usual.Shabbat, never.Shabbat, always.Shabbat));
     }
 
     [Fact]
@@ -91,13 +108,13 @@ public class ContentTests
 
 public class LanguageTests
 {
-    /// <summary>Finds every text handed to Lang.T (or to a helper that calls it) and checks the Hebrew table has it.</summary>
+    /// <summary>Finds every text handed to Lang.T (or to a helper that calls it) and checks that every language has it.</summary>
     [Fact]
     public void Everything_is_translated()
     {
         var keys = new HashSet<string>();
         string app = Path.Combine(Setup.RepoRoot(), "src", "DeskWidgets");
-        foreach (var file in Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains("obj") && !f.EndsWith("LangHe.cs")))
+        foreach (var file in Directory.EnumerateFiles(app, "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains("obj") && !Path.GetFileName(f).StartsWith("Lang")))
         {
             string code = File.ReadAllText(file);
             foreach (Match call in Regex.Matches(code, @"(?:Lang\.T\(|\bItem\(\w+(?:\.\w+)?, )"))
@@ -130,14 +147,18 @@ public class LanguageTests
         }
         keys.Remove(""); keys.Remove("file"); // Compared with, not shown.
         Assert.True(keys.Count > 150);
-        Assert.Equal(Array.Empty<string>(), keys.Where(k => !LangHe.Table.ContainsKey(k)).ToArray());
+        keys.UnionWith(Backdrop.All.Select(b => b.Name));
+        keys.UnionWith(WorldClockWidget.Cities.Select(c => c.City));
+        foreach (var l in Lang.All.Where(l => l.Table != null))
+            Assert.Equal(Array.Empty<string>(), keys.Where(k => !l.Table!().ContainsKey(k)).Select(k => l.Code + ": " + k).ToArray());
     }
 
     [Fact]
     public void Translations_keep_their_placeholders()
     {
         static string Holes(string s) => string.Join(',', Regex.Matches(s, @"\{\d\}").Select(m => m.Value).OrderBy(v => v));
-        foreach (var (en, he) in LangHe.Table) if (!en.Contains("title")) Assert.Equal(Holes(en), Holes(he));
+        foreach (var l in Lang.All.Where(l => l.Table != null))
+            foreach (var (en, other) in l.Table!()) if (!en.Contains("title")) Assert.Equal((l.Code, en, Holes(en)), (l.Code, en, Holes(other)));
     }
 
     [Fact]
@@ -148,5 +169,83 @@ public class LanguageTests
         Lang.Set("he");
         Assert.Equal(("he", true, "מטלות"), (Lang.Code, Lang.Rtl, Lang.T("Tasks")));
         Lang.Set("en");
+    }
+
+    [Theory]
+    [InlineData("en", "Friday, January 1, 2027", "January 2027", "Jan 1", "Fri", DayOfWeek.Sunday)]
+    [InlineData("zh", "2027年1月1日 星期五", "2027年1月", "1月1日", "周五", DayOfWeek.Monday)]
+    [InlineData("hi", "शुक्रवार, 1 जनवरी 2027", "जनवरी 2027", "1/1", "शुक्र", DayOfWeek.Sunday)]
+    [InlineData("es", "Viernes, 1 de enero de 2027", "Enero 2027", "1/1", "vie", DayOfWeek.Monday)]
+    [InlineData("ar", "الجمعة، 1 يناير 2027", "يناير 2027", "1/1", "ج", DayOfWeek.Saturday)]
+    [InlineData("fr", "Vendredi 1 janvier 2027", "Janvier 2027", "1/1", "ven", DayOfWeek.Monday)]
+    [InlineData("he", "יום שישי, 1 בינואר 2027", "ינואר 2027", "1.1", "ו׳", DayOfWeek.Sunday)]
+    public void Dates_are_written_the_way_of_the_language(string code, string full, string month, string small, string letter, DayOfWeek first)
+    {
+        Lang.Set(code);
+        var d = new DateTime(2027, 1, 1);
+        Assert.Equal((full, month, small, letter, first), (Lang.FullDate(d), Lang.MonthAndYear(d), Lang.ShortDate(d), Lang.DayLetter(d.DayOfWeek), Lang.FirstDay));
+        Assert.Equal(code is "ar" or "he", Lang.Rtl);
+        Lang.Set("en");
+    }
+
+    [Fact]
+    public void Dates_stay_gregorian_where_windows_counts_years_another_way()
+    {
+        var before = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            var saudi = (System.Globalization.CultureInfo)new System.Globalization.CultureInfo("ar-SA").Clone();
+            saudi.DateTimeFormat.Calendar = saudi.OptionalCalendars.First(c => c is System.Globalization.UmAlQuraCalendar);
+            System.Globalization.CultureInfo.CurrentCulture = saudi;
+            Lang.Set("ar");
+            Assert.Contains("2027", Lang.FullDate(new DateTime(2027, 1, 1)));
+        }
+        finally { System.Globalization.CultureInfo.CurrentCulture = before; Lang.Set("en"); }
+    }
+}
+
+public class OutletTests
+{
+    [Fact]
+    public void Every_line_is_complete_and_every_country_has_a_name_in_each_language()
+    {
+        var all = Outlets.All().ToList();
+        Assert.Equal(all.Count, all.Select(o => o.Url).Distinct().Count());
+        foreach (var o in all) Assert.True(Uri.TryCreate(o.Url, UriKind.Absolute, out _) && o.Name.Trim().Length > 0 && o.Country.Length == 2, o.ToString());
+        var names = Outlets.Lines("countries.txt").Select(l => l.Split('|')).ToList();
+        Assert.Equal(all.Select(o => o.Country).Where(c => c != Outlets.World).Distinct().OrderBy(c => c), names.Select(n => n[0]).OrderBy(c => c));
+        foreach (var n in names) { Assert.Equal(1 + Lang.All.Length, n.Length); Assert.DoesNotContain("", n); }
+        foreach (var l in Lang.All) Assert.True(all.Exists(o => o.Country == Outlets.World && o.Language == l.Code), l.Code);
+    }
+
+    [Theory]
+    [InlineData("IL", "he", "וואלה")]
+    [InlineData("il", "en", "The Jerusalem Post")]
+    [InlineData("IL", "zh", "וואלה")]
+    [InlineData("CA", "fr", "Radio-Canada")]
+    [InlineData("XX", "en", null)]
+    public void News_comes_from_the_country_in_the_language_of_the_app_when_there_is_some(string country, string language, string? first) =>
+        Assert.Equal(first, Outlets.Of(country, language).Select(o => o.name).FirstOrDefault());
+
+    [Fact]
+    public void Old_articles_go_only_when_there_are_newer_ones()
+    {
+        var now = DateTimeOffset.Now;
+        var mixed = new List<NewsWidget.Headline> { new("new", "", now), new("old", "", now.AddYears(-2)), new("undated", "", default) };
+        NewsWidget.DropOld(mixed);
+        Assert.Equal(new[] { "new", "undated" }, mixed.Select(h => h.Title));
+        var quiet = new List<NewsWidget.Headline> { new("old", "", now.AddYears(-2)) };
+        NewsWidget.DropOld(quiet);
+        Assert.Single(quiet);
+    }
+
+    [Fact]
+    public void Sections_without_a_title_name_themselves()
+    {
+        var c = new Config(); c.Read(DefaultConfig.Text);
+        Lang.Set("he");
+        Assert.Equal(new[] { "חדשות  ·  ישראל", "חדשות מהעולם", "חדשות AI" }, c.Sections.Select(s => NewsWidget.TitleOf(s, s.Country.Length > 0 ? "IL" : "")));
+        Lang.Set("en");
+        Assert.Equal("News  ·  Israel", NewsWidget.TitleOf(c.Sections[0], "IL"));
     }
 }

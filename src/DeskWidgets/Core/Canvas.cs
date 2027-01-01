@@ -34,16 +34,16 @@ internal sealed class Canvas
     public RectangleF Mirror(RectangleF r) => Lang.Rtl ? r : new RectangleF(R.Left + R.Right - r.Right, r.Y, r.Width, r.Height);
     public Rectangle Mirror(Rectangle r) => Lang.Rtl ? r : new Rectangle(R.Left + R.Right - r.Right, r.Y, r.Width, r.Height);
 
-    private static bool HasHebrew(string s)
+    private static bool HasRtl(string s)
     {
-        foreach (char ch in s) if (ch is >= '\u0590' and <= '\u06FF') return true; // Hebrew and Arabic.
+        foreach (char ch in s) if (Lang.IsRtl(ch)) return true;
         return false;
     }
 
     /// <summary>Each text keeps its own direction, so punctuation stays put, whichever side it is aligned to.</summary>
     private static StringFormat Format(string text, bool toRight, bool wrap)
     {
-        bool rtl = HasHebrew(text);
+        bool rtl = HasRtl(text);
         var flags = (wrap ? StringFormatFlags.LineLimit : StringFormatFlags.NoWrap) | (rtl ? StringFormatFlags.DirectionRightToLeft : 0);
         return new StringFormat(flags) { Trimming = StringTrimming.EllipsisWord, Alignment = rtl == toRight ? StringAlignment.Near : StringAlignment.Far };
     }
@@ -65,7 +65,7 @@ internal sealed class Canvas
 
     public void SayCentered(string text, Font font, Color color, RectangleF box)
     {
-        using var format = new StringFormat(StringFormatFlags.NoWrap | (HasHebrew(text) ? StringFormatFlags.DirectionRightToLeft : 0))
+        using var format = new StringFormat(StringFormatFlags.NoWrap | (HasRtl(text) ? StringFormatFlags.DirectionRightToLeft : 0))
         { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisWord };
         using var brush = new SolidBrush(color);
         G.DrawString(text, font, brush, Mirror(box), format);
@@ -154,10 +154,9 @@ internal sealed class Canvas
         int diff = (d.Date - DateTime.Today).Days;
         if (diff == 0) return Lang.T("Today");
         if (diff == 1) return Lang.T("Tomorrow");
-        return d.ToString("dddd", Lang.Culture) + " " + ShortDate(d);
+        return Lang.DayName(d) + " " + Lang.ShortDate(d);
     }
 
-    public static string ShortDate(DateTime d) => Lang.Code == "en" ? d.ToString("MMM d", Lang.Culture) : d.ToString("d.M", CultureInfo.InvariantCulture);
     public static string Time(DateTime d) => d.ToString("HH:mm", CultureInfo.InvariantCulture);
 }
 
@@ -167,6 +166,7 @@ internal sealed class FontCache : IDisposable
 
     public Font Get(string family, float pixels, FontStyle style)
     {
+        family = Lang.Face(family);
         var key = (family, pixels, style);
         if (!_fonts.TryGetValue(key, out var f)) _fonts[key] = f = new Font(family, pixels, style, GraphicsUnit.Pixel);
         return f;

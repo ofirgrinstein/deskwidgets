@@ -38,6 +38,8 @@ UninstallDisplayIcon={#Exe}
 CreateUninstallRegKey=IsUsualFolder
 RestartApplications=no
 ShowLanguageDialog=no
+; English unless /LANG says otherwise, like the app itself. An update keeps the language of the earlier installation.
+LanguageDetectionMethod=none
 WizardStyle=modern dynamic
 WizardImageFile=side.png
 WizardSmallImageFile=logo.png

@@ -69,7 +69,7 @@ internal sealed class EditWindow : Form
         ForgetPictures();
         foreach (var b in _samples.Values) b.Dispose();
         _samples.Clear();
-        _fonts.Dispose();
+        _fonts.Dispose(); _languages?.Dispose();
     }
 
     // ---- units and pixels ------------------------------------------------------------------------------------------
@@ -319,11 +319,11 @@ internal sealed class EditWindow : Form
 
     // ---- text ------------------------------------------------------------------------------------------------------
 
-    private static bool Hebrew(string s) => s.Any(ch => ch is >= '\u0590' and <= '\u05FF');
+    private static bool HasRtl(string s) => s.Any(Lang.IsRtl);
 
     private static void Centered(Graphics g, string text, Font font, Color color, RectangleF r)
     {
-        using var format = new StringFormat(StringFormatFlags.NoWrap | (Hebrew(text) ? StringFormatFlags.DirectionRightToLeft : 0)) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter };
+        using var format = new StringFormat(StringFormatFlags.NoWrap | (HasRtl(text) ? StringFormatFlags.DirectionRightToLeft : 0)) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter };
         using var brush = new SolidBrush(color);
         g.DrawString(text, font, brush, r, format);
     }
@@ -331,8 +331,8 @@ internal sealed class EditWindow : Form
     /// <summary>Text from the side where reading starts.</summary>
     private static void Start(Graphics g, string text, Font font, Color color, RectangleF r)
     {
-        bool hebrew = Hebrew(text);
-        using var format = new StringFormat(hebrew ? StringFormatFlags.DirectionRightToLeft : 0) { Alignment = hebrew == Lang.Rtl ? StringAlignment.Near : StringAlignment.Far, Trimming = StringTrimming.EllipsisWord };
+        bool rtl = HasRtl(text);
+        using var format = new StringFormat(rtl ? StringFormatFlags.DirectionRightToLeft : 0) { Alignment = rtl == Lang.Rtl ? StringAlignment.Near : StringAlignment.Far, Trimming = StringTrimming.EllipsisWord };
         using var brush = new SolidBrush(color);
         g.DrawString(text, font, brush, r, format);
     }
@@ -380,7 +380,7 @@ internal sealed class EditWindow : Form
                 new(Lang.T("Background"), _editor.ToggleBackgrounds, false, true),
                 new(Lang.T("Tidy up"), _editor.Tidy, false, _editor.Session.Screens.Exists(s => s.Items.Count > 0)),
                 new(Lang.T("Undo"), _editor.Undo, false, _editor.Session.Changed),
-                new(Lang.Choices[(Array.FindIndex(Lang.Choices, c => c.Code == Lang.Code) + 1) % Lang.Choices.Length].Name, _editor.SwitchLanguage, false, true),
+                new(Lang.Name + "  ▾", ShowLanguages, false, true),
                 new(Lang.T("Cancel"), _editor.Cancel, false, true),
                 new(Lang.T("Save"), _editor.Save, true, true),
             };
@@ -402,6 +402,21 @@ internal sealed class EditWindow : Form
             _buttons[i].Rect = new RectangleF(left, _bar.Y + S(10), widths[i], height);
             at += widths[i] + gap;
         }
+    }
+
+    private ContextMenuStrip? _languages;
+
+    /// <summary>Under the button that names the language in use, also for someone who cannot read it.</summary>
+    private void ShowLanguages()
+    {
+        int at = _buttons.FindIndex(b => b.Click == ShowLanguages);
+        if (at < 0) return;
+        _languages?.Dispose();
+        _languages = new ContextMenuStrip { ShowImageMargin = false, ShowCheckMargin = true };
+        foreach (var (code, name) in Lang.Choices)
+            _languages.Items.Add(new ToolStripMenuItem(name, null, (_, _) => BeginInvoke(() => _editor.SwitchLanguage(code))) { Checked = code == Lang.Code });
+        var r = _buttons[at].Rect;
+        _languages.Show(this, new Point((int)r.X, (int)(r.Bottom + S(6))));
     }
 
     private void DrawBar(Graphics g, float fade)

@@ -35,7 +35,7 @@ internal sealed class Alert : Form
         panel.Controls.Add(new Label
         {
             Text = title, ForeColor = Fore, AutoSize = false, TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", P(26), FontStyle.Regular, GraphicsUnit.Pixel),
+            Font = new Font(Lang.Face("Segoe UI"), P(26), FontStyle.Regular, GraphicsUnit.Pixel),
             Bounds = new Rectangle(P(16), P(24), P(424), P(60)),
         });
 
@@ -44,7 +44,7 @@ internal sealed class Alert : Form
             var b = new Button
             {
                 Text = text, ForeColor = Fore, BackColor = Back, FlatStyle = FlatStyle.Flat, TabStop = false,
-                Font = new Font("Segoe UI", P(18), FontStyle.Regular, GraphicsUnit.Pixel),
+                Font = new Font(Lang.Face("Segoe UI"), P(18), FontStyle.Regular, GraphicsUnit.Pixel),
                 Bounds = new Rectangle(x, P(108), width, P(52)),
             };
             b.FlatAppearance.BorderColor = color;
