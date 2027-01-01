@@ -1,5 +1,10 @@
 # Changelog
 
+## Next
+
+- One installer, `DeskWidgets-Setup.exe`, instead of a zip to extract. It updates older versions and keeps their settings.
+- The program has an icon of its own, and is in the Start menu and in the list of installed apps.
+
 ## 1.0.1
 
 - On a right-to-left Windows the widgets appear on every screen in the right place. Before, they could land on the wrong screen or not show at all.

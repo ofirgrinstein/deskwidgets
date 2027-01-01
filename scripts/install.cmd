@@ -1,17 +1,14 @@
 @echo off
+rem For a copy built from source. Everyone else uses DeskWidgets-Setup.exe from the Releases page.
 rem Copies the app to %LOCALAPPDATA%\DeskWidgets and starts it. Needs no administrator rights and keeps your settings.
 rem   install.cmd            install or update, and start
 rem   install.cmd /autostart also start at sign-in (one per-user value in HKCU\...\Run)
 setlocal
 set "HERE=%~dp0"
 set "ROOT=%LOCALAPPDATA%\DeskWidgets"
-rem Next to this script in a downloaded release, in dist\app after build.cmd.
-set "SRC=%HERE%app"
-if not exist "%SRC%\DeskWidgets.exe" set "SRC=%HERE%..\dist\app"
+set "SRC=%HERE%..\dist\app"
 if not exist "%SRC%\DeskWidgets.exe" (
-  echo DeskWidgets.exe was not found.
-  echo Downloaded a zip? Extract all of it first, then run install.cmd from the new folder.
-  echo Building from source? Run build.cmd first.
+  echo DeskWidgets.exe was not found. Run build.cmd first.
   pause
   exit /b 1
 )
