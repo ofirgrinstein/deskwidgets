@@ -464,8 +464,9 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
             using var pen = new Pen(Config.Accent, 3);
             g.FillEllipse(back, 1, 1, 30, 30);
             g.DrawEllipse(pen, 3, 3, 26, 26);
-            g.DrawLine(pen, 16, 16, 16, 8);
-            g.DrawLine(pen, 16, 16, 22, 19);
+            using var hands = new Pen(Color.FromArgb(0xF2, 0xF6, 0xFC), 3) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
+            g.DrawLine(hands, 16, 16, 16, 9);
+            g.DrawLine(hands, 16, 16, 21, 19);
         }
         IntPtr handle = bmp.GetHicon();
         var icon = (Icon)Icon.FromHandle(handle).Clone();

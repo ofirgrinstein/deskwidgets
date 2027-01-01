@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" width="112" height="112" alt="The DeskWidgets logo: a light blue clock on a dark blue tile">
+
 # DeskWidgets
 
 **Your deadlines, calendar and day, on the Windows desktop itself, behind your icons.**

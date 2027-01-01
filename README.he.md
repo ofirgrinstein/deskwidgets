@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" width="112" height="112" alt="הלוגו של DeskWidgets: שעון תכלת על אריח כחול כהה">
+
 # DeskWidgets
 
 **המטלות, היומן והיום שלך, על שולחן העבודה של Windows עצמו, מאחורי האייקונים.**
