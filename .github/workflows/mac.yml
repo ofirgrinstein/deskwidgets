@@ -2,7 +2,7 @@ name: Mac
 # Builds the Mac app and tries it on a real desktop. Separate from CI, so that Windows never waits for it.
 on:
   push:
-    branches: [main, "claude/project-thread-rbormp"]
+    branches: [main]
     paths: &paths ["src/**", "tests/try-mac/**", "installer/build-mac.sh", ".github/workflows/mac.yml"]
   pull_request:
     paths: *paths
