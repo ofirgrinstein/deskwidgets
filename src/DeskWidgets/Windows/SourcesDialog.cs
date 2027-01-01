@@ -16,7 +16,7 @@ internal sealed class SourcesDialog : DarkForm
     private readonly ListBox _list;
     private readonly ComboBox _kind = new() { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat, BackColor = Field, ForeColor = Fg, Width = 520, Margin = new Padding(0, 6, 0, 6) };
     private readonly TextBox _name = Input(), _link = Input();
-    private readonly Label _help = new() { ForeColor = Dim, AutoSize = true, MaximumSize = new Size(520, 0), Font = new Font("Segoe UI", 10f), Margin = new Padding(2, 0, 0, 12) };
+    private readonly Label _help = new() { ForeColor = Dim, AutoSize = true, MaximumSize = new Size(520, 0), Font = new Font(Lang.Face("Segoe UI"), 10f), Margin = new Padding(2, 0, 0, 12) };
     private readonly Label _error = new() { AutoSize = true, MaximumSize = new Size(520, 0), ForeColor = Color.FromArgb(0xF2, 0x8B, 0x82) };
 
     private static TextBox Input() => new() { BorderStyle = BorderStyle.FixedSingle, BackColor = Field, ForeColor = Fg, Width = 520, Margin = new Padding(0, 6, 0, 12) };
@@ -30,7 +30,7 @@ internal sealed class SourcesDialog : DarkForm
         var root = Stack();
         root.Padding = new Padding(26, 18, 26, 22);
         root.Controls.Add(Title(Text));
-        root.Controls.Add(new Label { Text = Lang.T("A private link works like a password. It is saved only on this computer, so do not share it."), AutoSize = true, MaximumSize = new Size(520, 0), ForeColor = Dim, Font = new Font("Segoe UI", 10f), Margin = new Padding(2, 0, 0, 14) });
+        root.Controls.Add(new Label { Text = Lang.T("A private link works like a password. It is saved only on this computer, so do not share it."), AutoSize = true, MaximumSize = new Size(520, 0), ForeColor = Dim, Font = new Font(Lang.Face("Segoe UI"), 10f), Margin = new Padding(2, 0, 0, 14) });
 
         _list = DarkList(520, 120);
         root.Controls.Add(Caption(Lang.T("Connected")));
@@ -71,7 +71,7 @@ internal sealed class SourcesDialog : DarkForm
     public static void SavePicture(string path, string language, Color accent)
     {
         Lang.Set(language);
-        bool he = Lang.Rtl;
+        bool he = Lang.Code == "he";
         using var window = new SourcesDialog(accent, new()
         {
             new() { Type = "moodle", Name = he ? "האוניברסיטה שלי" : "My university" },

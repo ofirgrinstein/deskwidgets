@@ -7,11 +7,11 @@ There is no account, no server of ours and no usage tracking. Each widget contac
 | Widget | Service | What is sent |
 | --- | --- | --- |
 | Weather, Shabbat times | api.open-meteo.com, hebcal.com | Your location, rounded to about 1 km, and your time zone |
-| Name of your place | api.bigdatacloud.net | The same rounded location |
+| Name of your place, and the country for the news | api.bigdatacloud.net | The same rounded location |
 | Location when Windows location is off | ipwho.is | Your IP address, as with every website |
 | A fixed city | geocoding-api.open-meteo.com | The city name from the settings |
 | Exchange rates | api.frankfurter.dev | The currency code |
-| News | The feeds in the settings, hn.algolia.com | The search words in the settings |
+| News | Up to four news outlets of your country, two or three for world news ([the list](../src/DeskWidgets/Sources/news.txt)), your own feeds, hn.algolia.com | The search words in the settings. Each outlet sees your IP address, as when you open its website |
 | AI services | status.claude.com, status.openai.com | Nothing |
 | Calendar, tasks | The services you connected | Your private link, to that service only |
 | New calendar event | calendar.google.com, in your browser | What you typed in the form, when you press Continue |

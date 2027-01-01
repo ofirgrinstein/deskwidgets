@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace DeskWidgets;
 
-/// <summary>Dollar, euro and pound in the user's currency, from Frankfurter (European Central Bank rates).</summary>
+/// <summary>Dollar, euro and pound in the user's currency, from Frankfurter (rates of central banks).</summary>
 internal sealed class CurrencyWidget : Widget
 {
     private volatile List<(string Sign, double Rate)>? _rates;
@@ -35,11 +35,16 @@ internal sealed class CurrencyWidget : Widget
         foreach (var (code, sign) in new[] { ("USD", "$"), ("EUR", "€"), ("GBP", "£") })
         {
             if (code == target || list.Count == 2) continue;
-            using var doc = await Host.Web.Json($"https://api.frankfurter.dev/v1/latest?base={code}&symbols={Uri.EscapeDataString(target)}", ct).ConfigureAwait(false);
-            list.Add((sign, doc.RootElement.GetProperty("rates").GetProperty(target).GetDouble()));
+            using var doc = await Host.Web.Json($"https://api.frankfurter.dev/v2/rate/{code}/{Uri.EscapeDataString(target)}", ct).ConfigureAwait(false);
+            list.Add((sign, doc.RootElement.GetProperty("rate").GetDouble()));
         }
         _rates = list;
     }
 
-    public override void Demo() => _rates = Target == "ILS" ? new() { ("$", 3.45), ("€", 3.98) } : new() { ("$", 1.38), ("€", 1.61) };
+    public override void Demo() => _rates = Target switch
+    {
+        "ILS" => new() { ("$", 3.45), ("€", 3.98) }, "CNY" => new() { ("$", 7.05), ("€", 8.20) }, "INR" => new() { ("$", 88.10), ("€", 102.50) },
+        "MXN" => new() { ("$", 18.30), ("€", 21.30) }, "EGP" => new() { ("$", 48.20), ("€", 56.10) }, "CHF" => new() { ("$", 0.80), ("€", 0.93) },
+        _ => new() { ("$", 1.38), ("€", 1.61) },
+    };
 }

@@ -30,7 +30,7 @@ internal sealed class CountdownWidget : Widget
             c.Say(number, big, days > 0 ? Canvas.Text : Canvas.Muted, c.R.Right, y - c.S(16), c.R.Width);
             c.Say(Lang.T(days > 0 ? "days left" : "days ago"), c.F(20), Canvas.Muted, c.R.Right - width, y + c.S(42), c.R.Width - width);
         }
-        c.Say(date.ToString(Lang.Code == "he" ? "dddd, d בMMMM yyyy" : "dddd, MMMM d, yyyy", Lang.Culture), c.F(17), Canvas.Muted, c.R.Right, y + c.S(92), c.R.Width);
+        c.Say(Lang.FullDate(date), c.F(17), Canvas.Muted, c.R.Right, y + c.S(92), c.R.Width);
     }
 
     public override void Demo() => DemoSettings(("title", Lang.T("Holiday")), ("date", DateTime.Today.AddDays(24).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));

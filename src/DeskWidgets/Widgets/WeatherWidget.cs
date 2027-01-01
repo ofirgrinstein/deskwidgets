@@ -45,7 +45,7 @@ internal sealed class WeatherWidget : Widget
         for (int i = 1; i < w.Days.Count; i++)
         {
             var d = w.Days[i];
-            c.Say(i == 1 ? Lang.T("Tomorrow") : d.Date.ToString("dddd", Lang.Culture), c.F(19), Canvas.Text, r.Right, y, c.S(140));
+            c.Say(i == 1 ? Lang.T("Tomorrow") : Lang.DayName(d.Date), c.F(19), Canvas.Text, r.Right, y, c.S(140));
             float small = c.S(24);
             DrawIcon(c, d.Code, true, new RectangleF(r.Left + c.S(190), y + c.S(1), small, small), Canvas.Muted);
             if (d.Rain >= 20) c.SayEnd(d.Rain + "%", c.F(15), Cfg.Accent, r.Left + c.S(130), y + c.S(3), c.S(56));

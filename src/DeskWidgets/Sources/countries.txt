@@ -1,0 +1,142 @@
+# Names of the countries in news.txt, from Unicode CLDR: code|en|zh|hi|es|ar|fr|he
+AE|United Arab Emirates|阿拉伯联合酋长国|संयुक्त अरब अमीरात|Emiratos Árabes Unidos|الإمارات العربية المتحدة|Émirats arabes unis|איחוד האמירויות הערביות
+AF|Afghanistan|阿富汗|अफ़गानिस्तान|Afganistán|أفغانستان|Afghanistan|אפגניסטן
+AL|Albania|阿尔巴尼亚|अल्बानिया|Albania|ألبانيا|Albanie|אלבניה
+AM|Armenia|亚美尼亚|आर्मेनिया|Armenia|أرمينيا|Arménie|ארמניה
+AO|Angola|安哥拉|अंगोला|Angola|أنغولا|Angola|אנגולה
+AR|Argentina|阿根廷|अर्जेंटीना|Argentina|الأرجنتين|Argentine|ארגנטינה
+AT|Austria|奥地利|ऑस्ट्रिया|Austria|النمسا|Autriche|אוסטריה
+AU|Australia|澳大利亚|ऑस्ट्रेलिया|Australia|أستراليا|Australie|אוסטרליה
+AZ|Azerbaijan|阿塞拜疆|अज़रबैजान|Azerbaiyán|أذربيجان|Azerbaïdjan|אזרבייג׳ן
+BA|Bosnia & Herzegovina|波斯尼亚和黑塞哥维那|बोस्निया और हर्ज़ेगोविना|Bosnia y Herzegovina|البوسنة والهرسك|Bosnie-Herzégovine|בוסניה והרצגובינה
+BD|Bangladesh|孟加拉国|बांग्लादेश|Bangladés|بنغلاديش|Bangladesh|בנגלדש
+BE|Belgium|比利时|बेल्जियम|Bélgica|بلجيكا|Belgique|בלגיה
+BF|Burkina Faso|布基纳法索|बुर्किना फ़ासो|Burkina Faso|بوركينا فاسو|Burkina Faso|בורקינה פאסו
+BG|Bulgaria|保加利亚|बुल्गारिया|Bulgaria|بلغاريا|Bulgarie|בולגריה
+BH|Bahrain|巴林|बहरीन|Baréin|البحرين|Bahreïn|בחריין
+BJ|Benin|贝宁|बेनिन|Benín|بنين|Bénin|בנין
+BO|Bolivia|玻利维亚|बोलीविया|Bolivia|بوليفيا|Bolivie|בוליביה
+BR|Brazil|巴西|ब्राज़ील|Brasil|البرازيل|Brésil|ברזיל
+CA|Canada|加拿大|कनाडा|Canadá|كندا|Canada|קנדה
+CD|DR Congo|刚果（金）|कांगो - किंशासा|RD Congo|الكونغو - كينشاسا|RD Congo|קונגו (קינשאסה)
+CG|Congo|刚果（布）|कांगो – ब्राज़ाविल|Congo|الكونغو - برازافيل|Congo|קונגו (ברזאויל)
+CH|Switzerland|瑞士|स्विट्ज़रलैंड|Suiza|سويسرا|Suisse|שווייץ
+CI|Côte d'Ivoire|科特迪瓦|कोत दिवुआर|Côte d'Ivoire|ساحل العاج|Côte d'Ivoire|חוף השנהב
+CL|Chile|智利|चिली|Chile|تشيلي|Chili|צ׳ילה
+CM|Cameroon|喀麦隆|कैमरून|Camerún|الكاميرون|Cameroun|קמרון
+CN|China|中国|चीन|China|الصين|Chine|סין
+CO|Colombia|哥伦比亚|कोलंबिया|Colombia|كولومبيا|Colombie|קולומביה
+CR|Costa Rica|哥斯达黎加|कोस्टारिका|Costa Rica|كوستاريكا|Costa Rica|קוסטה ריקה
+CU|Cuba|古巴|क्यूबा|Cuba|كوبا|Cuba|קובה
+CY|Cyprus|塞浦路斯|साइप्रस|Chipre|قبرص|Chypre|קפריסין
+CZ|Czechia|捷克|चेकिया|Chequia|التشيك|Tchéquie|צ׳כיה
+DE|Germany|德国|जर्मनी|Alemania|ألمانيا|Allemagne|גרמניה
+DK|Denmark|丹麦|डेनमार्क|Dinamarca|الدانمرك|Danemark|דנמרק
+DO|Dominican Republic|多米尼加共和国|डोमिनिकन गणराज्य|República Dominicana|جمهورية الدومينيكان|République dominicaine|הרפובליקה הדומיניקנית
+DZ|Algeria|阿尔及利亚|अल्जीरिया|Argelia|الجزائر|Algérie|אלג׳יריה
+EC|Ecuador|厄瓜多尔|इक्वाडोर|Ecuador|الإكوادور|Équateur|אקוודור
+EE|Estonia|爱沙尼亚|एस्टोनिया|Estonia|إستونيا|Estonie|אסטוניה
+EG|Egypt|埃及|मिस्र|Egipto|مصر|Égypte|מצרים
+ES|Spain|西班牙|स्पेन|España|إسبانيا|Espagne|ספרד
+ET|Ethiopia|埃塞俄比亚|इथियोपिया|Etiopía|إثيوبيا|Éthiopie|אתיופיה
+FI|Finland|芬兰|फ़िनलैंड|Finlandia|فنلندا|Finlande|פינלנד
+FR|France|法国|फ़्रांस|Francia|فرنسا|France|צרפת
+GA|Gabon|加蓬|गैबॉन|Gabón|الغابون|Gabon|גבון
+GB|United Kingdom|英国|यूनाइटेड किंगडम|Reino Unido|المملكة المتحدة|Royaume-Uni|בריטניה
+GE|Georgia|格鲁吉亚|जॉर्जिया|Georgia|جورجيا|Géorgie|גאורגיה
+GH|Ghana|加纳|घाना|Ghana|غانا|Ghana|גאנה
+GN|Guinea|几内亚|गिनी|Guinea|غينيا|Guinée|גינאה
+GR|Greece|希腊|यूनान|Grecia|اليونان|Grèce|יוון
+GT|Guatemala|危地马拉|ग्वाटेमाला|Guatemala|غواتيمالا|Guatemala|גואטמלה
+HK|Hong Kong|香港|हांगकांग|Hong Kong|هونغ كونغ|Hong Kong|הונג קונג
+HN|Honduras|洪都拉斯|होंडूरास|Honduras|هندوراس|Honduras|הונדורס
+HR|Croatia|克罗地亚|क्रोएशिया|Croacia|كرواتيا|Croatie|קרואטיה
+HT|Haiti|海地|हैती|Haití|هايتي|Haïti|האיטי
+HU|Hungary|匈牙利|हंगरी|Hungría|هنغاريا|Hongrie|הונגריה
+ID|Indonesia|印度尼西亚|इंडोनेशिया|Indonesia|إندونيسيا|Indonésie|אינדונזיה
+IE|Ireland|爱尔兰|आयरलैंड|Irlanda|أيرلندا|Irlande|אירלנד
+IL|Israel|以色列|इज़राइल|Israel|إسرائيل|Israël|ישראל
+IN|India|印度|भारत|India|الهند|Inde|הודו
+IQ|Iraq|伊拉克|इराक|Irak|العراق|Irak|עיראק
+IR|Iran|伊朗|ईरान|Irán|إيران|Iran|איראן
+IS|Iceland|冰岛|आइसलैंड|Islandia|آيسلندا|Islande|איסלנד
+IT|Italy|意大利|इटली|Italia|إيطاليا|Italie|איטליה
+JM|Jamaica|牙买加|जमैका|Jamaica|جامايكا|Jamaïque|ג׳מייקה
+JO|Jordan|约旦|जॉर्डन|Jordania|الأردن|Jordanie|ירדן
+JP|Japan|日本|जापान|Japón|اليابان|Japon|יפן
+KE|Kenya|肯尼亚|केन्या|Kenia|كينيا|Kenya|קניה
+KH|Cambodia|柬埔寨|कंबोडिया|Camboya|كمبوديا|Cambodge|קמבודיה
+KR|South Korea|韩国|दक्षिण कोरिया|Corea del Sur|كوريا الجنوبية|Corée du Sud|קוריאה הדרומית
+KW|Kuwait|科威特|कुवैत|Kuwait|الكويت|Koweït|כווית
+KZ|Kazakhstan|哈萨克斯坦|कज़ाखस्तान|Kazajistán|كازاخستان|Kazakhstan|קזחסטן
+LA|Laos|老挝|लाओस|Laos|لاوس|Laos|לאוס
+LB|Lebanon|黎巴嫩|लेबनान|Líbano|لبنان|Liban|לבנון
+LK|Sri Lanka|斯里兰卡|श्रीलंका|Sri Lanka|سريلانكا|Sri Lanka|סרי לנקה
+LT|Lithuania|立陶宛|लिथुआनिया|Lituania|ليتوانيا|Lituanie|ליטא
+LU|Luxembourg|卢森堡|लग्ज़मबर्ग|Luxemburgo|لوكسمبورغ|Luxembourg|לוקסמבורג
+LV|Latvia|拉脱维亚|लातविया|Letonia|لاتفيا|Lettonie|לטביה
+LY|Libya|利比亚|लीबिया|Libia|ليبيا|Libye|לוב
+MA|Morocco|摩洛哥|मोरक्को|Marruecos|المغرب|Maroc|מרוקו
+MD|Moldova|摩尔多瓦|मॉल्डोवा|Moldavia|مولدوفا|Moldavie|מולדובה
+ME|Montenegro|黑山|मोंटेनेग्रो|Montenegro|الجبل الأسود|Monténégro|מונטנגרו
+MG|Madagascar|马达加斯加|मेडागास्कर|Madagascar|مدغشقر|Madagascar|מדגסקר
+MK|North Macedonia|北马其顿|उत्तरी मकदूनिया|Macedonia del Norte|مقدونيا الشمالية|Macédoine du Nord|מקדוניה הצפונית
+ML|Mali|马里|माली|Mali|مالي|Mali|מאלי
+MM|Myanmar|缅甸|म्यांमार (बर्मा)|Myanmar (Birmania)|ميانمار (بورما)|Myanmar (Birmanie)|מיאנמר (בורמה)
+MN|Mongolia|蒙古|मंगोलिया|Mongolia|منغوليا|Mongolie|מונגוליה
+MR|Mauritania|毛里塔尼亚|मॉरिटानिया|Mauritania|موريتانيا|Mauritanie|מאוריטניה
+MT|Malta|马耳他|माल्टा|Malta|مالطا|Malte|מלטה
+MU|Mauritius|毛里求斯|मॉरीशस|Mauricio|موريشيوس|Maurice|מאוריציוס
+MX|Mexico|墨西哥|मैक्सिको|México|المكسيك|Mexique|מקסיקו
+MY|Malaysia|马来西亚|मलेशिया|Malasia|ماليزيا|Malaisie|מלזיה
+MZ|Mozambique|莫桑比克|मोज़ांबिक|Mozambique|موزمبيق|Mozambique|מוזמביק
+NE|Niger|尼日尔|नाइजर|Níger|النيجر|Niger|ניז׳ר
+NG|Nigeria|尼日利亚|नाइजीरिया|Nigeria|نيجيريا|Nigeria|ניגריה
+NI|Nicaragua|尼加拉瓜|निकारागुआ|Nicaragua|نيكاراغوا|Nicaragua|ניקרגואה
+NL|Netherlands|荷兰|नीदरलैंड|Países Bajos|هولندا|Pays-Bas|הולנד
+NO|Norway|挪威|नॉर्वे|Noruega|النرويج|Norvège|נורווגיה
+NP|Nepal|尼泊尔|नेपाल|Nepal|نيبال|Népal|נפאל
+NZ|New Zealand|新西兰|न्यूज़ीलैंड|Nueva Zelanda|نيوزيلندا|Nouvelle-Zélande|ניו זילנד
+OM|Oman|阿曼|ओमान|Omán|عُمان|Oman|עומאן
+PA|Panama|巴拿马|पनामा|Panamá|بنما|Panama|פנמה
+PE|Peru|秘鲁|पेरू|Perú|بيرو|Pérou|פרו
+PH|Philippines|菲律宾|फ़िलिपींस|Filipinas|الفلبين|Philippines|הפיליפינים
+PK|Pakistan|巴基斯坦|पाकिस्तान|Pakistán|باكستان|Pakistan|פקיסטן
+PL|Poland|波兰|पोलैंड|Polonia|بولندا|Pologne|פולין
+PR|Puerto Rico|波多黎各|पोर्टो रिको|Puerto Rico|بورتوريكو|Porto Rico|פוארטו ריקו
+PS|Palestinian Territories|巴勒斯坦领土|फ़िलिस्तीनी क्षेत्र|Territorios Palestinos|الأراضي الفلسطينية|Territoires palestiniens|השטחים הפלסטיניים
+PT|Portugal|葡萄牙|पुर्तगाल|Portugal|البرتغال|Portugal|פורטוגל
+PY|Paraguay|巴拉圭|पराग्वे|Paraguay|باراغواي|Paraguay|פרגוואי
+QA|Qatar|卡塔尔|क़तर|Catar|قطر|Qatar|קטאר
+RO|Romania|罗马尼亚|रोमानिया|Rumanía|رومانيا|Roumanie|רומניה
+RS|Serbia|塞尔维亚|सर्बिया|Serbia|صربيا|Serbie|סרביה
+RU|Russia|俄罗斯|रूस|Rusia|روسيا|Russie|רוסיה
+RW|Rwanda|卢旺达|रवांडा|Ruanda|رواندا|Rwanda|רואנדה
+SA|Saudi Arabia|沙特阿拉伯|सऊदी अरब|Arabia Saudí|المملكة العربية السعودية|Arabie saoudite|ערב הסעודית
+SD|Sudan|苏丹|सूडान|Sudán|السودان|Soudan|סודן
+SE|Sweden|瑞典|स्वीडन|Suecia|السويد|Suède|שוודיה
+SG|Singapore|新加坡|सिंगापुर|Singapur|سنغافورة|Singapour|סינגפור
+SI|Slovenia|斯洛文尼亚|स्लोवेनिया|Eslovenia|سلوفينيا|Slovénie|סלובניה
+SK|Slovakia|斯洛伐克|स्लोवाकिया|Eslovaquia|سلوفاكيا|Slovaquie|סלובקיה
+SN|Senegal|塞内加尔|सेनेगल|Senegal|السنغال|Sénégal|סנגל
+SV|El Salvador|萨尔瓦多|अल सल्वाडोर|El Salvador|السلفادور|Salvador|אל סלבדור
+SY|Syria|叙利亚|सीरिया|Siria|سوريا|Syrie|סוריה
+TG|Togo|多哥|टोगो|Togo|توغو|Togo|טוגו
+TH|Thailand|泰国|थाईलैंड|Tailandia|تايلاند|Thaïlande|תאילנד
+TN|Tunisia|突尼斯|ट्यूनीशिया|Túnez|تونس|Tunisie|תוניסיה
+TR|Türkiye|土耳其|तुर्किये|Turquía|تركيا|Turquie|טורקיה
+TT|Trinidad & Tobago|特立尼达和多巴哥|त्रिनिदाद और टोबैगो|Trinidad y Tobago|ترينيداد وتوباغو|Trinité-et-Tobago|טרינידד וטובגו
+TW|Taiwan|台湾|ताइवान|Taiwán|تايوان|Taïwan|טייוואן
+TZ|Tanzania|坦桑尼亚|तंज़ानिया|Tanzania|تنزانيا|Tanzanie|טנזניה
+UA|Ukraine|乌克兰|यूक्रेन|Ucrania|أوكرانيا|Ukraine|אוקראינה
+UG|Uganda|乌干达|युगांडा|Uganda|أوغندا|Ouganda|אוגנדה
+US|United States|美国|संयुक्त राज्य|Estados Unidos|الولايات المتحدة|États-Unis|ארצות הברית
+UY|Uruguay|乌拉圭|उरूग्वे|Uruguay|أورغواي|Uruguay|אורוגוואי
+UZ|Uzbekistan|乌兹别克斯坦|उज़्बेकिस्तान|Uzbekistán|أوزبكستان|Ouzbékistan|אוזבקיסטן
+VE|Venezuela|委内瑞拉|वेनेज़ुएला|Venezuela|فنزويلا|Venezuela|ונצואלה
+VN|Vietnam|越南|वियतनाम|Vietnam|فيتنام|Viêt Nam|וייטנאם
+XK|Kosovo|科索沃|कोसोवो|Kosovo|كوسوفو|Kosovo|קוסובו
+YE|Yemen|也门|यमन|Yemen|اليمن|Yémen|תימן
+ZA|South Africa|南非|दक्षिण अफ़्रीका|Sudáfrica|جنوب أفريقيا|Afrique du Sud|דרום אפריקה
+ZM|Zambia|赞比亚|ज़ाम्बिया|Zambia|زامبيا|Zambie|זמביה
+ZW|Zimbabwe|津巴布韦|ज़िम्बाब्वे|Zimbabue|زيمبابوي|Zimbabwe|זימבבואה

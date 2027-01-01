@@ -6,7 +6,9 @@ using System.Text.Json;
 
 namespace DeskWidgets;
 
-internal sealed record NewsSectionConfig(string Title, string Popular, List<(string name, string url)> Feeds, int Items);
+/// <param name="Country">A two-letter code, or "auto" for the country of the chosen place.</param>
+/// <param name="World">World news in the language of the app.</param>
+internal sealed record NewsSectionConfig(string Title, string Popular, string Country, bool World, List<(string name, string url)> Feeds, int Items);
 
 /// <summary>
 /// Settings from config.json, which people edit by hand. What the app itself writes lives in files of its own
@@ -23,7 +25,7 @@ internal sealed class Config
 
     public static readonly JsonDocumentOptions Relaxed = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
-    public string Language = "auto";
+    public string Language = "en";
     public string City = "auto";
     public double? Latitude, Longitude;
     public string Currency = "auto";
@@ -35,7 +37,10 @@ internal sealed class Config
     public int IconMargin = 240;
     /// <summary>A design from <see cref="Backdrop"/>, or "picture" for the file in BackgroundFile.</summary>
     public string Background = Backdrop.First, BackgroundFile = "";
-    public bool Shabbat, ClaudeUsage = true, CodexUsage = true, Maintenance;
+    private bool? _shabbat;
+    /// <summary>Unless the file says otherwise, only in Hebrew.</summary>
+    public bool Shabbat => _shabbat ?? Lang.Code == "he";
+    public bool ClaudeUsage = true, CodexUsage = true, Maintenance;
     public Color BgFrom = ColorTranslator.FromHtml("#0B0E13"), BgTo = ColorTranslator.FromHtml("#151A24"), Accent = ColorTranslator.FromHtml("#7CC4FF");
     private Color _ownFrom, _ownTo, _ownAccent;
 
@@ -48,29 +53,35 @@ internal sealed class Config
         try
         {
             Directory.CreateDirectory(Dir);
-            if (!File.Exists(ConfigPath)) { Lang.Set("auto"); File.WriteAllText(ConfigPath, Lang.Code == "he" ? DefaultConfig.He : DefaultConfig.En); }
+            if (!File.Exists(ConfigPath)) File.WriteAllText(ConfigPath, DefaultConfig.Text);
             c.Stamp = StampOf();
             c.Read(File.ReadAllText(ConfigPath));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { Log.Write("config: " + ex.Message); }
         Lang.Set(c.Language);
-        c.TranslateNews();
+        c.RenewNews();
         c.UseBackground(c.Background, c.BackgroundFile);
         try { if (!File.Exists(NotesPath)) File.WriteAllText(NotesPath, Lang.T("Edit this note from the tray icon") + "\n"); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Log.Write("notes: " + ex.Message); }
         return c;
     }
 
-    /// <summary>Feeds that were never changed follow the language. A list of the user's own stays as it is.</summary>
-    internal void TranslateNews()
+    /// <summary>News sections of an earlier version that were never changed are replaced. A list of the user's own stays.</summary>
+    internal void RenewNews()
     {
-        static string Print(Config c) => string.Join('\n', System.Linq.Enumerable.Select(c.Sections, s => s.Title + "|" + s.Popular + "|" + s.Items + "|" + string.Join('|', s.Feeds)));
-        Config wanted = new(), other = new();
-        wanted.Read(Lang.Code == "he" ? DefaultConfig.He : DefaultConfig.En);
-        other.Read(Lang.Code == "he" ? DefaultConfig.En : DefaultConfig.He);
-        if (Print(this) != Print(other)) return;
-        Sections.Clear();
-        Sections.AddRange(wanted.Sections);
+        static string Print(Config c) => string.Join('\n', c.Sections.ConvertAll(s => s with { Feeds = null! } + string.Join('|', s.Feeds)));
+        string mine = Print(this);
+        foreach (string earlier in DefaultConfig.EarlierNews)
+        {
+            var old = new Config();
+            old.Read(earlier);
+            if (Print(old) != mine) continue;
+            var fresh = new Config();
+            fresh.Read(DefaultConfig.Text);
+            Sections.Clear();
+            Sections.AddRange(fresh.Sections);
+            return;
+        }
     }
 
     /// <summary>Each design has colours that fit it. Plain and the user's picture take them from "colors" in the file.</summary>
@@ -135,14 +146,15 @@ internal sealed class Config
         if (r.TryGetProperty("newsSections", out v) && v.ValueKind == JsonValueKind.Array)
             foreach (var e in v.EnumerateArray())
             {
-                var section = new NewsSectionConfig(Str(e, "title"), Str(e, "popular"), new List<(string, string)>(), (int)Num(e, "items", 3, 1, 6));
+                var section = new NewsSectionConfig(Str(e, "title"), Str(e, "popular"), Str(e, "country"), Str(e, "world").Length > 0, new List<(string, string)>(), (int)Num(e, "items", 3, 1, 6));
                 if (e.TryGetProperty("feeds", out var fs) && fs.ValueKind == JsonValueKind.Array)
                     foreach (var f in fs.EnumerateArray()) section.Feeds.Add((Str(f, "name"), Str(f, "url")));
                 Sections.Add(section);
             }
         if (r.TryGetProperty("show", out v) && v.ValueKind == JsonValueKind.Object)
         {
-            Shabbat = Flag(v, "shabbat", Shabbat); ClaudeUsage = Flag(v, "claudeUsage", ClaudeUsage);
+            if (v.TryGetProperty("shabbat", out var s) && s.ValueKind is JsonValueKind.True or JsonValueKind.False) _shabbat = s.GetBoolean();
+            ClaudeUsage = Flag(v, "claudeUsage", ClaudeUsage);
             CodexUsage = Flag(v, "codexUsage", CodexUsage); Maintenance = Flag(v, "maintenance", Maintenance);
         }
         if (r.TryGetProperty("colors", out v) && v.ValueKind == JsonValueKind.Object)

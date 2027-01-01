@@ -1,14 +1,14 @@
 namespace DeskWidgets;
 
-/// <summary>The settings file written on first run, with its explanations in the user's language.</summary>
+/// <summary>The settings file written on first run, with its explanations.</summary>
 internal static class DefaultConfig
 {
-    public const string En = """
+    public const string Text = """
 // DeskWidgets settings. The file is reloaded by itself a few seconds after you save it.
 // Order of the widgets: tray icon > Arrange widgets. Links to other services: tray icon > Connect services.
 {
-  // "auto" follows Windows. Or "en", "he".
-  "language": "auto",
+  // "en", "zh", "hi", "es", "ar", "fr" or "he". "auto" follows Windows.
+  "language": "en",
 
   // "auto" = current location, rounded to about 1 km. Or a fixed city name, and then no location service is used.
   "city": "auto",
@@ -19,19 +19,22 @@ internal static class DefaultConfig
   // How many days ahead the task list looks
   "taskDays": 30,
 
-  // News sections. "popular" searches Hacker News, ranked by points. "feeds" are RSS or Atom feeds. "items" is how many to show.
+  // News sections, in this order. "items" is how many headlines to show (1 to 6). "title" is optional.
+  // "country": "auto" shows popular outlets of the country you are in, in your language when there are any.
+  //            Or a country code such as "FR". "auto" follows "city" above.
+  // "world": "auto" shows world news in your language.
+  // "popular" searches Hacker News, ranked by points.
+  // "feeds" are RSS or Atom feeds of your choice: [{ "name": "My paper", "url": "https://example.com/rss.xml" }]
   "newsSections": [
-    { "title": "AI news", "popular": "AI" },
-    { "title": "World", "items": 4, "feeds": [
-      { "name": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
-      { "name": "NPR", "url": "https://feeds.npr.org/1001/rss.xml" }
-    ] }
+    { "country": "auto", "items": 3 },
+    { "world": "auto", "items": 2 },
+    { "popular": "AI", "items": 2 }
   ],
 
   // Optional parts inside widgets.
-  // shabbat: Hebrew date and Shabbat times. claudeUsage, codexUsage: counted from local files only.
+  // shabbat: Hebrew date and Shabbat times ("auto" = when the language is Hebrew). claudeUsage, codexUsage: counted from local files only.
   // maintenance: a button that DELETES old temporary files. Read the guide before turning it on.
-  "show": { "shabbat": false, "claudeUsage": false, "codexUsage": false, "maintenance": false },
+  "show": { "shabbat": "auto", "claudeUsage": false, "codexUsage": false, "maintenance": false },
 
   // Pomodoro timer, in minutes
   "pomodoroFocus": 25, "pomodoroShort": 5, "pomodoroLong": 15,
@@ -50,54 +53,21 @@ internal static class DefaultConfig
 }
 """;
 
-    public const string He = """
-// הגדרות DeskWidgets. הקובץ נטען מחדש מעצמו כמה שניות אחרי שמירה.
-// סדר הווידג'טים: סמל הרקע במגש > סידור הרקע. קישורים למערכות: סמל הרקע במגש > חיבור מערכות.
-{
-  // "auto" = לפי שפת Windows. או "he", או "en".
-  "language": "auto",
-
-  // "auto" = המיקום הנוכחי, בעיגול לכ-1 ק"מ. או שם עיר קבוע, ואז לא נעשה שימוש בשירותי מיקום.
-  "city": "auto",
-
-  // המטבע שבו מוצגים השערים. "auto" = לפי האזור שמוגדר ב-Windows. או קוד, למשל "ILS".
-  "currency": "auto",
-
-  // כמה ימים קדימה להציג מטלות
-  "taskDays": 30,
-
-  // מדורי החדשות. "popular" = חיפוש ב-Hacker News, מדורג לפי ניקוד. "feeds" = מקורות RSS. "items" = מספר הידיעות.
-  "newsSections": [
-    { "title": "חדשות AI", "popular": "AI" },
-    { "title": "חדשות מישראל", "items": 2, "feeds": [
-      { "name": "ynet", "url": "https://www.ynet.co.il/Integration/StoryRss2.xml" },
-      { "name": "וואלה", "url": "https://rss.walla.co.il/feed/1" }
-    ] },
-    { "title": "חדשות מהעולם", "items": 2, "feeds": [
-      { "name": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" },
-      { "name": "NPR", "url": "https://feeds.npr.org/1001/rss.xml" }
-    ] }
-  ],
-
-  // חלקים שאפשר להוסיף בתוך הווידג'טים.
-  // shabbat: תאריך עברי וזמני שבת. claudeUsage, codexUsage: נספרים מקבצים מקומיים בלבד.
-  // maintenance: כפתור שמוחק קבצים זמניים ישנים. לקרוא במדריך לפני שמפעילים.
-  "show": { "shabbat": true, "claudeUsage": false, "codexUsage": false, "maintenance": false },
-
-  // טיימר פומודורו, בדקות
-  "pomodoroFocus": 25, "pomodoroShort": 5, "pomodoroLong": 15,
-
-  // כל כמה שניות לדגום את מדדי המערכת. מספר גבוה יותר = פחות עבודה ברקע.
-  "metricsSeconds": 5,
-
-  // רוחב שנשמר משמאל לאייקונים, רק כשאי אפשר לקרוא את המיקום שלהם
-  "iconMargin": 240,
-
-  // רקע: "plain", "current", "contour", "orbit", "circuit", "lattice" או "picture".
-  // קל יותר לבחור כך: סמל התוכנה במגש > סידור הרקע > רקע. "colors" חל רק על "plain" ועל "picture".
-  "background": "current",
-  "backgroundFile": "",
-  "colors": { "from": "#0B0E13", "to": "#151A24", "accent": "#7CC4FF" }
-}
-""";
+    /// <summary>News sections as versions 1.0.0 to 1.0.2 wrote them. Whoever never changed them gets the ones above.</summary>
+    public static readonly string[] EarlierNews =
+    {
+        """
+        { "newsSections": [
+            { "title": "AI news", "popular": "AI" },
+            { "title": "World", "items": 4, "feeds": [ { "name": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" }, { "name": "NPR", "url": "https://feeds.npr.org/1001/rss.xml" } ] }
+        ] }
+        """,
+        """
+        { "newsSections": [
+            { "title": "חדשות AI", "popular": "AI" },
+            { "title": "חדשות מישראל", "items": 2, "feeds": [ { "name": "ynet", "url": "https://www.ynet.co.il/Integration/StoryRss2.xml" }, { "name": "וואלה", "url": "https://rss.walla.co.il/feed/1" } ] },
+            { "title": "חדשות מהעולם", "items": 2, "feeds": [ { "name": "BBC", "url": "https://feeds.bbci.co.uk/news/world/rss.xml" }, { "name": "NPR", "url": "https://feeds.npr.org/1001/rss.xml" } ] }
+        ] }
+        """,
+    };
 }

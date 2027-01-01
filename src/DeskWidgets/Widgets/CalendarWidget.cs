@@ -76,7 +76,7 @@ internal sealed class CalendarWidget : Widget
             if (!e.AllDay) c.Say(Canvas.Time(e.Start), font, Canvas.Muted, r.Right, y, time);
             string title = e.Title;
             // An all-day event's end date is exclusive: the last day is the one before it.
-            if (e.AllDay && (e.End.Date - e.Start.Date).Days > 1) title += "  ·  " + Lang.T("until {0}", Canvas.ShortDate(e.End.AddDays(-1)));
+            if (e.AllDay && (e.End.Date - e.Start.Date).Days > 1) title += "  ·  " + Lang.T("until {0}", Lang.ShortDate(e.End.AddDays(-1)));
             int lines = Math.Min(c.LinesOf(title, font, r.Width - time), y + font.GetHeight(c.G) * 2 > r.Bottom ? 1 : 2);
             c.Say(title, font, Canvas.Text, r.Right - time, y, r.Width - time, lines);
             y += font.GetHeight(c.G) * lines + c.S(5);
@@ -88,13 +88,12 @@ internal sealed class CalendarWidget : Widget
     {
         var today = DateTime.Today;
         var r = c.R;
-        float y = c.Header(today.ToString("MMMM yyyy", Lang.Culture)), cell = r.Width / 7f, row = c.S(38);
-        var first = Lang.Code == "he" ? DayOfWeek.Sunday : Lang.Culture.DateTimeFormat.FirstDayOfWeek;
-        bool Weekend(DayOfWeek d) => d == DayOfWeek.Saturday || d == (Lang.Code == "he" ? DayOfWeek.Friday : DayOfWeek.Sunday);
+        float y = c.Header(Lang.MonthAndYear(today)), cell = r.Width / 7f, row = c.S(38);
+        var first = Lang.FirstDay;
 
         for (int i = 0; i < 7; i++)
         {
-            string name = Lang.Code == "he" ? "אבגדהוש"[i] + "׳" : Lang.Culture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)(((int)first + i) % 7));
+            string name = Lang.DayLetter((DayOfWeek)(((int)first + i) % 7));
             c.SayCentered(name, c.F(16), Canvas.Muted, new RectangleF(r.Right - cell * (i + 1), y, cell, c.S(28)));
         }
         y += c.S(30);
@@ -109,7 +108,7 @@ internal sealed class CalendarWidget : Widget
             if (date == today) c.Dot(Cfg.Accent, box.X + (box.Width - c.S(32)) / 2, box.Y + (box.Height - c.S(32)) / 2, c.S(32));
             else if (busy.Contains(date)) c.Dot(Cfg.Accent, box.X + (box.Width - c.S(4)) / 2, box.Bottom - c.S(4), Math.Max(3, c.S(4)));
             c.SayCentered(day.ToString(CultureInfo.InvariantCulture), date == today ? c.F(18, "Segoe UI", FontStyle.Bold) : c.F(18),
-                date == today ? Cfg.BgFrom : Weekend(date.DayOfWeek) ? Canvas.Muted : Canvas.Text, box);
+                date == today ? Cfg.BgFrom : Lang.IsWeekend(date.DayOfWeek) ? Canvas.Muted : Canvas.Text, box);
             if (++column == 7 && day < total) { column = 0; y += row; }
         }
         return y + row;

@@ -48,14 +48,14 @@ internal sealed class WidgetDialog : DarkForm
         switch (f.Kind)
         {
             case FieldKind.Date:
-                var date = new DateTimePicker { Width = 420, Format = DateTimePickerFormat.Long, RightToLeftLayout = Lang.Rtl, Font = new Font("Segoe UI", 12f) };
+                var date = new DateTimePicker { Width = 420, Format = DateTimePickerFormat.Long, RightToLeftLayout = Lang.Rtl, Font = new Font(Lang.Face("Segoe UI"), 12f) };
                 date.Value = DateTime.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && d >= date.MinDate && d <= date.MaxDate ? d : DateTime.Today.AddDays(30);
                 _answers.Add((f.Key, () => date.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
                 return date;
 
             case FieldKind.Choices:
                 var chosen = value.Split('\n');
-                var list = new CheckedListBox { Width = 420, Height = 300, BackColor = Field, ForeColor = Fg, BorderStyle = BorderStyle.None, CheckOnClick = true, IntegralHeight = false, Font = new Font("Segoe UI", 12f) };
+                var list = new CheckedListBox { Width = 420, Height = 300, BackColor = Field, ForeColor = Fg, BorderStyle = BorderStyle.None, CheckOnClick = true, IntegralHeight = false, Font = new Font(Lang.Face("Segoe UI"), 12f) };
                 foreach (var c in f.Choices!) list.Items.Add(Lang.T(c), chosen.Contains(c));
                 _answers.Add((f.Key, () => string.Join('\n', list.CheckedIndices.Cast<int>().Select(i => f.Choices[i]))));
                 return list;
@@ -79,7 +79,7 @@ internal sealed class WidgetDialog : DarkForm
                 var box = new TextBox
                 {
                     Width = 420, Multiline = lines, AcceptsReturn = lines, BackColor = Field, ForeColor = Fg, BorderStyle = BorderStyle.FixedSingle, MaxLength = lines ? 2000 : 80,
-                    Font = new Font("Segoe UI", 12f), PlaceholderText = f.Hint, Text = value.Replace("\n", Environment.NewLine),
+                    Font = new Font(Lang.Face("Segoe UI"), 12f), PlaceholderText = f.Hint, Text = value.Replace("\n", Environment.NewLine),
                 };
                 if (lines) { box.Height = 150; box.ScrollBars = ScrollBars.Vertical; }
                 _answers.Add((f.Key, () => box.Text.Replace("\r", "").Trim()));

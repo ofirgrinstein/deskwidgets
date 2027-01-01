@@ -233,7 +233,7 @@ internal static class LangHe
         ["Drag a widget to move it. Drag its corner to change its size."] = "גוררים ווידג'ט כדי להזיז אותו. גוררים את הפינה כדי לשנות גודל.",
         ["Focus rounds and breaks"] = "סבבי ריכוז והפסקות",
         ["Free text on a coloured note"] = "טקסט חופשי על פתק צבעוני",
-        ["Headlines from the feeds you choose"] = "כותרות מהמקורות שבחרת",
+        ["Headlines from your country and the world"] = "כותרות מהמדינה שלך ומהעולם",
         ["How much of the day and year has passed"] = "כמה עבר מהיום ומהשנה",
         ["Keep editing"] = "המשך עריכה",
         ["Now and the next four days"] = "עכשיו ובארבעת הימים הבאים",
@@ -348,6 +348,8 @@ internal static class LangHe
         ["Put them on the desktop"] = "להציג על שולחן העבודה",
         ["Your desktop is ready"] = "שולחן העבודה מוכן",
         ["Screens and widgets"] = "מסכים וווידג'טים",
+        ["AI news"] = "חדשות AI",
+        ["World news"] = "חדשות מהעולם",
         ["To start using DeskWidgets, press Save"] = "כדי להתחיל להשתמש, לוחצים על \"שמירה\"",
     };
 }

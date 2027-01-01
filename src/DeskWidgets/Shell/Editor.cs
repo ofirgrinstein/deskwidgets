@@ -331,11 +331,11 @@ internal sealed class Editor : IDisposable
     }
 
     /// <summary>Shown at once, and saved or cancelled with the rest.</summary>
-    public void SwitchLanguage()
+    public void SwitchLanguage(string code)
     {
+        if (_closing || code == Lang.Code) return;
         Session.Remember();
-        int at = Array.FindIndex(Lang.Choices, c => c.Code == Lang.Code);
-        Lang.Set(Lang.Choices[(at + 1) % Lang.Choices.Length].Code);
+        Lang.Set(code);
         Message = null;
         foreach (var s in Session.Screens) Session.Balance(s);
         foreach (var w in _windows) w.ForgetPictures();

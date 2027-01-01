@@ -24,7 +24,8 @@ DeskWidgets puts your assignments from Moodle or Canvas next to your calendar, t
 - **Your own widgets without code.** Put a text or JSON file in a folder and it becomes a card.
 - **Light.** One small native program, without an embedded browser or extra libraries. [Measured below](#how-light-it-is).
 - **Private.** No account and no tracking. [What leaves your computer](docs/privacy.md) is one short table.
-- **English and Hebrew**, each in its own direction, switched with one click.
+- **Seven languages**: English, 中文, हिन्दी, Español, العربية, Français and עברית, each in its own direction. Change the language at any time.
+- **News from your country.** Headlines of popular outlets where you are, in your language when there are some, next to world news.
 
 | | |
 | --- | --- |
@@ -57,7 +58,7 @@ scripts\install.cmd
 
 ![The first window asks how many screens there are](docs/images/welcome-en.png)
 
-**1. Your screens.** The window finds the connected screens and marks the answer. You can change it, and choose the language.
+**1. Your screens.** The window finds the connected screens and marks the answer. You can change it, and choose the language. The app starts in English.
 
 ![Three drawn screens, and the list of widgets below them](docs/images/choose-en.png)
 
@@ -85,7 +86,7 @@ Choose **Arrange widgets**. The desktop stays as it is, and every widget can now
 | Add | **Add widget**, then click a widget or drag it to its place |
 | Let the app arrange | **Tidy up**: everything is balanced beside your icons |
 | Change the background | **Background**, then a design or a picture of your own. The desktop changes at once |
-| Change the language | The button with the name of the other language |
+| Change the language | The button with the name of the language, then another one |
 | Finish | **Save** (Enter) or **Cancel** (Esc). Ctrl+Z undoes one step |
 
 The arrow keys move the selected widget, and Tab selects the next one. A screen that you never arranged by hand is balanced again whenever a widget joins or leaves it.
@@ -131,7 +132,7 @@ Most services can give you a private calendar link. DeskWidgets reads that link:
 | Weather | Now and the next four days |
 | Calendar | The month, and two weeks of events |
 | Tasks | Deadlines from all connected services, with a Done button |
-| News | Headlines from any RSS feeds, or popular Hacker News stories on a subject |
+| News | Headlines of popular outlets in your country, world news, and popular Hacker News stories on a subject. Or any RSS feeds of your choice |
 | AI services | Whether Claude and ChatGPT are working. Optionally your Claude Code and Codex usage |
 | Exchange rates | Dollar, euro or pound in your currency |
 | Notes | The first lines of a text file |

@@ -1,0 +1,476 @@
+# Popular news outlets of each country, from their own public RSS or Atom feeds.
+# country, language, address, name. The outlets in the language of the app are used when a country has some,
+# and otherwise those in the language of its first line. The first two that answer are shown.
+# The country "--" is world news. See docs/extending.md.
+
+-- en https://feeds.bbci.co.uk/news/world/rss.xml BBC
+-- en https://www.theguardian.com/world/rss The Guardian
+-- en https://feeds.npr.org/1004/rss.xml NPR
+-- zh https://feeds.bbci.co.uk/zhongwen/simp/rss.xml BBC 中文
+-- zh https://www.rfi.fr/cn/rss RFI
+-- zh https://rss.dw.com/rdf/rss-chi-all DW
+-- zh https://www.chinanews.com.cn/rss/world.xml 中国新闻网
+-- hi https://feeds.bbci.co.uk/hindi/international/rss.xml BBC हिंदी
+-- hi https://rss.dw.com/rdf/rss-hin-all DW हिन्दी
+-- hi https://www.amarujala.com/rss/world-news.xml अमर उजाला
+-- es https://feeds.bbci.co.uk/mundo/rss.xml BBC Mundo
+-- es https://www.france24.com/es/rss France 24
+-- es https://rss.dw.com/rdf/rss-sp-all DW
+-- ar https://feeds.bbci.co.uk/arabic/rss.xml BBC عربي
+-- ar https://www.france24.com/ar/rss فرانس 24
+-- ar https://rss.dw.com/rdf/rss-ar-all DW عربية
+-- fr https://www.france24.com/fr/rss France 24
+-- fr https://www.rfi.fr/fr/monde/rss RFI
+-- fr https://www.lemonde.fr/international/rss_full.xml Le Monde
+-- he https://www.ynet.co.il/Integration/StoryRss3.xml ynet
+-- he https://rss.walla.co.il/feed/2 וואלה
+
+AE ar https://www.alkhaleej.ae/rss.xml الخليج
+AE ar https://www.albayan.ae/rss البيان
+AE ar https://24.ae/rss.aspx 24
+AE en https://gulfnews.com/stories.rss Gulf News
+AE en https://www.khaleejtimes.com/stories.rss Khaleej Times
+AE en https://www.thenationalnews.com/arc/outboundfeeds/rss/category/news/uae/?outputType=xml The National
+AF en https://tolonews.com/rss.xml TOLOnews
+AF en https://www.khaama.com/feed/ Khaama Press
+AL sq https://www.balkanweb.com/feed/ BalkanWeb
+AL sq https://top-channel.tv/feed/ Top Channel
+AM hy https://hetq.am/hy/rss Հետք
+AM hy https://news.am/arm/rss/ News.am
+AM en https://news.am/eng/rss/ News.am
+AO pt https://www.verangola.net/va/pt/rss Ver Angola
+AO pt https://novojornal.co.ao/rss Novo Jornal
+AR es https://www.clarin.com/rss/lo-ultimo/ Clarín
+AR es https://www.lanacion.com.ar/arc/outboundfeeds/rss/?outputType=xml La Nación
+AR es https://www.infobae.com/arc/outboundfeeds/rss/?outputType=xml Infobae
+AR en https://www.batimes.com.ar/feed Buenos Aires Times
+AT de https://rss.orf.at/news.xml ORF
+AT de https://www.derstandard.at/rss Der Standard
+AT de https://www.diepresse.com/rss/ Die Presse
+AU en https://www.abc.net.au/news/feed/51120/rss.xml ABC
+AU en https://www.smh.com.au/rss/feed.xml The Sydney Morning Herald
+AU en https://www.theguardian.com/australia-news/rss The Guardian
+AZ az https://report.az/rss/ Report
+AZ en https://en.trend.az/feeds/index.rss Trend
+BA bs https://www.klix.ba/rss/vijesti Klix
+BA bs https://n1info.ba/feed/ N1
+BD bn https://www.prothomalo.com/feed প্রথম আলো
+BD bn https://feeds.bbci.co.uk/bengali/rss.xml BBC বাংলা
+BD en https://www.thedailystar.net/frontpage/rss.xml The Daily Star
+BD en https://www.dhakatribune.com/feed Dhaka Tribune
+BE nl https://www.vrt.be/vrtnws/nl.rss.articles.xml VRT NWS
+BE nl https://www.hln.be/home/rss.xml HLN
+BE fr https://rss.rtbf.be/article/rss/highlight_rtbf_info.xml?source=internal RTBF
+BE fr https://www.lesoir.be/rss2/2/cible_principale Le Soir
+BE fr https://www.lalibre.be/arc/outboundfeeds/rss/?outputType=xml La Libre
+BE en https://www.brusselstimes.com/feed The Brussels Times
+BF fr https://lefaso.net/spip.php?page=backend LeFaso
+BF fr https://burkina24.com/feed/ Burkina 24
+BG bg https://www.dnevnik.bg/rss/ Дневник
+BG bg https://offnews.bg/rss/all OFFNews
+BG en https://www.novinite.com/services/news_rdf.php Novinite
+BH ar https://www.akhbar-alkhaleej.com/rss أخبار الخليج
+BH ar https://alwatannews.net/rssFeed/0 الوطن
+BH en https://www.newsofbahrain.com/rss News of Bahrain
+BH en https://www.gdnonline.com/rss GDN
+BJ fr https://lanouvelletribune.info/feed/ La Nouvelle Tribune
+BJ fr https://www.banouto.bj/feed Banouto
+BO es https://www.lostiempos.com/rss.xml Los Tiempos
+BO es https://larazon.bo/feed/ La Razón
+BO es https://www.opinion.com.bo/rss/ Opinión
+BR pt https://g1.globo.com/rss/g1/brasil/ G1
+BR pt https://feeds.folha.uol.com.br/emcimadahora/rss091.xml Folha de S.Paulo
+BR pt https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml Agência Brasil
+BR en https://agenciabrasil.ebc.com.br/en/rss/ultimasnoticias/feed.xml Agência Brasil
+CA en https://www.cbc.ca/webfeed/rss/rss-canada CBC
+CA en https://globalnews.ca/canada/feed/ Global News
+CA en https://www.ctvnews.ca/arc/outboundfeeds/rss/category/canada/?outputType=xml CTV News
+CA fr https://ici.radio-canada.ca/rss/4159 Radio-Canada
+CA fr https://www.lapresse.ca/actualites/rss La Presse
+CA fr https://www.ledevoir.com/rss/manchettes.xml Le Devoir
+CD fr https://www.radiookapi.net/feed Radio Okapi
+CD fr https://actualite.cd/rss.xml Actualité.cd
+CD fr https://7sur7.cd/rss.xml 7sur7
+CG fr https://www.adiac-congo.com/rss.xml Adiac
+CG fr https://www.journaldebrazza.com/feed/ Journal de Brazza
+CH de https://www.srf.ch/news/bnf/rss/1890 SRF
+CH de https://partner-feeds.20min.ch/rss/20minuten/schweiz 20 Minuten
+CH de https://www.nzz.ch/schweiz.rss NZZ
+CH fr https://www.rts.ch/info/suisse/?format=rss/news RTS
+CH fr https://partner-feeds.20min.ch/rss/20minutes/suisse 20 minutes
+CH fr https://www.letemps.ch/articles.rss Le Temps
+CH en https://www.swissinfo.ch/eng/rss/latest-news Swissinfo
+CI fr https://www.linfodrome.com/?format=feed&type=rss Linfodrome
+CI fr https://www.koaci.com/rss KOACI
+CI fr https://www.aip.ci/feed/ AIP
+CL es https://www.latercera.com/arc/outboundfeeds/rss/?outputType=xml La Tercera
+CL es https://www.cooperativa.cl/noticias/site/tax/port/all/rss_3___1.xml Cooperativa
+CL es https://www.elmostrador.cl/feed/ El Mostrador
+CM fr https://actucameroun.com/feed/ Actu Cameroun
+CM fr https://www.journalducameroun.com/feed/ Journal du Cameroun
+CM en https://www.journalducameroun.com/en/feed/ Journal du Cameroun
+CN zh https://www.chinanews.com.cn/rss/china.xml 中国新闻网
+CN zh http://www.people.com.cn/rss/politics.xml 人民网
+CN zh https://36kr.com/feed 36氪
+CN en https://www.chinadaily.com.cn/rss/china_rss.xml China Daily
+CN en https://www.scmp.com/rss/4/feed South China Morning Post
+CO es https://www.eltiempo.com/rss/colombia.xml El Tiempo
+CO es https://www.elespectador.com/arc/outboundfeeds/rss/?outputType=xml El Espectador
+CO es https://www.semana.com/arc/outboundfeeds/rss/?outputType=xml Semana
+CO en https://thecitypaperbogota.com/feed/ The City Paper
+CR es https://www.nacion.com/arc/outboundfeeds/rss/?outputType=xml La Nación
+CR es https://www.teletica.com/rss Teletica
+CR es https://elmundo.cr/feed/ El Mundo
+CR en https://ticotimes.net/feed The Tico Times
+CU es https://www.14ymedio.com/rss/ 14ymedio
+CU es https://www.cibercuba.com/rss.xml CiberCuba
+CU es http://www.cubadebate.cu/feed/ Cubadebate
+CY el https://www.philenews.com/feed/ Φιλελεύθερος
+CY el https://reporter.com.cy/feed Reporter
+CY en https://cyprus-mail.com/feed/ Cyprus Mail
+CY en https://in-cyprus.philenews.com/feed/ In-Cyprus
+CZ cs https://ct24.ceskatelevize.cz/rss/hlavni-zpravy ČT24
+CZ cs https://servis.idnes.cz/rss.aspx?c=zpravodaj iDNES.cz
+CZ cs https://www.novinky.cz/rss Novinky
+CZ en https://english.radio.cz/rcz-rss/en Radio Prague
+DE de https://www.tagesschau.de/inland/index~rss2.xml Tagesschau
+DE de https://www.spiegel.de/politik/deutschland/index.rss DER SPIEGEL
+DE de https://www.n-tv.de/rss ntv
+DE en https://rss.dw.com/rdf/rss-en-ger DW
+DE en https://feeds.thelocal.com/rss/de The Local
+DK da https://www.dr.dk/nyheder/service/feeds/indland DR
+DK da https://politiken.dk/rss/senestenyt.rss Politiken
+DK en https://feeds.thelocal.com/rss/dk The Local
+DO es https://www.diariolibre.com/rss/portada.xml Diario Libre
+DO es https://listindiario.com/rss/portada/ Listín Diario
+DO es https://elnuevodiario.com.do/feed/ El Nuevo Diario
+DZ ar https://www.echoroukonline.com/feed الشروق
+DZ ar https://www.ennaharonline.com/feed/ النهار
+DZ fr https://www.tsa-algerie.com/feed/ TSA
+DZ fr https://www.algerie360.com/feed Algérie360
+EC es https://www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml El Universo
+EC es https://www.elcomercio.com/feed/ El Comercio
+EC es https://www.ecuavisa.com/rss Ecuavisa
+EE et https://www.err.ee/rss ERR
+EE et https://www.postimees.ee/rss Postimees
+EE en https://news.err.ee/rss ERR News
+EG ar https://www.youm7.com/rss/SectionRss?SectionID=65 اليوم السابع
+EG ar https://www.almasryalyoum.com/rss/rssfeeds المصري اليوم
+EG ar https://www.elwatannews.com/home/rssfeeds الوطن
+EG en https://egyptindependent.com/feed/ Egypt Independent
+EG en https://www.dailynewsegypt.com/feed/ Daily News Egypt
+ES es https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada El País
+ES es https://e00-elmundo.uecdn.es/elmundo/rss/espana.xml El Mundo
+ES es https://www.20minutos.es/rss/ 20minutos
+ES en https://feeds.elpais.com/mrss-s/pages/ep/site/english.elpais.com/portada El País
+ES en https://feeds.thelocal.com/rss/es The Local
+ET en https://addisstandard.com/feed/ Addis Standard
+ET en https://www.thereporterethiopia.com/feed/ The Reporter
+FI fi https://yle.fi/rss/uutiset/paauutiset Yle
+FI fi https://www.hs.fi/rss/tuoreimmat.xml Helsingin Sanomat
+FI fi https://www.iltalehti.fi/rss/uutiset.xml Iltalehti
+FI en https://yle.fi/rss/news Yle
+FR fr https://www.franceinfo.fr/titres.rss franceinfo
+FR fr https://www.lemonde.fr/rss/une.xml Le Monde
+FR fr https://www.lefigaro.fr/rss/figaro_actualites.xml Le Figaro
+FR en https://www.france24.com/en/france/rss France 24
+FR en https://www.rfi.fr/en/france/rss RFI
+FR es https://www.france24.com/es/francia/rss France 24
+GA fr https://www.gabonreview.com/feed/ Gabon Review
+GA fr https://gabonactu.com/feed/ Gabonactu
+GB en https://feeds.bbci.co.uk/news/uk/rss.xml BBC
+GB en https://www.theguardian.com/uk-news/rss The Guardian
+GB en https://feeds.skynews.com/feeds/rss/uk.xml Sky News
+GE ka https://www.interpressnews.ge/ka/rss ინტერპრესნიუსი
+GE en https://civil.ge/feed Civil Georgia
+GH en https://www.myjoyonline.com/feed/ MyJoyOnline
+GH en https://citinewsroom.com/feed/ Citi Newsroom
+GN fr https://www.africaguinee.com/feed/ Africaguinée
+GN fr https://guineenews.org/feed/ Guinéenews
+GR el https://www.kathimerini.gr/infeeds/rss/nx-rss-feed.xml Καθημερινή
+GR el https://www.protothema.gr/rss Πρώτο Θέμα
+GR el https://www.in.gr/feed/ in.gr
+GR en https://www.ekathimerini.com/infeeds/rss/nx-rss-feed.xml Ekathimerini
+GT es https://www.prensalibre.com/feed/ Prensa Libre
+GT es https://lahora.gt/feed/ La Hora
+HK zh https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml 香港電台
+HK zh https://news.mingpao.com/rss/ins/s00001.xml 明報
+HK en https://rthk.hk/rthk/news/rss/e_expressnews_elocal.xml RTHK
+HK en https://www.scmp.com/rss/2/feed South China Morning Post
+HN es https://proceso.hn/feed/ Proceso Digital
+HN es https://www.latribuna.hn/feed/ La Tribuna
+HR hr https://www.index.hr/rss/vijesti-hrvatska Index
+HR hr https://www.24sata.hr/feeds/news.xml 24sata
+HT fr https://www.haitilibre.com/rss-flash-fr.xml HaïtiLibre
+HT fr https://lenouvelliste.com/rss Le Nouvelliste
+HU hu https://telex.hu/rss Telex
+HU hu https://24.hu/feed/ 24.hu
+HU hu https://index.hu/24ora/rss/ Index
+ID id https://www.antaranews.com/rss/terkini.xml Antara
+ID id https://www.cnnindonesia.com/nasional/rss CNN Indonesia
+ID id https://news.detik.com/berita/rss detikcom
+ID en https://en.antaranews.com/rss/news.xml Antara
+IE en https://www.rte.ie/feeds/rss/?index=/news/ RTÉ
+IE en https://www.thejournal.ie/feed/ The Journal
+IE en https://www.irishtimes.com/arc/outboundfeeds/feed-irish-news/?from=0&size=20 The Irish Times
+IL he https://www.ynet.co.il/Integration/StoryRss2.xml ynet
+IL he https://rss.walla.co.il/feed/1 וואלה
+IL en https://www.timesofisrael.com/feed/ The Times of Israel
+IL en https://www.jpost.com/rss/rssfeedsfrontpage.aspx The Jerusalem Post
+IL ar https://www.arab48.com/rss عرب 48
+IL ar https://ar.timesofisrael.com/feed/ تايمز أوف إسرائيل
+IL fr https://fr.timesofisrael.com/feed/ The Times of Israel
+IN hi https://www.amarujala.com/rss/india-news.xml अमर उजाला
+IN hi https://feeds.bbci.co.uk/hindi/india/rss.xml BBC हिंदी
+IN hi https://www.bhaskar.com/rss-v1--category-1061.xml दैनिक भास्कर
+IN en https://timesofindia.indiatimes.com/rssfeedstopstories.cms The Times of India
+IN en https://www.thehindu.com/news/national/feeder/default.rss The Hindu
+IN en https://feeds.feedburner.com/ndtvnews-top-stories NDTV
+IQ ar https://shafaq.com/rss/ar/Iraq-News شفق نيوز
+IQ ar https://www.alsumaria.tv/rss السومرية
+IQ en https://shafaq.com/rss/en/Iraq Shafaq News
+IQ en https://www.iraqinews.com/feed/ Iraqi News
+IR fa https://www.isna.ir/rss ایسنا
+IR fa https://www.mehrnews.com/rss مهر
+IR en https://www.tehrantimes.com/rss Tehran Times
+IS is https://www.ruv.is/rss/frettir RÚV
+IS is https://www.visir.is/rss/allt Vísir
+IS is https://www.mbl.is/feeds/fp/ mbl.is
+IT it https://www.ansa.it/sito/ansait_rss.xml ANSA
+IT it https://www.repubblica.it/rss/homepage/rss2.0.xml la Repubblica
+IT it https://www.ilsole24ore.com/rss/italia.xml Il Sole 24 Ore
+IT en https://www.ansa.it/english/news/english_rss.xml ANSA
+JM en https://jamaica-gleaner.com/feed/rss.xml The Gleaner
+JM en https://www.jamaicaobserver.com/feed/ Jamaica Observer
+JO ar https://alghad.com/feed/ الغد
+JO ar https://www.ammonnews.net/rss عمون
+JO en https://jordantimes.com/rss The Jordan Times
+JO en https://en.royanews.tv/rss Roya News
+JP ja https://www3.nhk.or.jp/rss/news/cat0.xml NHK
+JP ja https://news.yahoo.co.jp/rss/topics/top-picks.xml Yahoo!ニュース
+JP ja https://www.asahi.com/rss/asahi/newsheadlines.rdf 朝日新聞
+JP en https://www.japantimes.co.jp/feed/ The Japan Times
+JP en https://japantoday.com/feed Japan Today
+KE en https://www.the-star.co.ke/rss The Star
+KE en https://www.capitalfm.co.ke/news/feed/ Capital FM
+KE en https://www.standardmedia.co.ke/rss/headlines.php The Standard
+KH en https://www.khmertimeskh.com/feed/ Khmer Times
+KH en https://www.phnompenhpost.com/rss The Phnom Penh Post
+KR ko https://www.yna.co.kr/rss/news.xml 연합뉴스
+KR ko https://rss.donga.com/total.xml 동아일보
+KR ko https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml 조선일보
+KR en https://en.yna.co.kr/RSS/news.xml Yonhap
+KR en https://www.koreaherald.com/rss/newsAll The Korea Herald
+KW ar https://www.alanba.com.kw/rss/kuwait-news/ الأنباء
+KW ar https://www.alqabas.com/rss القبس
+KW en https://www.arabtimesonline.com/rssFeed/47/ Arab Times
+KW en https://kuwaittimes.com/rss Kuwait Times
+KZ ru https://tengrinews.kz/news.rss Tengrinews
+KZ ru https://www.zakon.kz/rss/ Zakon.kz
+LA en https://laotiantimes.com/feed/ The Laotian Times
+LB ar https://www.lebanon24.com/rss لبنان 24
+LB ar https://www.annahar.com/rss النهار
+LB fr https://www.lorientlejour.com/rss L'Orient-Le Jour
+LB en https://today.lorientlejour.com/rss L'Orient Today
+LB en https://www.naharnet.com/tags/lebanon/en/feed.atom Naharnet
+LK en https://www.adaderana.lk/rss.php Ada Derana
+LK en https://www.newswire.lk/feed/ NewsWire
+LT lt https://www.lrt.lt/?rss LRT
+LT lt https://www.delfi.lt/rss/feeds/daily.xml Delfi
+LT lt https://www.15min.lt/rss 15min
+LT en https://www.lrt.lt/en/news-in-english?rss LRT
+LU fr https://partner-feeds.lessentiel.lu/rss/lessentiel-fr L'essentiel
+LU fr https://www.virgule.lu/rss Virgule
+LU en https://www.luxtimes.lu/rss Luxembourg Times
+LV lv https://www.lsm.lv/rss/ LSM
+LV lv https://www.delfi.lv/rss/?channel=delfi Delfi
+LV en https://eng.lsm.lv/rss/ LSM
+LY ar https://libyaalahrar.net/feed/ ليبيا الأحرار
+LY ar https://alwasat.ly/rss بوابة الوسط
+LY en https://libyaobserver.ly/rss.xml The Libya Observer
+LY en https://libyaherald.com/feed/ Libya Herald
+MA ar https://www.hespress.com/feed هسبريس
+MA ar https://al3omk.com/feed العمق
+MA fr https://fr.hespress.com/feed Hespress
+MA fr https://medias24.com/feed Médias24
+MA en https://en.hespress.com/feed Hespress
+MA en https://www.moroccoworldnews.com/feed/ Morocco World News
+MD ro https://www.zdg.md/feed/ Ziarul de Gardă
+MD ro https://newsmaker.md/ro/feed/ NewsMaker
+ME sr https://www.vijesti.me/rss Vijesti
+MG fr https://midi-madagasikara.mg/feed/ Midi Madagasikara
+MK mk https://www.slobodenpecat.mk/feed/ Слободен печат
+MK mk https://makfax.com.mk/feed/ Макфакс
+ML fr https://www.maliweb.net/feed Maliweb
+ML fr https://www.studiotamani.org/feed Studio Tamani
+MM en https://www.irrawaddy.com/feed The Irrawaddy
+MN mn https://news.mn/feed/ News.mn
+MN mn https://ikon.mn/rss ikon.mn
+MR ar https://www.saharamedias.net/feed/ صحراء ميديا
+MT en https://timesofmalta.com/rss Times of Malta
+MT en https://www.maltatoday.com.mt/rss/ MaltaToday
+MU fr https://www.lemauricien.com/feed/ Le Mauricien
+MX es https://www.eluniversal.com.mx/arc/outboundfeeds/rss/?outputType=xml El Universal
+MX es https://www.jornada.com.mx/rss/edicion.xml?v=1 La Jornada
+MX es https://www.elfinanciero.com.mx/arc/outboundfeeds/rss/?outputType=xml El Financiero
+MX en https://mexiconewsdaily.com/feed/ Mexico News Daily
+MY en https://www.thestar.com.my/rss/News/Nation The Star
+MY en https://www.malaymail.com/feed/rss/malaysia Malay Mail
+MY zh https://www.orientaldaily.com.my/feeds/rss/nation 东方日报
+MY zh https://www.chinapress.com.my/feed/ 中国报
+MZ pt https://opais.co.mz/feed/ O País
+MZ pt https://cartamz.com/feed/ Carta de Moçambique
+NE fr https://www.actuniger.com/?format=feed&type=rss ActuNiger
+NG en https://punchng.com/feed/ Punch
+NG en https://www.vanguardngr.com/feed/ Vanguard
+NG en https://www.premiumtimesng.com/feed Premium Times
+NI es https://confidencial.digital/feed/ Confidencial
+NI es https://www.laprensani.com/feed La Prensa
+NL nl https://feeds.nos.nl/nosnieuwsbinnenland NOS
+NL nl https://www.nu.nl/rss/Binnenland NU.nl
+NL en https://www.dutchnews.nl/feed/ DutchNews
+NO no https://www.nrk.no/norge/toppsaker.rss NRK
+NO no https://www.vg.no/rss/feed VG
+NO no https://www.aftenposten.no/rss Aftenposten
+NO en https://feeds.thelocal.com/rss/no The Local
+NP ne https://www.onlinekhabar.com/feed अनलाइनखबर
+NP ne https://www.setopati.com/feed सेतोपाटी
+NP en https://english.onlinekhabar.com/feed OnlineKhabar
+NP en https://kathmandupost.com/rss The Kathmandu Post
+NZ en https://www.rnz.co.nz/rss/national.xml RNZ
+NZ en https://www.nzherald.co.nz/arc/outboundfeeds/rss/curated/78/?outputType=xml NZ Herald
+NZ en https://www.stuff.co.nz/rss Stuff
+OM ar https://www.atheer.om/feed/ أثير
+OM ar https://shabiba.com/rss الشبيبة
+OM en https://timesofoman.com/rss Times of Oman
+OM en https://www.muscatdaily.com/feed/ Muscat Daily
+OM en https://www.omanobserver.om/rssFeed/0 Oman Observer
+PA es https://www.prensa.com/arc/outboundfeeds/rss/?outputType=xml La Prensa
+PA es https://www.laestrella.com.pa/rss/ La Estrella
+PA es https://www.tvn-2.com/rss/ TVN
+PE es https://elcomercio.pe/arc/outboundfeeds/rss/?outputType=xml El Comercio
+PE es https://rpp.pe/rss RPP
+PE es https://gestion.pe/arc/outboundfeeds/rss/?outputType=xml Gestión
+PH en https://www.inquirer.net/fullfeed Inquirer
+PH en https://data.gmanetwork.com/gno/rss/news/feed.xml GMA News
+PH en https://www.rappler.com/feed/ Rappler
+PK en https://www.dawn.com/feeds/home Dawn
+PK en https://tribune.com.pk/feed/home The Express Tribune
+PL pl https://tvn24.pl/polska.xml TVN24
+PL pl https://www.polsatnews.pl/rss/polska.xml Polsat News
+PL pl https://www.rmf24.pl/fakty/polska/feed RMF24
+PL en https://notesfrompoland.com/feed/ Notes from Poland
+PR es https://www.elnuevodia.com/arc/outboundfeeds/rss/?outputType=xml El Nuevo Día
+PR es https://www.primerahora.com/arc/outboundfeeds/rss/?outputType=xml Primera Hora
+PR es https://www.metro.pr/arc/outboundfeeds/rss/?outputType=xml Metro
+PS ar https://www.wafa.ps/rss.aspx وفا
+PS ar https://www.alquds.com/feed القدس
+PS ar https://www.maannews.net/rss معا
+PS en https://english.wafa.ps/rss.aspx WAFA
+PT pt https://www.rtp.pt/noticias/rss/pais RTP
+PT pt https://observador.pt/feed/ Observador
+PT pt https://feeds.feedburner.com/PublicoRSS Público
+PT en https://www.theportugalnews.com/rss The Portugal News
+PY es https://www.abc.com.py/arc/outboundfeeds/rss/?outputType=xml ABC Color
+PY es https://www.lanacion.com.py/arc/outboundfeeds/rss/?outputType=xml La Nación
+PY es https://www.ultimahora.com/index.rss Última Hora
+QA ar https://al-sharq.com/rss/latestNews الشرق
+QA ar https://www.raya.com/feed/ الراية
+QA en https://thepeninsulaqatar.com/rss The Peninsula
+QA en https://dohanews.co/feed/ Doha News
+QA en https://www.gulf-times.com/rssFeed/0 Gulf Times
+RO ro https://www.digi24.ro/rss Digi24
+RO ro https://hotnews.ro/feed HotNews
+RO ro https://www.g4media.ro/feed G4Media
+RO en https://www.romania-insider.com/feed Romania Insider
+RS sr https://n1info.rs/feed/ N1
+RS sr https://www.blic.rs/rss/danasnje-vesti Blic
+RS sr https://www.danas.rs/feed/ Danas
+RU ru https://lenta.ru/rss/news/russia Лента.ру
+RU ru https://www.interfax.ru/rss.asp Интерфакс
+RU en https://www.themoscowtimes.com/rss/news The Moscow Times
+RW en https://www.newtimes.co.rw/rss The New Times
+SA ar https://www.okaz.com.sa/rssFeed/0 عكاظ
+SA ar https://aawsat.com/feed الشرق الأوسط
+SA ar https://www.alwatan.com.sa/rssFeed/0 الوطن
+SA en https://saudigazette.com.sa/rssFeed/74 Saudi Gazette
+SA en https://www.arabnews.com/cat/1/rss.xml Arab News
+SD ar https://sudantribune.net/feed/ سودان تربيون
+SD ar https://www.alrakoba.net/feed/ الراكوبة
+SD en https://sudantribune.com/feed/ Sudan Tribune
+SE sv https://www.svt.se/nyheter/inrikes/rss.xml SVT
+SE sv https://rss.aftonbladet.se/rss2/small/pages/sections/senastenytt/ Aftonbladet
+SE sv https://feeds.expressen.se/nyheter/ Expressen
+SE en https://feeds.thelocal.com/rss/se The Local
+SG en https://www.channelnewsasia.com/api/v1/rss-outbound-feed?_format=xml&category=10416 CNA
+SG en https://www.straitstimes.com/news/singapore/rss.xml The Straits Times
+SG zh https://www.zaobao.com.sg/rss/news/singapore 联合早报
+SI sl https://img.rtvslo.si/feeds/01.xml RTV SLO
+SI sl https://www.24ur.com/rss 24ur
+SK sk https://spravy.pravda.sk/domace/rss/xml/ Pravda
+SK sk https://www.aktuality.sk/rss/ Aktuality.sk
+SK sk https://domov.sme.sk/rss SME
+SN fr https://www.seneweb.com/feed Seneweb
+SN fr https://aps.sn/feed/ APS
+SN fr https://www.senenews.com/feed Senenews
+SV es https://diario.elmundo.sv/feed Diario El Mundo
+SV es https://www.elsalvador.com/feed/ El Diario de Hoy
+SV es https://diarioelsalvador.com/feed/ Diario El Salvador
+SY ar https://www.enabbaladi.net/feed/ عنب بلدي
+SY en https://english.enabbaladi.net/feed/ Enab Baladi
+TG fr https://www.icilome.com/feed/ Ici Lomé
+TG fr https://www.togofirst.com/fr/rss Togo First
+TH th https://www.khaosod.co.th/feed ข่าวสด
+TH th https://www.matichon.co.th/feed มติชน
+TH en https://www.bangkokpost.com/rss/data/topstories.xml Bangkok Post
+TN ar https://www.mosaiquefm.net/ar/rss موزاييك
+TN fr https://www.mosaiquefm.net/fr/rss Mosaïque FM
+TN fr https://kapitalis.com/tunisie/feed/ Kapitalis
+TN fr https://lapresse.tn/feed/ La Presse
+TR tr https://www.hurriyet.com.tr/rss/gundem Hürriyet
+TR tr https://www.ntv.com.tr/gundem.rss NTV
+TR tr https://www.haberturk.com/rss Habertürk
+TR en https://www.hurriyetdailynews.com/rss Hürriyet Daily News
+TR en https://www.dailysabah.com/rssFeed/turkiye Daily Sabah
+TT en https://newsday.co.tt/feed/ Newsday
+TT en https://tt.loopnews.com/rss.xml Loop
+TW zh https://news.ltn.com.tw/rss/all.xml 自由時報
+TW zh https://udn.com/rssfeed/news/2/6638?ch=news 聯合新聞網
+TW zh https://feeds.feedburner.com/ettoday/news ETtoday
+TW en https://focustaiwan.tw/rss/aall.xml Focus Taiwan
+TW en https://www.taipeitimes.com/xml/index.rss Taipei Times
+TZ en https://dailynews.co.tz/feed/ Daily News
+TZ en https://www.thecitizen.co.tz/rss The Citizen
+UA uk https://www.pravda.com.ua/rss/view_news/ Українська правда
+UA uk https://suspilne.media/rss/all.rss Суспільне
+UA uk https://rss.unian.net/site/news_ukr.rss УНІАН
+UA en https://www.pravda.com.ua/eng/rss/view_news/ Ukrainska Pravda
+UA en https://kyivindependent.com/news-archive/rss/ The Kyiv Independent
+UG en https://nilepost.co.ug/rss Nile Post
+UG en https://chimpreports.com/feed/ ChimpReports
+US en https://feeds.npr.org/1003/rss.xml NPR
+US en https://www.cbsnews.com/latest/rss/us CBS News
+US en https://abcnews.go.com/abcnews/usheadlines ABC News
+US es https://laopinion.com/feed/ La Opinión
+US es https://eldiariony.com/feed/ El Diario
+UY es https://www.elpais.com.uy/rss/ El País
+UY es https://www.montevideo.com.uy/anxml.aspx?59 Montevideo Portal
+UY es https://www.elobservador.com.uy/rss/pages/home.xml El Observador
+UZ uz https://kun.uz/news/rss Kun.uz
+UZ uz https://www.gazeta.uz/oz/rss/ Gazeta.uz
+VE es https://www.elnacional.com/feed/ El Nacional
+VE es https://efectococuyo.com/feed/ Efecto Cocuyo
+VE es https://elpitazo.net/feed/ El Pitazo
+VN vi https://vnexpress.net/rss/thoi-su.rss VnExpress
+VN vi https://tuoitre.vn/rss/thoi-su.rss Tuổi Trẻ
+VN en https://e.vnexpress.net/rss/news.rss VnExpress
+XK sq https://telegrafi.com/feed/ Telegrafi
+XK sq https://www.koha.net/rss Koha
+YE ar https://almasdaronline.com/rss المصدر أونلاين
+YE ar https://www.almashhad-alyemeni.com/rss المشهد اليمني
+ZA en https://feeds.24.com/articles/news24/TopStories/rss News24
+ZA en https://www.dailymaverick.co.za/dmrss/ Daily Maverick
+ZA en https://www.citizen.co.za/feed/ The Citizen
+ZM en https://www.lusakatimes.com/feed/ Lusaka Times
+ZW en https://www.newzimbabwe.com/feed/ New Zimbabwe
+ZW en https://www.newsday.co.zw/feed NewsDay
