@@ -8,7 +8,7 @@ internal static class Words
 {
     private static readonly string[] Codes = { "en", "zh", "hi", "es", "ar", "fr", "he" };
 
-    private static readonly Dictionary<string, string[]> Table = new()
+    internal static readonly Dictionary<string, string[]> Table = new()
     {
         ["Free on C:"] = new[] { "Free space", "可用空间", "खाली जगह", "Espacio libre", "المساحة المتاحة", "Espace libre", "מקום פנוי" },
         // A Mac lets no app read or change it: the button opens its settings.

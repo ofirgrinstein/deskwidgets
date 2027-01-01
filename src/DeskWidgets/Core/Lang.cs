@@ -62,7 +62,7 @@ internal static class Lang
     }
 
     /// <summary>On a Mac: the texts that say where things are there, by language and English text. Null on Windows.</summary>
-    internal static Func<string, string, string?>? Local;
+    internal static Func<string, string, string?>? Local { get; set; }
 
     public static string T(string english) => Local?.Invoke(_now.Code, english) is { } here ? here : _table != null && _table.TryGetValue(english, out var s) ? s : english;
 

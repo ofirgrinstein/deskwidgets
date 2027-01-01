@@ -162,6 +162,19 @@ public class LanguageTests
     }
 
     [Fact]
+    public void Texts_of_the_mac_replace_real_ones_in_every_language()
+    {
+        foreach (var (english, words) in Words.Table)
+        {
+            Assert.True(LangHe.Table.ContainsKey(english), english);
+            Assert.Equal(Lang.All.Length, words.Distinct().Count());
+            foreach (var l in Lang.All) Assert.NotNull(Words.Find(l.Code, english));
+        }
+        Assert.Equal("מקום פנוי", Words.Find("he", "Free on C:"));
+        Assert.Null(Words.Find("he", "Tasks"));
+    }
+
+    [Fact]
     public void Unknown_language_is_english()
     {
         Lang.Set("xx");
