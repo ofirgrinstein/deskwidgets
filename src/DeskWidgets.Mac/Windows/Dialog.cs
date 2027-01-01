@@ -20,6 +20,7 @@ internal abstract class Dialog : IDisposable
     }
 
     protected const float Wide = 440;
+    private const float Top = 36, Bottom = 22, Side = 26;
     private readonly Panel _window;
     private readonly NSStackView _rows;
     private readonly NSObject _closing;
@@ -41,21 +42,22 @@ internal abstract class Dialog : IDisposable
         _rows = new NSStackView
         {
             Orientation = NSUserInterfaceLayoutOrientation.Vertical, Alignment = NSLayoutAttribute.Leading, Spacing = 6,
-            EdgeInsets = new NSEdgeInsets(36, 26, 22, 26), UserInterfaceLayoutDirection = Side, TranslatesAutoresizingMaskIntoConstraints = false,
+            UserInterfaceLayoutDirection = Direction, TranslatesAutoresizingMaskIntoConstraints = false,
         };
         var content = new NSView();
         content.AddSubview(_rows);
+        // Left and right, not leading and trailing: both sides are the same, whatever the direction.
         NSLayoutConstraint.ActivateConstraints(new[]
         {
-            _rows.TopAnchor.ConstraintEqualTo(content.TopAnchor), _rows.BottomAnchor.ConstraintEqualTo(content.BottomAnchor),
-            _rows.LeadingAnchor.ConstraintEqualTo(content.LeadingAnchor), _rows.TrailingAnchor.ConstraintEqualTo(content.TrailingAnchor),
+            _rows.TopAnchor.ConstraintEqualTo(content.TopAnchor, Top), _rows.BottomAnchor.ConstraintEqualTo(content.BottomAnchor, -Bottom),
+            _rows.LeftAnchor.ConstraintEqualTo(content.LeftAnchor, Side), _rows.RightAnchor.ConstraintEqualTo(content.RightAnchor, -Side),
         });
         _window.ContentView = content;
         _closing = NSNotificationCenter.DefaultCenter.AddObserver(new NSString("NSWindowWillCloseNotification"), _ => Form.Safely("dialog", End), _window);
         Heading(title);
     }
 
-    protected static NSUserInterfaceLayoutDirection Side => Lang.Rtl ? NSUserInterfaceLayoutDirection.RightToLeft : NSUserInterfaceLayoutDirection.LeftToRight;
+    protected static NSUserInterfaceLayoutDirection Direction => Lang.Rtl ? NSUserInterfaceLayoutDirection.RightToLeft : NSUserInterfaceLayoutDirection.LeftToRight;
     private static NSTextAlignment Start => Lang.Rtl ? NSTextAlignment.Right : NSTextAlignment.Left;
     protected static NSColor Ns(Color c) => NSColor.FromSrgb(c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f);
 
@@ -84,7 +86,7 @@ internal abstract class Dialog : IDisposable
 
     protected NSTextField Line(string text = "", string hint = "", bool link = false)
     {
-        var field = new NSTextField { StringValue = text, PlaceholderString = hint, Font = NSFont.SystemFontOfSize(14), Alignment = link ? NSTextAlignment.Left : Start, BezelStyle = NSTextFieldBezelStyle.Rounded };
+        var field = new NSTextField { StringValue = text, PlaceholderString = hint, Font = NSFont.SystemFontOfSize(14)!, Alignment = link ? NSTextAlignment.Left : Start, BezelStyle = NSTextFieldBezelStyle.Rounded };
         if (!link) field.BaseWritingDirection = Lang.Rtl ? NSWritingDirection.RightToLeft : NSWritingDirection.LeftToRight;
         field.UsesSingleLineMode = true;
         field.LineBreakMode = NSLineBreakMode.Clipping;
@@ -96,7 +98,7 @@ internal abstract class Dialog : IDisposable
     protected NSTextView Lines(string text, float height)
     {
         var scroll = new NSScrollView { HasVerticalScroller = true, BorderType = NSBorderType.LineBorder };
-        var view = new NSTextView(new CGRect(0, 0, Wide, height)) { Value = text, Font = NSFont.SystemFontOfSize(14), RichText = false, AutoresizingMask = NSViewResizingMask.WidthSizable, Alignment = Start };
+        var view = new NSTextView(new CGRect(0, 0, Wide, height)) { Value = text, Font = NSFont.SystemFontOfSize(14)!, RichText = false, AutoresizingMask = NSViewResizingMask.WidthSizable, Alignment = Start };
         view.TextContainerInset = new CGSize(6, 6);
         scroll.DocumentView = view;
         Width(scroll, Wide);
@@ -107,7 +109,10 @@ internal abstract class Dialog : IDisposable
 
     protected NSPopUpButton Choice(IEnumerable<string> items, int chosen, NSStackView? row = null)
     {
-        var list = new NSPopUpButton(CGRect.Empty, false) { UserInterfaceLayoutDirection = Side };
+        var list = new NSPopUpButton(CGRect.Empty, false) { UserInterfaceLayoutDirection = Direction };
+        list.Cell!.UserInterfaceLayoutDirection = Direction;
+        list.Menu!.UserInterfaceLayoutDirection = Direction;
+        list.Alignment = Start;
         foreach (string item in items) list.Menu!.AddItem(new NSMenuItem(item)); // AddItem(title) would drop one that repeats.
         list.SelectItem(chosen);
         if (row != null) row.AddArrangedSubview(list); else { Width(list, Wide); Add(list, 12); }
@@ -116,7 +121,7 @@ internal abstract class Dialog : IDisposable
 
     protected NSDatePicker Date(DateTime value, NSDatePickerElementFlags parts, NSStackView? row = null)
     {
-        var picker = new NSDatePicker { DatePickerStyle = NSDatePickerStyle.TextFieldAndStepper, DatePickerElements = parts, Locale = new NSLocale(Lang.Culture.Name), DateValue = (NSDate)DateTime.SpecifyKind(value, DateTimeKind.Local), Font = NSFont.SystemFontOfSize(14) };
+        var picker = new NSDatePicker { DatePickerStyle = NSDatePickerStyle.TextFieldAndStepper, DatePickerElements = parts, Locale = new NSLocale(Lang.Culture.Name), DateValue = (NSDate)DateTime.SpecifyKind(value, DateTimeKind.Local), Font = NSFont.SystemFontOfSize(14)! };
         if (row != null) row.AddArrangedSubview(picker); else Add(picker, 12);
         return picker;
     }
@@ -126,14 +131,14 @@ internal abstract class Dialog : IDisposable
     {
         var box = NSButton.CreateCheckbox(text, () => { });
         box.State = on ? NSCellStateValue.On : NSCellStateValue.Off;
-        box.UserInterfaceLayoutDirection = Side;
+        box.UserInterfaceLayoutDirection = Direction;
         Add(box);
         return box;
     }
 
     protected NSStackView Row(float after = 12)
     {
-        var row = new NSStackView { Orientation = NSUserInterfaceLayoutOrientation.Horizontal, Spacing = 10, UserInterfaceLayoutDirection = Side };
+        var row = new NSStackView { Orientation = NSUserInterfaceLayoutOrientation.Horizontal, Spacing = 10, UserInterfaceLayoutDirection = Direction };
         Add(row, after);
         return row;
     }
@@ -155,7 +160,8 @@ internal abstract class Dialog : IDisposable
 
     private void Place()
     {
-        _window.SetContentSize(_rows.FittingSize);
+        var size = _rows.FittingSize;
+        _window.SetContentSize(new CGSize(size.Width + 2 * Side, size.Height + Top + Bottom));
         _window.Center();
         NSApplication.SharedApplication.ActivateIgnoringOtherApps(true);
         _window.MakeKeyAndOrderFront(null);

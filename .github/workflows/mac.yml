@@ -25,3 +25,19 @@ jobs:
       - name: Pictures
         if: always()
         run: ./tests/try-mac/print.sh shots
+  native:
+    # The same app, translated to the processor's own language when it is built: is it smaller and lighter?
+    runs-on: macos-26
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet workload install macos
+      - run: dotnet publish src/DeskWidgets.Mac -c Release -r osx-arm64 -p:PublishAot=true
+      - run: |
+          app=$(find src/DeskWidgets.Mac/bin -name DeskWidgets.app -type d | head -1); echo "$app"; ls -laR "$app" | head -60
+          codesign --force --deep --timestamp=none --sign - "$app"
+          ./tests/try-mac/check.sh "$app" shots quick
