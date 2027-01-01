@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 
 namespace DeskWidgets;
@@ -18,7 +19,26 @@ internal sealed class Config
 {
     /// <summary>DESKWIDGETS_HOME moves all files elsewhere, e.g. to try a build next to an installed copy.</summary>
     public static readonly string Dir = Environment.GetEnvironmentVariable("DESKWIDGETS_HOME") is { Length: > 0 } home
-        ? home : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskWidgets");
+        ? home : Folder(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), StorePackage());
+
+    /// <summary>
+    /// The copy from Microsoft Store uses the folder Windows keeps for it. Anywhere else under AppData, Windows would put
+    /// its new files aside where Notepad and Explorer do not see them. Windows deletes that folder with the app.
+    /// </summary>
+    internal static string Folder(string local, string? package) =>
+        package == null ? Path.Combine(local, "DeskWidgets") : Path.Combine(local, "Packages", package, "LocalState");
+
+    [DllImport("kernel32", CharSet = CharSet.Unicode)] private static extern int GetCurrentPackageFamilyName(ref int length, char[] name);
+
+    /// <summary>The package family name, or null for a copy that did not come as a package.</summary>
+    private static string? StorePackage()
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        int length = 256; // The longest name is 64 characters.
+        var name = new char[length];
+        return GetCurrentPackageFamilyName(ref length, name) == 0 ? new string(name, 0, length - 1) : null;
+    }
+
     public static readonly string ConfigPath = Path.Combine(Dir, "config.json");
     public static readonly string NotesPath = Path.Combine(Dir, "notes.txt");
     public static readonly string LogPath = Path.Combine(Dir, "log.txt");

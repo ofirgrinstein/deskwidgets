@@ -11,6 +11,13 @@ namespace DeskWidgets.Tests;
 public class ConfigTests
 {
     [Fact]
+    public void A_copy_from_the_Store_keeps_its_files_in_the_folder_of_its_package()
+    {
+        Assert.Equal(Path.Combine("local", "DeskWidgets"), Config.Folder("local", null));
+        Assert.Equal(Path.Combine("local", "Packages", "A.B_c", "LocalState"), Config.Folder("local", "A.B_c"));
+    }
+
+    [Fact]
     public void Built_in_settings_are_valid()
     {
         var c = new Config();

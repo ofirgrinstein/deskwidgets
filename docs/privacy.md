@@ -20,7 +20,7 @@ To avoid any use of your location, write a city in the settings: `"city": "Londo
 
 ## What stays on your computer
 
-Everything is in `%LOCALAPPDATA%\DeskWidgets`:
+Everything is in `%LOCALAPPDATA%\DeskWidgets`. A copy from Microsoft Store keeps it in the folder Windows gives that app, and Windows deletes it when you uninstall. *Open the settings folder* in the tray menu shows either one.
 
 | File | Content |
 | --- | --- |
