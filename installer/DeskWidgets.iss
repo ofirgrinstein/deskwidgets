@@ -33,6 +33,7 @@ DisableProgramGroupPage=yes
 DisableReadyPage=yes
 UsePreviousTasks=no
 UninstallFilesDir={app}\uninstall
+UninstallDisplayName=DeskWidgets
 UninstallDisplayIcon={#Exe}
 CreateUninstallRegKey=IsUsualFolder
 RestartApplications=no
