@@ -162,11 +162,26 @@ public class LanguageTests
     }
 
     [Fact]
+    public void Settings_are_written_as_before()
+    {
+        var made = new ScreenLayout("clock") { Size = new System.Drawing.SizeF(1000, 700.256f), Auto = false };
+        made.Items.Clear(); made.Items.Add(new Placement("card:א", 1.25f, 10, 20.5f, 300));
+        var old = new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(new { screens = new object[] {
+            new { width = 1000.0, height = 700.26, widgets = new[] { new { id = "card:א", scale = 1.25, x = 10.0, y = 20.5, width = 300.0 } } },
+            new { widgets = new[] { new { id = "tasks", scale = 1.0 } } } } }, old), Layout.ToJson(new[] { made, new ScreenLayout("tasks") }));
+        var all = new Dictionary<string, Dictionary<string, string>> { ["card:1"] = new() { ["text"] = "קניות\n\"חלב\" <b> \\ 🥛" }, ["empty"] = new() };
+        Assert.Equal(System.Text.Json.JsonSerializer.Serialize(all, old), WidgetSettings.ToJson(all));
+        foreach (string text in new[] { "C:\\a b\\\"x\".png", "עיר", "a\tb" })
+            Assert.Contains(System.Text.Json.JsonSerializer.Serialize(text, old), Config.With("{ }", "city", text));
+    }
+
+    [Fact]
     public void Texts_of_the_mac_replace_real_ones_in_every_language()
     {
         foreach (var (english, words) in Words.Table)
         {
-            Assert.True(LangHe.Table.ContainsKey(english), english);
+            Assert.True(LangHe.Table.ContainsKey(english) || words[0] == english, english); // Or a text that only a Mac has.
             Assert.Equal(Lang.All.Length, words.Distinct().Count());
             foreach (var l in Lang.All) Assert.NotNull(Words.Find(l.Code, english));
         }

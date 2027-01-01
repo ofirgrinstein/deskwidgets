@@ -56,6 +56,18 @@ internal static class WidgetSettings
     {
         if (_all.Count == 0 && !File.Exists(FilePath)) return;
         Directory.CreateDirectory(Config.Dir);
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(_all, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        File.WriteAllText(FilePath, ToJson(_all));
     }
+
+    internal static string ToJson(Dictionary<string, Dictionary<string, string>> all) => Config.Json(w =>
+    {
+        w.WriteStartObject();
+        foreach (var (id, values) in all)
+        {
+            w.WriteStartObject(id);
+            foreach (var (key, value) in values) w.WriteString(key, value);
+            w.WriteEndObject();
+        }
+        w.WriteEndObject();
+    });
 }

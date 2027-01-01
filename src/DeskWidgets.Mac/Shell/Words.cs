@@ -11,6 +11,7 @@ internal static class Words
     internal static readonly Dictionary<string, string[]> Table = new()
     {
         ["Free on C:"] = new[] { "Free space", "可用空间", "खाली जगह", "Espacio libre", "المساحة المتاحة", "Espace libre", "מקום פנוי" },
+        ["Open at login"] = new[] { "Open at login", "登录时打开", "लॉगिन करने पर खोलें", "Abrir al iniciar sesión", "الفتح عند تسجيل الدخول", "Ouvrir à la connexion", "פתיחה עם הכניסה למק" }, // Only here.
         // A Mac lets no app read or change it: the button opens its settings.
         ["Do Not Disturb: on"] = DoNotDisturb, ["Do Not Disturb: off"] = DoNotDisturb,
         ["Edit this note from the tray icon"] = new[] { "Edit this note from the icon in the menu bar", "可从菜单栏图标编辑此便笺", "मेन्यू बार के आइकन से यह नोट बदलें", "Edita esta nota desde el icono de la barra de menús", "عدّل هذه الملاحظة من الأيقونة في شريط القوائم", "Modifiez cette note depuis l’icône de la barre des menus", "אפשר לערוך את הפתק מהסמל שבשורת התפריטים" },

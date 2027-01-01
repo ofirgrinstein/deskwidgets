@@ -27,7 +27,6 @@
     <NoWarn>$(NoWarn);CA1416;CA1422;CS0649</NoWarn>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
-    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <EventSourceSupport>false</EventSourceSupport>
   </PropertyGroup>
   <PropertyGroup Condition="'$(TypeCheck)' == ''">
@@ -42,8 +41,6 @@
     <!-- These draw everything themselves, on the small stand-in for Windows Forms in Forms/. -->
     <Compile Include="../DeskWidgets/Shell/Editor.cs;../DeskWidgets/Shell/EditWindow.cs;../DeskWidgets/Windows/Welcome.cs;../DeskWidgets/Windows/WidgetIcons.cs" LinkBase="Shared" />
     <EmbeddedResource Include="../DeskWidgets/Sources/*.txt" LogicalName="%(Filename)%(Extension)" />
-    <!-- The settings are written from unnamed types, which a native build would otherwise leave out. -->
-    <TrimmerRootAssembly Include="DeskWidgets" Condition="'$(PublishAot)' == 'true'" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
   </ItemGroup>
   <ItemGroup Condition="'$(TypeCheck)' == ''">

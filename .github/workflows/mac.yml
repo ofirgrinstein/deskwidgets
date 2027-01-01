@@ -1,12 +1,15 @@
 name: Mac
-# The Mac app is being built. It runs only when its own files or the shared code change, and never holds up Windows.
+# Builds the Mac app and tries it on a real desktop. Separate from CI, so that Windows never waits for it.
 on:
   push:
-    branches: ["claude/project-thread-rbormp"]
+    branches: [main, "claude/project-thread-rbormp"]
+    paths: &paths ["src/**", "tests/try-mac/**", "installer/build-mac.sh", ".github/workflows/mac.yml"]
+  pull_request:
+    paths: *paths
 permissions:
   contents: read
 concurrency:
-  group: mac-${{ github.sha }} # A queued run keeps its place.
+  group: mac-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:

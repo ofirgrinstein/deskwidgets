@@ -7,6 +7,7 @@ using System.Linq;
 using System.Windows.Forms;
 using AppKit;
 using Foundation;
+using ServiceManagement;
 
 namespace DeskWidgets;
 
@@ -388,6 +389,15 @@ internal sealed class Controller : IHost, IDisposable
 
     // ---- menu ----------------------------------------------------------------------------------------------------
 
+    private static void OpenAtLogin(bool on)
+    {
+        NSError? problem;
+        bool done = on ? SMAppService.MainApp.Register(out problem) : SMAppService.MainApp.Unregister(out problem);
+        if (done && SMAppService.MainApp.Status != SMAppServiceStatus.RequiresApproval) return;
+        Log.Write("open at login: " + (problem?.LocalizedDescription ?? "needs approval"));
+        SMAppService.OpenSystemSettingsLoginItems(); // The user can settle it there.
+    }
+
     private void BuildMenu()
     {
         NSMenu New() => new() { UserInterfaceLayoutDirection = Lang.Rtl ? NSUserInterfaceLayoutDirection.RightToLeft : NSUserInterfaceLayoutDirection.LeftToRight };
@@ -422,6 +432,8 @@ internal sealed class Controller : IHost, IDisposable
         var languages = New();
         foreach (var (code, name) in Lang.Choices) Named(languages, name, () => { if (_editor != null) return; SaveSettings(("language", code)); ReloadIfChanged(); }, code == Lang.Code);
         menu.AddItem(new NSMenuItem(Lang.Code == "en" ? "Language" : Lang.T("Language") + " (Language)") { Submenu = languages }); // Readable to someone who does not know the current one.
+        bool starts = SMAppService.MainApp.Status == SMAppServiceStatus.Enabled;
+        Named(menu, Lang.T("Open at login"), () => { OpenAtLogin(!starts); BuildMenu(); }, starts);
         Item(menu, "Screens and widgets", () => Do(Command.Setup));
         Item(menu, "Short guide", () => Do(Command.Guide));
         Item(menu, "Edit settings", () => OpenText(Config.ConfigPath));

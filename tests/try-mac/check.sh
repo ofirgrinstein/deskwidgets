@@ -16,6 +16,7 @@ clang -fobjc-arc -undefined dynamic_lookup -framework CoreGraphics -framework Fo
 swiftc -o "$TMPDIR/mouse" "$(dirname "$0")/mouse.swift" || exit 1
 
 log="$DESKWIDGETS_HOME/log.txt"
+bad=0; must() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "::error::$3: $1 instead of $2"; bad=1; fi; }
 start() { "$app" --demo --trace "$@" & pid=$!; sleep 8; }
 stop() { kill $pid; wait $pid 2>/dev/null; }
 shot() { screencapture -x "$out/$1.png"; }
@@ -30,7 +31,7 @@ start; shot desktop; use "after the start:"
 cat "$log"
 # A real click on every drawn button that shows now: the log must tell of each one.
 grep "button at" "$log" | sed 's/.*button at //' | sort -u | head -3 | while read -r x y; do "$TMPDIR/mouse" click "$x" "$y"; sleep 1; done
-sleep 2; shot clicked; echo "clicks heard: $(grep -c "click [0-9]" "$log")"
+sleep 2; shot clicked; must "$(grep -c "click [0-9]" "$log")" 3 "clicks heard"
 sleep 30; use "after a while:"; stop
 
 # Arranging on the desktop: a widget is taken by the mouse and put elsewhere.
@@ -40,6 +41,7 @@ start --open arrange; shot arranging
 start --open setup --lang he; shot welcome; stop
 start --open connect; shot connect; stop
 start --open newevent --lang he; shot event; stop
+must "$(grep -c "Exception" "$log")" 0 "errors with made-up data"
 
 # A second screen, twice as sharp, comes while the app runs, and goes again.
 start; "$TMPDIR/screen" & second=$!; sleep 6
@@ -52,6 +54,11 @@ echo '{ "city": "London", "currency": "EUR" }' > "$home/config.json"
 echo '{"screens":[{"widgets":["clock","system","habits","pomodoro","weather","currency"]}]}' > "$home/layout.json"
 : > "$log"; "$app" --trace --open arrange & pid=$!; sleep 8; shot real-arranging
 "$TMPDIR/mouse" drag 120 120 420 420; "$TMPDIR/mouse" key 36; sleep 3 # 36 is Return: save.
-grep "button at" "$log" | tail -6 | sed 's/.*button at //' | while read -r x y; do "$TMPDIR/mouse" click "$x" "$y"; sleep 0.6; done
+grep "button at" "$log" | tail -7 | sed 's/.*button at //' | while read -r x y; do "$TMPDIR/mouse" click "$x" "$y"; sleep 0.6; done
 sleep 2; shot real; use "with real values:"; stop
-tail -n 40 "$log"; ls "$home"; cat "$home/layout.json" "$home/widgets.json"
+must "$(grep -c "Exception" "$log")" 0 "errors with real values"
+must "$(grep -c '"y":' "$home/layout.json")" 6 "widgets saved where they were put"
+must "$(grep -c "click [0-9]" "$log")" 7 "clicks heard"
+must "$(grep -c "job weather ok" "$log")" 1 "weather"
+tail -n 40 "$log"; ls "$home"; cat "$home/layout.json"
+exit $bad
