@@ -2,8 +2,8 @@
 # Runs the Mac app on a real desktop with made-up data, takes pictures, and measures what it uses.
 # Usage: check.sh DeskWidgets.app folder-for-pictures
 set -u
-app="$1/Contents/MacOS/DeskWidgets"; out="$2"
-mkdir -p "$out"
+mkdir -p "$2"
+app="$1/Contents/MacOS/DeskWidgets"; out="$(cd "$2" && pwd)" # Whole paths: an app starts in a folder of its own.
 export DESKWIDGETS_HOME="$(mktemp -d)"
 du -sh "$1"; sw_vers; system_profiler SPDisplaysDataType | grep -E "Resolution|Retina|Chipset"
 
