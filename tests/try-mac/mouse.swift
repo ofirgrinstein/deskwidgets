@@ -1,10 +1,14 @@
-// Moves a real pointer: mouse click x y | mouse drag x y to-x to-y
+// Moves a real pointer: mouse click x y | mouse drag x y to-x to-y | mouse key code
 import CoreGraphics
 import Foundation
 let a = CommandLine.arguments, n = a.dropFirst(2).compactMap { Double($0) }
 func send(_ type: CGEventType, _ x: Double, _ y: Double) {
     CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)?.post(tap: .cghidEventTap)
     usleep(60_000)
+}
+if a[1] == "key" {
+    for down in [true, false] { CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(n[0]), keyDown: down)?.post(tap: .cghidEventTap); usleep(60_000) }
+    exit(0)
 }
 send(.mouseMoved, n[0], n[1])
 send(.leftMouseDown, n[0], n[1])
