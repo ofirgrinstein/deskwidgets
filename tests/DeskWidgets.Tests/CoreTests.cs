@@ -212,9 +212,9 @@ public class OutletTests
     }
 
     [Theory]
-    [InlineData("IL", "he", "ynet")]
+    [InlineData("IL", "he", "וואלה")]
     [InlineData("il", "en", "The Jerusalem Post")]
-    [InlineData("IL", "zh", "ynet")]
+    [InlineData("IL", "zh", "וואלה")]
     [InlineData("CA", "fr", "Radio-Canada")]
     [InlineData("XX", "en", null)]
     public void News_comes_from_the_country_in_the_language_of_the_app_when_there_is_some(string country, string language, string? first) =>

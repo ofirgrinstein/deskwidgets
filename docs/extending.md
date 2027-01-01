@@ -81,7 +81,7 @@ Copy `Core/LangHe.cs`, translate the values, and add a line to `Lang.All` with t
 
 ## News outlets
 
-`Sources/news.txt` has one line for each outlet: country, language, address of its RSS or Atom feed, name. The app shows the first two that answer, in the order of the file. Add only feeds that the outlet itself offers to the public, and a name in `Sources/countries.txt` for a new country. This asks every outlet once and writes down what came back:
+`Sources/news.txt` has one line for each outlet: country, language, address of its RSS or Atom feed, name. The app shows the first two that answer, in the order of the file. Add only feeds that the outlet itself offers to the public and whose terms do not forbid it, and a name in `Sources/countries.txt` for a new country. This asks every outlet once and writes down what came back:
 
 ```text
 DeskWidgets.exe --check-news report.txt

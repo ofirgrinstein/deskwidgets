@@ -5,7 +5,7 @@
 
 -- en https://feeds.bbci.co.uk/news/world/rss.xml BBC
 -- en https://www.theguardian.com/world/rss The Guardian
--- en https://feeds.npr.org/1004/rss.xml NPR
+-- en https://rss.dw.com/rdf/rss-en-world DW
 -- zh https://feeds.bbci.co.uk/zhongwen/simp/rss.xml BBC 中文
 -- zh https://www.rfi.fr/cn/rss RFI
 -- zh https://rss.dw.com/rdf/rss-chi-all DW
@@ -21,8 +21,8 @@
 -- fr https://www.france24.com/fr/rss France 24
 -- fr https://www.rfi.fr/fr/monde/rss RFI
 -- fr https://www.lemonde.fr/international/rss_full.xml Le Monde
--- he https://www.ynet.co.il/Integration/StoryRss3.xml ynet
 -- he https://rss.walla.co.il/feed/2 וואלה
+-- he https://rcs.mako.co.il/rss/news-world.xml mako
 
 AE ar https://24.ae/rss.aspx 24
 AE ar https://www.skynewsarabia.com/rss.xml سكاي نيوز عربية
@@ -177,8 +177,8 @@ ID en https://en.antaranews.com/rss/news.xml Antara
 IE en https://www.rte.ie/feeds/rss/?index=/news/ RTÉ
 IE en https://www.thejournal.ie/feed/ The Journal
 IE en https://www.irishtimes.com/arc/outboundfeeds/feed-irish-news/?from=0&size=20 The Irish Times
-IL he https://www.ynet.co.il/Integration/StoryRss2.xml ynet
 IL he https://rss.walla.co.il/feed/1 וואלה
+IL he https://www.israelhayom.co.il/rss.xml ישראל היום
 IL he https://www.maariv.co.il/Rss/RssChadashot מעריב
 IL he https://www.globes.co.il/webservice/rss/rssfeeder.asmx/FeederNode?iID=2 גלובס
 IL en https://www.jpost.com/rss/rssfeedsfrontpage.aspx The Jerusalem Post
@@ -367,9 +367,9 @@ UA en https://www.pravda.com.ua/eng/rss/view_news/ Ukrainska Pravda
 UA en https://kyivindependent.com/news-archive/rss/ The Kyiv Independent
 UG en https://www.independent.co.ug/feed/ The Independent
 UG en https://nilepost.co.ug/feed Nile Post
-US en https://feeds.npr.org/1003/rss.xml NPR
 US en https://www.cbsnews.com/latest/rss/us CBS News
 US en https://abcnews.go.com/abcnews/usheadlines ABC News
+US en https://feeds.nbcnews.com/nbcnews/public/news NBC News
 US es https://laopinion.com/feed/ La Opinión
 US es https://eldiariony.com/feed/ El Diario
 UY es https://www.montevideo.com.uy/anxml.aspx?59 Montevideo Portal
