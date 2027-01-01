@@ -46,6 +46,9 @@
     <TrimmerRootAssembly Include="DeskWidgets" Condition="'$(PublishAot)' == 'true'" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TypeCheck)' == ''">
+    <BundleResource Include="DeskWidgets.icns" LogicalName="DeskWidgets.icns" />
+  </ItemGroup>
   <ItemGroup Condition="'$(TypeCheck)' != ''">
     <Reference Include="$(TypeCheck)" />
   </ItemGroup>

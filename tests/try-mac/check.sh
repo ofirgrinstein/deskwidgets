@@ -12,6 +12,7 @@ du -sh "$1"; sw_vers; system_profiler SPDisplaysDataType | grep -E "Resolution|R
 "$app" --render "$out/he-2.png" --lang he --screen 2 --background contour || exit 1
 for l in zh hi es ar fr; do "$app" --render "$out/$l-3.png" --lang $l --screen 3 --scale 2 --size 2880x1800; done # As sharp as a Mac of today.
 "$app" --render "$out/welcome-6.png" --welcome 6 --lang he
+clang -fobjc-arc -undefined dynamic_lookup -framework CoreGraphics -framework Foundation -o "$TMPDIR/screen" "$(dirname "$0")/screen.m"
 swiftc -o "$TMPDIR/mouse" "$(dirname "$0")/mouse.swift" || exit 1
 
 log="$DESKWIDGETS_HOME/log.txt"
@@ -39,6 +40,11 @@ start --open arrange; shot arranging
 start --open setup --lang he; shot welcome; stop
 start --open connect; shot connect; stop
 start --open newevent --lang he; shot event; stop
+
+# A second screen, twice as sharp, comes while the app runs, and goes again.
+start; "$TMPDIR/screen" & second=$!; sleep 6
+screencapture -x "$out/two-1.png" "$out/two-2.png"; grep "button at" "$log" | tail -12; stop
+start --open arrange --lang he; screencapture -x "$out/two-arrange-1.png" "$out/two-arrange-2.png"; kill $second; sleep 4; shot one-again; stop
 
 # As a user has it: the values are this machine's own, the weather is of a large city, and what changes is saved.
 home="$DESKWIDGETS_HOME"; touch "$home/welcome-seen"
