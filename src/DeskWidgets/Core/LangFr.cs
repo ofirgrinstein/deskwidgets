@@ -52,7 +52,7 @@ internal static class LangFr
         ["Unknown"] = "Inconnu",
         ["Claude Code today"] = "Claude Code aujourd'hui",
         ["{0} sessions  ·  {1} tokens"] = "{0} sessions  ·  {1} tokens",
-        ["Today {0}  ·  30 days {1} tokens"] = "Aujourd'hui {0}  ·  30 jours {1} tokens",
+        ["Today {0}  ·  30 days {1} tokens"] = "Auj. {0}  ·  30 j {1} tokens",
         ["Weekly limit {0}%"] = "Limite hebdomadaire {0}%",
         ["Calendar"] = "Calendrier",
         ["Coming up"] = "À venir",

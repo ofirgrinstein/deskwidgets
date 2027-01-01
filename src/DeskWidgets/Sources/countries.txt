@@ -3,7 +3,6 @@ AE|United Arab Emirates|阿拉伯联合酋长国|संयुक्त अरब
 AF|Afghanistan|阿富汗|अफ़गानिस्तान|Afganistán|أفغانستان|Afghanistan|אפגניסטן
 AL|Albania|阿尔巴尼亚|अल्बानिया|Albania|ألبانيا|Albanie|אלבניה
 AM|Armenia|亚美尼亚|आर्मेनिया|Armenia|أرمينيا|Arménie|ארמניה
-AO|Angola|安哥拉|अंगोला|Angola|أنغولا|Angola|אנגולה
 AR|Argentina|阿根廷|अर्जेंटीना|Argentina|الأرجنتين|Argentine|ארגנטינה
 AT|Austria|奥地利|ऑस्ट्रिया|Austria|النمسا|Autriche|אוסטריה
 AU|Australia|澳大利亚|ऑस्ट्रेलिया|Australia|أستراليا|Australie|אוסטרליה

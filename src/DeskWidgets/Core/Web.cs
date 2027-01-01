@@ -37,6 +37,20 @@ internal sealed class Web
     }
 
     public Task<Stream> Stream(string url, CancellationToken ct) => _http.GetStreamAsync(url, ct);
+
+    /// <summary>A whole answer, or an error when it takes too long. A plain stream only limits the time until the answer begins.</summary>
+    public async Task<Stream> Whole(string url, CancellationToken ct, int seconds = 20, int most = 8 << 20)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(seconds));
+        using var from = await _http.GetStreamAsync(url, limit.Token).ConfigureAwait(false);
+        var all = new MemoryStream();
+        var part = new byte[32 << 10];
+        for (int n; all.Length < most && (n = await from.ReadAsync(part, limit.Token).ConfigureAwait(false)) > 0;) all.Write(part, 0, n);
+        all.Position = 0;
+        return all;
+    }
+
     public Task<string> Text(string url, CancellationToken ct) => _http.GetStringAsync(url, ct);
 
     public async Task<JsonDocument> Json(string url, CancellationToken ct)

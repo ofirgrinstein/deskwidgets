@@ -52,7 +52,7 @@ internal static class LangAr
         ["Unknown"] = "غير معروف",
         ["Claude Code today"] = "استخدام Claude Code اليوم",
         ["{0} sessions  ·  {1} tokens"] = "{0} جلسات  ·  {1} رمز",
-        ["Today {0}  ·  30 days {1} tokens"] = "اليوم {0}  ·  30 يومًا {1} رمز",
+        ["Today {0}  ·  30 days {1} tokens"] = "اليوم {0}\u200F  ·  \u200F30 يومًا {1} رمز",
         ["Weekly limit {0}%"] = "الحد الأسبوعي {0}%",
         ["Calendar"] = "التقويم",
         ["Coming up"] = "قريبًا",

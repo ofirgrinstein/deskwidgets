@@ -213,12 +213,24 @@ public class OutletTests
 
     [Theory]
     [InlineData("IL", "he", "ynet")]
-    [InlineData("il", "en", "The Times of Israel")]
+    [InlineData("il", "en", "The Jerusalem Post")]
     [InlineData("IL", "zh", "ynet")]
     [InlineData("CA", "fr", "Radio-Canada")]
     [InlineData("XX", "en", null)]
     public void News_comes_from_the_country_in_the_language_of_the_app_when_there_is_some(string country, string language, string? first) =>
         Assert.Equal(first, Outlets.Of(country, language).Select(o => o.name).FirstOrDefault());
+
+    [Fact]
+    public void Old_articles_go_only_when_there_are_newer_ones()
+    {
+        var now = DateTimeOffset.Now;
+        var mixed = new List<NewsWidget.Headline> { new("new", "", now), new("old", "", now.AddYears(-2)), new("undated", "", default) };
+        NewsWidget.DropOld(mixed);
+        Assert.Equal(new[] { "new", "undated" }, mixed.Select(h => h.Title));
+        var quiet = new List<NewsWidget.Headline> { new("old", "", now.AddYears(-2)) };
+        NewsWidget.DropOld(quiet);
+        Assert.Single(quiet);
+    }
 
     [Fact]
     public void Sections_without_a_title_name_themselves()

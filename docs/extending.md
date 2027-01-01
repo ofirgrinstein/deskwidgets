@@ -87,6 +87,8 @@ Copy `Core/LangHe.cs`, translate the values, and add a line to `Lang.All` with t
 DeskWidgets.exe --check-news report.txt
 ```
 
+Add `--feeds lines.txt` to try new lines from a file before adding them.
+
 ## Trying it
 
 ```text

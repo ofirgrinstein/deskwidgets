@@ -132,7 +132,7 @@ internal static class LangEs
         ["This permanently deletes old temporary files, crash dumps and error reports. Continue?"] = "Esto borra de forma permanente archivos temporales, volcados de memoria e informes de errores antiguos. ¿Continuar?",
         ["nothing old to delete"] = "no había nada antiguo que borrar",
         ["Weather"] = "El tiempo",
-        ["Feels {0}  ·  Humidity {1}%  ·  Wind {2} km/h"] = "Sensación {0}  ·  Humedad {1}%  ·  Viento {2} km/h",
+        ["Feels {0}  ·  Humidity {1}%  ·  Wind {2} km/h"] = "Térmica {0}  ·  Hum. {1}%  ·  Viento {2} km/h",
         ["Sunrise {0}  ·  Sunset {1}"] = "Amanecer {0}  ·  Atardecer {1}",
         ["Your city"] = "Tu ciudad",
         ["Clear"] = "Despejado",

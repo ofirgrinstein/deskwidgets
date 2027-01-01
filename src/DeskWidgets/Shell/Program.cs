@@ -24,7 +24,7 @@ internal static class Program
         if (Value(args, "--dnd") is { } dnd) return DndSwitch.Run(dnd == "on");
         Log.Verbose = args.Contains("--trace");
         if (Value(args, "--timer-seconds") is { } seconds) Pomodoro.TestSeconds = double.Parse(seconds, CultureInfo.InvariantCulture);
-        if (Value(args, "--check-news") is { } report) { Task.Run(() => NewsWidget.Check(new Web(() => new Config()), report)).Wait(); return 0; }
+        if (Value(args, "--check-news") is { } report) { Task.Run(() => NewsWidget.Check(new Web(() => new Config()), report, Value(args, "--feeds"))).Wait(); return 0; }
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => Log.Write("ui: " + e.Exception);
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write("fatal: " + e.ExceptionObject);

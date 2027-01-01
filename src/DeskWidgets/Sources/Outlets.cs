@@ -21,8 +21,10 @@ internal static class Outlets
 
     internal static IEnumerable<Outlet> All()
     {
-        foreach (string line in Lines("news.txt")) { var p = line.Split(' ', 4); yield return new(p[0], p[1], p[2], p[3]); }
+        foreach (string line in Lines("news.txt")) yield return Read(line);
     }
+
+    internal static Outlet Read(string line) { var p = line.Split(' ', 4); return new(p[0], p[1], p[2], p[3]); }
 
     /// <summary>The outlets in this language, or else in the first language of the country. Empty for a country that is not listed.</summary>
     public static List<(string name, string url)> Of(string country, string language)
