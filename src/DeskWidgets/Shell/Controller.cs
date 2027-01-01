@@ -52,7 +52,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         CreateHandle(new CreateParams { Caption = Program.ControllerTitle, Style = Native.WS_POPUP, ExStyle = Native.WS_EX_TOOLWINDOW });
         _jobs = new Scheduler(w => Post(() => { Repaint(w); SyncButtons(); }));
         Native.WTSRegisterSessionNotification(Handle, 0);
-        _tray = new NotifyIcon { Icon = MakeIcon(), Visible = true };
+        _tray = new NotifyIcon { Icon = AppIcon.Load(SystemInformation.SmallIconSize.Width), Visible = true };
         Tools.Result = Maintenance.Load();
         Attach(true);
         StartMetricsTimer();
@@ -453,26 +453,6 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
     }
 
     // ---- tray ----------------------------------------------------------------------------------------------------
-
-    private Icon MakeIcon()
-    {
-        using var bmp = new Bitmap(32, 32);
-        using (var g = Graphics.FromImage(bmp))
-        {
-            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            using var back = new SolidBrush(Color.FromArgb(0x15, 0x1A, 0x24));
-            using var pen = new Pen(Config.Accent, 3);
-            g.FillEllipse(back, 1, 1, 30, 30);
-            g.DrawEllipse(pen, 3, 3, 26, 26);
-            using var hands = new Pen(Color.FromArgb(0xF2, 0xF6, 0xFC), 3) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
-            g.DrawLine(hands, 16, 16, 16, 9);
-            g.DrawLine(hands, 16, 16, 21, 19);
-        }
-        IntPtr handle = bmp.GetHicon();
-        var icon = (Icon)Icon.FromHandle(handle).Clone();
-        Native.DestroyIcon(handle);
-        return icon;
-    }
 
     private void BuildMenu()
     {

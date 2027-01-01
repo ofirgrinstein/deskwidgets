@@ -60,8 +60,8 @@ en.SelectTasksLabel2=Click Install to begin. If DeskWidgets is already installed
 he.SelectTasksLabel2=לוחצים על "התקן" כדי להתחיל. אם התוכנה כבר מותקנת היא תתעדכן, וההגדרות יישמרו.
 en.FinishedHeadingLabel=DeskWidgets is installed
 he.FinishedHeadingLabel=ההתקנה הסתיימה
-en.FinishedLabel=Everything you need later is in the round clock icon near the Windows clock.
-he.FinishedLabel=כל מה שצריך בהמשך נמצא בסמל השעון העגול, ליד השעון של Windows.
+en.FinishedLabel=Everything you need later is in the purple DeskWidgets icon near the Windows clock.
+he.FinishedLabel=כל מה שצריך בהמשך נמצא בסמל הסגול של DeskWidgets, ליד השעון של Windows.
 
 [CustomMessages]
 en.Autostart=Start DeskWidgets when I sign in to Windows

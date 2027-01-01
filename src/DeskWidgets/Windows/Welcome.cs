@@ -77,7 +77,7 @@ internal sealed class Welcome : Form
         pages.Add(new(g => DrawGuide(g, "arrange", setup ? "Your desktop is ready" : "Arrange it your way", "Drag widgets, change their size, hide some and add others. Nothing changes until you save."), Continue));
         pages.Add(new(DrawLooks, Continue));
         pages.Add(new(g => DrawGuide(g, "services", "Connect your services", "Click a service and paste its calendar link to see your events and deadlines. The links stay on this computer."), Continue));
-        pages.Add(new(g => DrawGuide(g, "tray", "Everything is in the tray", "Right-click the round clock icon near the Windows clock. If you do not see it, press the small arrow there."), () => Lang.T("Start arranging"), null, () => { Close(); _arrange(); }));
+        pages.Add(new(g => DrawGuide(g, "tray", "Everything is in the tray", "Right-click the purple DeskWidgets icon near the Windows clock. If you do not see it, press the small arrow there."), () => Lang.T("Start arranging"), null, () => { Close(); _arrange(); }));
         _pages = pages.ToArray();
 
         Text = "DeskWidgets"; AutoScaleMode = AutoScaleMode.None; FormBorderStyle = FormBorderStyle.None; MaximizeBox = false; ShowIcon = false; KeyPreview = true;
@@ -723,7 +723,9 @@ internal sealed class Welcome : Form
         var icon = R(594 - 25, Middle - 25, 50, 50);
         Glow(g, icon, 25, 26);
         Fill(g, icon, 24.9f, Color.FromArgb(70, Accent));
-        WidgetIcons.Draw(g, "analog", R(594 - 16, Middle - 16, 32, 32), Accent);
+        using (var logo = AppIcon.Load((int)Math.Round(S(30))))
+        using (var picture = logo.ToBitmap())
+            g.DrawImage(picture, R(594 - 15, Middle - 15, 30, 30));
 
         string[] items = { "Arrange widgets", "Background", "Connect services", "Refresh now" };
         var menu = R(366, 100, 250, 194);
