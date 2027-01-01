@@ -18,7 +18,7 @@ internal sealed class EditScreen
     public SizeF Size;
     /// <summary>Desktop icons, in units.</summary>
     public List<RectangleF> Icons = new();
-    public float IconSpace, Zoom = 1;
+    public float IconSpace, IconSpaceRight, Zoom = 1;
     public bool Auto = true;
     public List<EditItem> Items = new();
 }
@@ -50,7 +50,7 @@ internal sealed class EditSession
         {
             var s = screens[i];
             s.Auto = shown[i].Auto;
-            foreach (var spot in Arranger.Place(shown[i], ShapeOf, s.Size, s.IconSpace, s.Zoom, Lang.Rtl))
+            foreach (var spot in Arranger.Place(shown[i], ShapeOf, s.Size, s.IconSpace, s.Zoom, Lang.Rtl, s.IconSpaceRight))
                 s.Items.Add(new EditItem { Widget = _find(spot.Id)!, Rect = spot.Rect, Shown = spot.Rect, Scale = spot.Scale });
             // The strip is placed last, but the saved order is the user's.
             s.Items = s.Items.OrderBy(i2 => shown[i].Items.FindIndex(p => p.Id == i2.Widget.Id)).ToList();
@@ -99,7 +99,7 @@ internal sealed class EditSession
         if (s.Items.Count == 0) s.Auto = true;
         if (!s.Auto) return;
         var layout = new ScreenLayout(s.Items.Select(i => i.Widget.Id).ToArray());
-        foreach (var spot in Arranger.Place(layout, ShapeOf, s.Size, s.IconSpace, s.Zoom, Lang.Rtl))
+        foreach (var spot in Arranger.Place(layout, ShapeOf, s.Size, s.IconSpace, s.Zoom, Lang.Rtl, s.IconSpaceRight))
         {
             var item = s.Items.Find(i => i.Widget.Id == spot.Id)!;
             item.Rect = spot.Rect; item.Scale = spot.Scale;

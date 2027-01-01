@@ -196,7 +196,7 @@ internal sealed class Controller : NativeWindow, IHost, IDisposable
         for (int i = 0; i < monitors.Count; i++)
         {
             var screen = Editor.ScreenFor(monitors[i], Zoom.Get(i), Config);
-            var spots = Arranger.Place(screens[i], id => _all.Find(w => w.Id == id) is { } w ? WidgetCatalog.ShapeOf(w) : null, screen.Size, screen.IconSpace, screen.Zoom, Lang.Rtl);
+            var spots = Arranger.Place(screens[i], id => _all.Find(w => w.Id == id) is { } w ? WidgetCatalog.ShapeOf(w) : null, screen.Size, screen.IconSpace, screen.Zoom, Lang.Rtl, screen.IconSpaceRight);
             var widgets = spots.ConvertAll(s => _all.Find(w => w.Id == s.Id)!);
             _shown.AddRange(widgets);
             _walls.Add(new Wall(_desktop, monitors[i], widgets, spots, Config));

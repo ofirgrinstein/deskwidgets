@@ -16,20 +16,18 @@ internal sealed class Wall : NativeWindow, IDisposable
     public Wall(IntPtr host, Native.Monitor mon, IReadOnlyList<Widget> widgets, IEnumerable<Spot> spots, Config cfg)
     {
         Monitor = mon;
-        var origin = new Native.POINT { X = mon.Bounds.X, Y = mon.Bounds.Y };
-        Native.MapWindowPoints(IntPtr.Zero, host, ref origin, 1);
         Renderer = new Renderer(mon.Bounds.Size, new Rectangle(mon.Work.X - mon.Bounds.X, mon.Work.Y - mon.Bounds.Y, mon.Work.Width, mon.Work.Height), mon.Scale, cfg, widgets, spots);
         CreateHandle(new CreateParams
         {
             Caption = "DeskWidgetsWall",
             Parent = host,
-            Style = Native.WS_CHILD | Native.WS_VISIBLE,
+            Style = Native.WS_CHILD, // Shown once it is in its place.
             ExStyle = Native.WS_EX_NOACTIVATE | Native.WS_EX_LAYERED,
-            X = origin.X, Y = origin.Y, Width = mon.Bounds.Width, Height = mon.Bounds.Height,
         });
         // Since 24H2 Progman has no redirection surface (WS_EX_NOREDIRECTIONBITMAP), so a plain GDI child
         // never reaches the screen. A layered child gets a surface of its own.
         Native.SetLayeredWindowAttributes(Handle, 0, 255, Native.LWA_ALPHA);
+        Native.PlaceChild(Handle, host, mon.Bounds);
     }
 
     public bool Alive => Handle != IntPtr.Zero && Native.IsWindow(Handle);

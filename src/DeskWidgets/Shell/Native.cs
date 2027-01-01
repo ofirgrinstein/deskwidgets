@@ -67,6 +67,9 @@ internal static class Native
     [DllImport("user32")] public static extern IntPtr GetParent(IntPtr h);
     [DllImport("user32")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32")] public static extern int MapWindowPoints(IntPtr from, IntPtr to, ref POINT p, int n);
+    [DllImport("user32")] public static extern int MapWindowPoints(IntPtr from, IntPtr to, ref RECT r, int n);
+    [DllImport("user32", EntryPoint = "GetWindowLongW")] private static extern int GetWindowLong(IntPtr h, int index);
+    [DllImport("user32", EntryPoint = "SetWindowLongW")] private static extern int SetWindowLong(IntPtr h, int index, int value);
     [DllImport("user32")] public static extern IntPtr BeginPaint(IntPtr h, out PAINTSTRUCT ps);
     [DllImport("user32")] public static extern bool EndPaint(IntPtr h, ref PAINTSTRUCT ps);
     [DllImport("user32")] public static extern bool InvalidateRect(IntPtr h, ref RECT r, bool erase);
@@ -104,6 +107,22 @@ internal static class Native
             return BitConverter.ToInt32(buffer, 0) != 0;
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return null; }
+    }
+
+    /// <summary>
+    /// Shows a child window exactly over a part of the screen, given in screen pixels. On a right-to-left Windows the
+    /// desktop is mirrored: positions in it count from its right edge, and a new child is mirrored as well.
+    /// </summary>
+    public static void PlaceChild(IntPtr child, IntPtr parent, Rectangle screen)
+    {
+        const int ExStyle = -20, LayoutRtl = 0x00400000;
+        // Everything drawn in it counts from the left.
+        int style = GetWindowLong(child, ExStyle);
+        if ((style & LayoutRtl) != 0) SetWindowLong(child, ExStyle, style & ~LayoutRtl);
+        // Both corners, never one alone: only then does Windows swap left and right where it has to.
+        var r = new RECT { L = screen.Left, T = screen.Top, R = screen.Right, B = screen.Bottom };
+        MapWindowPoints(IntPtr.Zero, parent, ref r, 2);
+        SetWindowPos(child, IntPtr.Zero, r.L, r.T, screen.Width, screen.Height, 0x0004 | 0x0010 | 0x0040 /* SWP_NOZORDER | SWP_NOACTIVATE | SWP_SHOWWINDOW */);
     }
 
     public sealed record Monitor(Rectangle Bounds, Rectangle Work, float Scale, bool Primary);
@@ -161,7 +180,6 @@ internal static class Native
     [DllImport("kernel32")] private static extern bool ReadProcessMemory(IntPtr p, IntPtr addr, out POINT buffer, IntPtr size, out IntPtr read);
     [DllImport("kernel32")] private static extern bool CloseHandle(IntPtr h);
     [DllImport("user32")] private static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
-    [DllImport("user32")] private static extern bool ClientToScreen(IntPtr h, ref POINT p);
 
     /// <summary>The cells of the desktop icons on this monitor, relative to it, in pixels. Null when they cannot be read.</summary>
     public static List<Rectangle>? Icons(Monitor mon)
@@ -190,15 +208,15 @@ internal static class Native
         try
         {
             if (mem == IntPtr.Zero) return null;
-            var origin = new POINT();
-            ClientToScreen(list, ref origin);
             for (int i = 0; i < count; i++)
             {
                 if (SendMessage(list, 0x1010 /* LVM_GETITEMPOSITION */, (IntPtr)i, mem) == IntPtr.Zero) continue;
                 if (!ReadProcessMemory(proc, mem, out POINT p, (IntPtr)8, out _)) continue;
-                int x = p.X + origin.X, y = p.Y + origin.Y;
-                if (!mon.Bounds.Contains(x + 1, y + 1)) continue;
-                cells.Add(new Rectangle(new Point(x - mon.Bounds.Left, y - mon.Bounds.Top), cell));
+                // Both corners, because the list is mirrored on a right-to-left Windows (see PlaceChild).
+                var r = new RECT { L = p.X, T = p.Y, R = p.X + cell.Width, B = p.Y + cell.Height };
+                MapWindowPoints(list, IntPtr.Zero, ref r, 2);
+                if (!mon.Bounds.Contains((r.L + r.R) / 2, (r.T + r.B) / 2)) continue;
+                cells.Add(new Rectangle(new Point(r.L - mon.Bounds.Left, r.T - mon.Bounds.Top), cell));
             }
         }
         finally

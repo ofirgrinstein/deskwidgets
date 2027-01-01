@@ -77,11 +77,12 @@ internal sealed class Editor : IDisposable
     {
         var icons = readIcons ? Native.Icons(m) : new() { new Rectangle(0, 0, (int)(90 * m.Scale), 1) };
         float x = m.Work.X - m.Bounds.X, y = m.Work.Y - m.Bounds.Y;
+        var size = new SizeF(m.Work.Width / m.Scale, m.Work.Height / m.Scale);
+        var cells = (icons ?? new()).ConvertAll(i => new RectangleF((i.X - x) / m.Scale, (i.Y - y) / m.Scale, i.Width / m.Scale, i.Height / m.Scale));
+        var room = icons == null ? (Left: cfg.IconMargin, Right: 0) : Arranger.IconRoom(cells, size.Width);
         return new EditScreen
         {
-            Size = new SizeF(m.Work.Width / m.Scale, m.Work.Height / m.Scale), Zoom = zoom,
-            IconSpace = Renderer.IconSpace(icons == null ? -1 : icons.Count == 0 ? 0 : (int)(icons.Max(i => i.Right) - x), m.Scale, cfg),
-            Icons = (icons ?? new()).ConvertAll(i => new RectangleF((i.X - x) / m.Scale, (i.Y - y) / m.Scale, i.Width / m.Scale, i.Height / m.Scale)),
+            Size = size, Zoom = zoom, Icons = cells, IconSpace = room.Left, IconSpaceRight = room.Right,
         };
     }
 

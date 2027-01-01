@@ -49,6 +49,27 @@ public class ArrangeTests
         Assert.Contains(spots, s => s.Rect.Left < Hd.Width * 0.4f);
     }
 
+    [Theory]
+    [InlineData(0, 90, 120, 0)]        // Icons at the left.
+    [InlineData(1830, 90, 30, 120)]    // At the right, as on a right-to-left Windows.
+    [InlineData(-1, 0, 30, 0)]         // None.
+    public void Room_is_kept_at_the_side_of_the_icons(float x, float width, float left, float right)
+    {
+        var icons = width > 0 ? new[] { new RectangleF(x, 0, width, 100) } : Array.Empty<RectangleF>();
+        Assert.Equal((left, right), Arranger.IconRoom(icons, 1920));
+        var spots = Arranger.Place(new ScreenLayout("clock", "weather", "calendar"), ShapeOf, Hd, left, 1, true, right);
+        Assert.Equal(3, spots.Count);
+        Assert.All(spots, s => Assert.DoesNotContain(icons, i => i.IntersectsWith(s.Rect)));
+    }
+
+    [Fact]
+    public void Icons_all_over_the_screen_never_push_the_widgets_out()
+    {
+        var icons = Enumerable.Range(0, 21).Select(i => new RectangleF(i * 90, 0, 90, 100)).ToArray();
+        var (left, right) = Arranger.IconRoom(icons, 1920);
+        Assert.Equal(3, Arranger.Place(new ScreenLayout("clock", "weather", "calendar"), ShapeOf, Hd, left, 1, true, right).Count);
+    }
+
     [Fact]
     public void A_dropped_widget_moves_the_ones_under_it()
     {

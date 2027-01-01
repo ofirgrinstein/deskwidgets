@@ -1,7 +1,9 @@
 # Changelog
 
-## Next
+## 1.0.1
 
+- On a right-to-left Windows the widgets appear on every screen in the right place. Before, they could land on the wrong screen or not show at all.
+- Desktop icons at the right side of the screen get their own room too, and icons spread over the screen no longer push the widgets out.
 - Clearer Moodle instructions in the Connect services window.
 
 ## 1.0.0

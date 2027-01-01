@@ -20,10 +20,23 @@ internal static class Arranger
     /// <param name="screen">Usable area in units.</param>
     /// <param name="icons">Width kept free at the left for desktop icons.</param>
     /// <param name="zoom">Wanted text size of an automatic screen. It shrinks when the widgets would not fit.</param>
-    public static List<Spot> Place(ScreenLayout layout, Func<string, Shape?> shapeOf, SizeF screen, float icons, float zoom, bool rtl)
+    /// <param name="iconsRight">Width kept free at the right, where a right-to-left Windows puts the icons.</param>
+    public static List<Spot> Place(ScreenLayout layout, Func<string, Shape?> shapeOf, SizeF screen, float icons, float zoom, bool rtl, float iconsRight = 0)
     {
         var items = layout.Items.Select(i => (place: i, shape: shapeOf(i.Id))).Where(i => i.shape != null).Select(i => (i.place, shape: i.shape!.Value)).ToList();
-        return layout.Auto ? Automatic(items, screen, icons, zoom, rtl) : ByHand(items, layout.Size, screen);
+        return layout.Auto ? Automatic(items, screen, icons, Math.Max(Edge, iconsRight), zoom, rtl) : ByHand(items, layout.Size, screen);
+    }
+
+    /// <summary>How much room the icons need at each side. At least half of the screen is always left for the widgets.</summary>
+    public static (float Left, float Right) IconRoom(IReadOnlyList<RectangleF> icons, float width)
+    {
+        const float beside = 30;
+        var atLeft = icons.Where(i => i.X + i.Width / 2 < width / 2).ToList();
+        var atRight = icons.Where(i => i.X + i.Width / 2 >= width / 2).ToList();
+        float left = atLeft.Count > 0 ? atLeft.Max(i => i.Right) + beside : beside, right = atRight.Count > 0 ? width - atRight.Min(i => i.Left) + beside : 0;
+        if (left + right > width / 2)
+            if (atLeft.Count >= atRight.Count) right = 0; else left = beside;
+        return (Math.Min(left, width / 2), Math.Min(right, width / 2 - beside));
     }
 
     private static List<Spot> ByHand(List<(Placement place, Shape shape)> items, SizeF made, SizeF screen)
@@ -65,14 +78,14 @@ internal static class Arranger
     /// Takes the largest size at which everything fits. Among the possible groupings it prefers a single row that uses
     /// the width of the screen, then spreads the columns and centres them in the area beside the icons.
     /// </summary>
-    private static List<Spot> Automatic(List<(Placement place, Shape shape)> all, SizeF screen, float icons, float zoom, bool rtl)
+    private static List<Spot> Automatic(List<(Placement place, Shape shape)> all, SizeF screen, float left, float edge, float zoom, bool rtl)
     {
         var spots = new List<Spot>();
         var strip = all.Find(i => i.shape.Strip);
         bool hasStrip = strip.place != null;
         var items = all.FindAll(i => !i.shape.Strip);
         var sizes = items.ConvertAll(i => new SizeF(i.shape.Width * i.place.Scale, i.shape.Height * i.place.Scale));
-        float left = icons, right = screen.Width - Edge, available = right - left;
+        float right = screen.Width - edge, available = right - left;
         float tallest = sizes.Count > 0 ? sizes.Max(s => s.Height) : 0;
         var limits = new[] { Math.Max(ColumnHeight, tallest), tallest };
 
