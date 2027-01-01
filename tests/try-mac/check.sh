@@ -46,10 +46,12 @@ must "$(pbpaste)" "https://example.com/pasted.ics" "copy and paste in a text fie
 start --open newevent --lang he; shot event; stop
 must "$(grep -c "Exception" "$log")" 0 "errors with made-up data"
 
-# A minute with more painting than in a whole day: the memory must not keep growing.
+# A minute with more painting than in a whole day: the memory must not keep growing. It goes up and down as .NET tidies up,
+# so the lowest value of the first half is compared with the lowest of the second.
 size() { footprint -f bytes $pid | sed -n 's/.*phys_footprint: \([0-9]*\).*/\1/p' | head -1; }
-start --busy; sleep 20; early=$(size); sleep 15; echo "between: $(size)"; sleep 25; late=$(size); use "after painting all the time:"; stop
-echo "memory: $early, later $late"; must "$(( late < early + 6000000 ))" 1 "memory stays"
+lowest() { for i in 1 2 3 4 5 6 7; do sleep 4; size; done | tee -a "$TMPDIR/sizes" | sort -n | head -1; }
+start --busy; sleep 5; footprint $pid | sed -n 5,20p; early=$(lowest); late=$(lowest); use "after painting all the time:"; footprint $pid | sed -n 5,20p; stop
+echo "memory:" $(cat "$TMPDIR/sizes"); must "$(( late < early + 6000000 ))" 1 "memory stays"
 
 # A second screen, twice as sharp, comes while the app runs, and goes again.
 start; "$TMPDIR/screen" & second=$!; sleep 6

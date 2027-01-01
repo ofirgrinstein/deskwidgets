@@ -47,7 +47,9 @@ namespace System.Windows.Forms
 
             public override void DrawRect(CGRect dirty)
             {
-                if (NSGraphicsContext.CurrentContext?.CGContext is not { } context) return;
+                using var current = NSGraphicsContext.CurrentContext;
+                using var context = current?.CGContext;
+                if (context == null) return;
                 float s = _form._scale;
                 context.SaveState();
                 context.ScaleCTM(1 / s, 1 / s);

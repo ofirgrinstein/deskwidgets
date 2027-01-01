@@ -18,7 +18,10 @@ internal sealed class Wall : IDisposable
 
         public override void DrawRect(CGRect dirty)
         {
-            if (NSGraphicsContext.CurrentContext?.CGContext is not { } context) return;
+            // Given back at once: each of them keeps a whole picture of the screen in memory.
+            using var current = NSGraphicsContext.CurrentContext;
+            using var context = current?.CGContext;
+            if (context == null) return;
             float scale = _wall.Monitor.Scale;
             // The renderer counts in pixels.
             context.SaveState();
