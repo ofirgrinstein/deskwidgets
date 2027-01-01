@@ -39,7 +39,10 @@ start --open arrange; shot arranging
 "$TMPDIR/mouse" drag 100 100 480 420; sleep 2; shot arranged; use "arranging:"
 "$TMPDIR/mouse" click 780 523; sleep 2; shot saved; stop
 start --open setup --lang he; shot welcome; stop
-start --open connect; shot connect; stop
+echo -n "https://example.com/pasted.ics" | pbcopy
+start --open connect; "$TMPDIR/mouse" key 9 command; sleep 1; shot connect # 9 is V: paste.
+echo -n nothing | pbcopy; "$TMPDIR/mouse" key 0 command; "$TMPDIR/mouse" key 7 command; "$TMPDIR/mouse" key 53; sleep 1; stop # A, X: take it all out again. 53 is Escape.
+must "$(pbpaste)" "https://example.com/pasted.ics" "copy and paste in a text field"
 start --open newevent --lang he; shot event; stop
 must "$(grep -c "Exception" "$log")" 0 "errors with made-up data"
 

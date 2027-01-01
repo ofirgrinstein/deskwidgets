@@ -19,11 +19,24 @@ internal static class Program
 
         var app = NSApplication.SharedApplication;
         app.ActivationPolicy = NSApplicationActivationPolicy.Accessory; // No icon in the Dock.
+        app.MainMenu = EditKeys();
         using var controller = new Controller(args.Contains("--demo") ? Value(args, "--lang") ?? "en" : null, Value(args, "--background"));
         if (Value(args, "--open") is { } first && Enum.TryParse<Command>(first, true, out var command)) controller.Redirect(command);
         if (args.Contains("--busy")) controller.Busy();
         app.Run();
         return 0;
+    }
+
+    /// <summary>Never seen, because the app has no place in the menu bar. But without it Command-V does nothing in a text field.</summary>
+    private static NSMenu EditKeys()
+    {
+        var edit = new NSMenu("Edit");
+        foreach (var (name, action, key) in new[] { ("Undo", "undo:", "z"), ("Redo", "redo:", "Z"), ("Cut", "cut:", "x"), ("Copy", "copy:", "c"), ("Paste", "paste:", "v"), ("Select All", "selectAll:", "a") })
+            edit.AddItem(new NSMenuItem(name, new ObjCRuntime.Selector(action), key));
+        var menu = new NSMenu();
+        menu.AddItem(new NSMenuItem("DeskWidgets") { Submenu = new NSMenu() });
+        menu.AddItem(new NSMenuItem("Edit") { Submenu = edit });
+        return menu;
     }
 
     private static string? Value(string[] args, string name)
