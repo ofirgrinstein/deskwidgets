@@ -33,6 +33,8 @@
     <!-- Any recent Xcode will do. -->
     <ValidateXcodeVersion>false</ValidateXcodeVersion>
     <CreatePackage>false</CreatePackage>
+    <!-- Signed afterwards, in one go (see mac.yml). -->
+    <EnableCodeSigning>false</EnableCodeSigning>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../DeskWidgets/Core/**/*.cs;../DeskWidgets/Sources/**/*.cs;../DeskWidgets/Widgets/**/*.cs" LinkBase="Shared" />
