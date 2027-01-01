@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Mac app. The widgets, the settings and the placement come unchanged from ../DeskWidgets. Only the shell
+    (windows, menu) and the drawing tools underneath are written for the Mac.
+    Needs a Mac with Xcode and "dotnet workload install macos". Elsewhere, "dotnet build -p:TypeCheck=path/to/Microsoft.macOS.dll"
+    checks that everything compiles, without making an app.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework Condition="'$(TypeCheck)' == ''">net10.0-macos</TargetFramework>
+    <TargetFramework Condition="'$(TypeCheck)' != ''">net10.0</TargetFramework>
+    <AssemblyName>DeskWidgets</AssemblyName>
+    <RootNamespace>DeskWidgets</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Version>1.1.0</Version>
+    <Product>DeskWidgets</Product>
+    <Company>DeskWidgets contributors</Company>
+    <ApplicationId>io.github.deskwidgets</ApplicationId>
+    <ApplicationTitle>DeskWidgets</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
+    <SupportedOSPlatformVersion>13.0</SupportedOSPlatformVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- CA1416: shared code that only Windows runs. -->
+    <NoWarn>$(NoWarn);CA1416;CA1422;CS0649</NoWarn>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <EventSourceSupport>false</EventSourceSupport>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TypeCheck)' == ''">
+    <!-- Any recent Xcode will do. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+    <CreatePackage>false</CreatePackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../DeskWidgets/Core/**/*.cs;../DeskWidgets/Sources/**/*.cs;../DeskWidgets/Widgets/**/*.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="../DeskWidgets/Sources/*.txt" LogicalName="%(Filename)%(Extension)" />
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TypeCheck)' != ''">
+    <Reference Include="$(TypeCheck)" />
+  </ItemGroup>
+</Project>
