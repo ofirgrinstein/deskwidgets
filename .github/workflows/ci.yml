@@ -15,14 +15,12 @@ jobs:
           dotnet-version: 10.0.x
       - run: dotnet publish src/DeskWidgets -c Release -o dist/app -warnaserror
       - run: dotnet test tests/DeskWidgets.Tests
+      - name: Build the installer
+        shell: pwsh
+        run: ./installer/build.ps1
       - name: Install, update and remove
         shell: pwsh
-        run: |
-          dotnet publish src/DeskWidgets -c Release -r win-x64 --self-contained true -o dist/win-x64/app
-          if ($LASTEXITCODE) { exit 1 }
-          Copy-Item scripts/install.cmd, scripts/start.cmd, scripts/stop.cmd, scripts/uninstall.cmd dist/win-x64
-          Compress-Archive dist/win-x64/* dist/DeskWidgets-0.0.0-win-x64.zip
-          ./tests/try-install/check.ps1 (Resolve-Path dist/DeskWidgets-0.0.0-win-x64.zip)
+        run: ./tests/try-install/check.ps1 (Resolve-Path dist/DeskWidgets-Setup.exe)
       - name: Draw every window with made-up data
         shell: pwsh
         run: |
@@ -42,7 +40,18 @@ jobs:
             Draw "connect-$lang" "--lang $lang --connect"
           }
           foreach ($b in 'plain', 'current', 'contour', 'orbit', 'circuit', 'lattice') { Draw "background-$b" "--lang en --screen 1 --background $b" }
+      - name: Pictures of the installer
+        shell: pwsh
+        run: ./tests/try-install/pictures.ps1 (Resolve-Path dist/DeskWidgets-Setup.exe) (Resolve-Path shots)
       - uses: actions/upload-artifact@v7
         with:
           name: screenshots
           path: shots
+      - name: temporary look
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($f in Get-ChildItem shots/setup-*.png) {
+            $b = [Drawing.Bitmap]::new($f.FullName); $m = [IO.MemoryStream]::new(); $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            $t = [Convert]::ToBase64String($m.ToArray()); "PIC $($f.BaseName)"; for ($i = 0; $i -lt $t.Length; $i += 4000) { "B64 " + $t.Substring($i, [Math]::Min(4000, $t.Length - $i)) }; "END"
+          }

@@ -38,7 +38,11 @@
 
 צריך Windows 10 (גרסה 2004 ומעלה) או Windows 11. אין צורך בהרשאות מנהל.
 
-**מגרסה מוכנה:** מורידים מ[הגרסה האחרונה](https://github.com/ofirgrinstein/deskwidgets/releases/latest) את הקובץ שמסתיים ב-`win-x64.zip`, מחלצים ומריצים את `install.cmd`. ייתכן ש-Windows תזהיר שהמפרסם לא מוכר, כי התוכנה לא חתומה.
+**[הורדת DeskWidgets-Setup.exe](https://github.com/ofirgrinstein/deskwidgets/releases/latest/download/DeskWidgets-Setup.exe)**, פותחים את הקובץ ולוחצים **התקן**. זה הכול.
+
+התוכנה לא חתומה, ולכן Windows עשויה להציג את ההודעה "Windows protected your PC". בוחרים **מידע נוסף** (More info) ואז **הפעל בכל זאת** (Run anyway).
+
+כדי לעדכן, מורידים ופותחים את הגרסה החדשה. ההגדרות נשמרות, גם בעדכון מגרסאות קודמות שהגיעו כקובץ zip. כדי להסיר, נכנסים ב-Windows אל *הגדרות > אפליקציות > אפליקציות מותקנות*. בזמן ההסרה נשאלים אם למחוק גם את ההגדרות. תמונת הרקע של Windows לא משתנה אף פעם.
 
 **מקוד המקור**, עם [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
@@ -53,7 +57,7 @@ scripts\install.cmd
 
 <div dir="rtl">
 
-הפקודה `install.cmd /autostart` גם מפעילה את התוכנה בכל כניסה ל-Windows. הרצה חוזרת מעדכנת את התוכנה ושומרת על ההגדרות. `uninstall.cmd` מסיר הכול. תמונת הרקע של Windows לא משתנה אף פעם.
+הפקודה `install.cmd /autostart` גם מפעילה את התוכנה בכל כניסה ל-Windows, והפקודה `uninstall.cmd` מסירה הכול.
 
 <a id="first-run"></a>
 

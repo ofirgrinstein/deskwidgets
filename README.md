@@ -34,7 +34,11 @@ DeskWidgets puts your assignments from Moodle or Canvas next to your calendar, t
 
 You need Windows 10 (version 2004 or later) or Windows 11. No administrator rights.
 
-**From a release:** download the file that ends in `win-x64.zip` from the [latest release](https://github.com/ofirgrinstein/deskwidgets/releases/latest), extract it and run `install.cmd`. Windows may warn that the publisher is unknown, because the program is not signed.
+**[Download DeskWidgets-Setup.exe](https://github.com/ofirgrinstein/deskwidgets/releases/latest/download/DeskWidgets-Setup.exe)**, open it and click **Install**. That is all.
+
+The program is not signed, so Windows may show "Windows protected your PC". Choose **More info**, then **Run anyway**.
+
+To update, download and open the new version: your settings are kept, also from versions that came as a zip. To remove it, use *Settings > Apps > Installed apps*. It asks whether to delete your settings too. Your Windows wallpaper is never changed.
 
 **From the source**, with the [.NET 10 SDK](https://dotnet.microsoft.com/download):
 
@@ -45,7 +49,7 @@ scripts\build.cmd
 scripts\install.cmd
 ```
 
-`install.cmd /autostart` also starts it when you sign in. Running it again updates the app and keeps your settings. `uninstall.cmd` removes everything. Your Windows wallpaper is never changed.
+`install.cmd /autostart` also starts it when you sign in, and `uninstall.cmd` removes everything.
 
 ## First run
 
