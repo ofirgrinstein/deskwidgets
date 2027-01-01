@@ -5,11 +5,15 @@ $home1 = "$env:LOCALAPPDATA\DeskWidgets"
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $listed = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\DeskWidgets_is1'
 $shortcut = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\DeskWidgets.lnk"
-function Check($what, $ok) { if (-not $ok) { Get-Content "$env:TEMP\setup.log" -Tail 60 -ErrorAction SilentlyContinue; throw "FAILED: $what" }; "ok  $what" }
+$failed = @()
+function Check($what, $ok) { if ($ok) { "ok  $what" } else { "FAILED  $what"; $script:failed += $what } }
 function Running($root) { [bool](Get-Process DeskWidgets -ErrorAction SilentlyContinue | Where-Object Path -eq "$root\app\DeskWidgets.exe") }
 function Entry { (Get-ItemProperty $run -Name DeskWidgets -ErrorAction SilentlyContinue).DeskWidgets }
 function Install($options) {
-    $p = Start-Process $Setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART `"/LOG=$env:TEMP\setup.log`" $options" -PassThru -Wait
+    $p = Start-Process $Setup "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART `"/LOG=$env:TEMP\setup.log`" $options" -PassThru
+    # Not -Wait: that also waits for the app, which Setup opens again after an update.
+    $null = $p.Handle
+    if (-not $p.WaitForExit(120000)) { Get-Content "$env:TEMP\setup.log" -Tail 60; throw 'Setup did not end.' }
     if ($p.ExitCode) { Get-Content "$env:TEMP\setup.log" -Tail 60; throw "Setup ended with $($p.ExitCode)" }
 }
 function Remove($options) { Start-Process "$home1\uninstall\unins000.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART $options" -Wait; Start-Sleep 2 }
@@ -98,3 +102,4 @@ Check 'the other copy runs again' (Running $home1)
 Check 'its files are unchanged' ((State) -eq $before)
 Check 'its entries are unchanged' ((Test-Path $listed) -and (Test-Path $shortcut) -and (Entry) -eq "`"$home1\app\DeskWidgets.exe`"")
 Remove '/DELETEDATA=1'
+if ($failed) { Get-Content "$env:TEMP\setup.log" -Tail 60; throw "FAILED: $($failed -join ', ')" }

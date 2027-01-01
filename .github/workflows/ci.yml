@@ -8,6 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -47,11 +48,3 @@ jobs:
         with:
           name: screenshots
           path: shots
-      - name: temporary look
-        shell: pwsh
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          foreach ($f in Get-ChildItem shots/setup-*.png) {
-            $b = [Drawing.Bitmap]::new($f.FullName); $m = [IO.MemoryStream]::new(); $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
-            $t = [Convert]::ToBase64String($m.ToArray()); "PIC $($f.BaseName)"; for ($i = 0; $i -lt $t.Length; $i += 4000) { "B64 " + $t.Substring($i, [Math]::Min(4000, $t.Length - $i)) }; "END"
-          }

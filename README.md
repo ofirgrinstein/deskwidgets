@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/images/logo.svg" width="112" height="112" alt="The DeskWidgets logo: widgets floating above a glowing grid">
+
 # DeskWidgets
 
 **Your deadlines, calendar and day, on the Windows desktop itself, behind your icons.**
@@ -65,7 +67,7 @@ scripts\install.cmd
 
 **4. Save.** The desktop opens for arranging, and the bar glows until you press **Save** for the first time.
 
-Afterwards everything is in the round clock icon in the tray, near the Windows clock. **Screens and widgets** and **Short guide** open these windows again.
+Afterwards everything is in the purple DeskWidgets icon in the tray, near the Windows clock. **Screens and widgets** and **Short guide** open these windows again.
 
 ## Arrange the desktop
 
