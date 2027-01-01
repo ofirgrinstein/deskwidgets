@@ -107,6 +107,9 @@ internal sealed class Controller : IHost, IDisposable
     /// <summary>Opens something right after the start (--open), to try it without a hand on the menu.</summary>
     public void Redirect(Command command) => Post(() => Do(command));
 
+    /// <summary>Paints everything twenty times a second (--busy), to see within a minute whether long use would eat memory.</summary>
+    public void Busy() => Every(0.05, 0, () => { foreach (var w in _walls) w.InvalidateAll(); });
+
     private PomodoroWidget PomodoroWidget => _all.OfType<PomodoroWidget>().First();
 
     private void OpenDialog(Command command, Func<Dialog> make, Action? closed = null)

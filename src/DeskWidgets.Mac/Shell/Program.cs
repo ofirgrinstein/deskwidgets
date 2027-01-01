@@ -21,6 +21,7 @@ internal static class Program
         app.ActivationPolicy = NSApplicationActivationPolicy.Accessory; // No icon in the Dock.
         using var controller = new Controller(args.Contains("--demo") ? Value(args, "--lang") ?? "en" : null, Value(args, "--background"));
         if (Value(args, "--open") is { } first && Enum.TryParse<Command>(first, true, out var command)) controller.Redirect(command);
+        if (args.Contains("--busy")) controller.Busy();
         app.Run();
         return 0;
     }

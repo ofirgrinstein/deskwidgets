@@ -2,6 +2,8 @@
 
 [עברית](mac.he.md)
 
+> The Mac version is not released yet. There is nothing to download until it has been tried on more Macs.
+
 The same widgets, backgrounds, languages and arranging on the desktop as on Windows. You need macOS 13 or later, with an Apple or an Intel processor.
 
 ## Install
