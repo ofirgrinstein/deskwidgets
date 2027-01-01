@@ -44,11 +44,11 @@ internal sealed class Wall : IDisposable
     {
         Monitor = mon;
         Renderer = new Renderer(mon.Bounds.Size, new Rectangle(mon.Work.X - mon.Bounds.X, mon.Work.Y - mon.Bounds.Y, mon.Work.Width, mon.Work.Height), mon.Scale, cfg, widgets, spots);
-        _window = Desktop.Window(mon.Screen.Frame, Native.BehindIcons);
+        _window = Desktop.Window(mon.Screen!.Frame, Native.BehindIcons);
         _window.IsOpaque = true;
         _window.IgnoresMouseEvents = true;
         _window.ColorSpace = NSColorSpace.SRGBColorSpace; // The colours are made for it; macOS fits them to the screen.
-        _sheet = new Sheet(this, new CGRect(CGPoint.Empty, mon.Screen.Frame.Size));
+        _sheet = new Sheet(this, new CGRect(CGPoint.Empty, mon.Screen!.Frame.Size));
         _window.ContentView = _sheet;
         _window.OrderFront(null);
     }

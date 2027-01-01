@@ -18,10 +18,12 @@ namespace System.Drawing
         public float Size { get; }
         public FontStyle Style { get; }
         internal readonly NSFont Face;
+        /// <summary>The icon font of Windows.</summary>
+        internal readonly bool Symbols;
 
         public Font(string family, float pixels, FontStyle style = FontStyle.Regular, GraphicsUnit unit = GraphicsUnit.Pixel)
         {
-            Size = pixels; Style = style;
+            Size = pixels; Style = style; Symbols = family == "Segoe MDL2 Assets";
             var weight = (style & FontStyle.Bold) != 0 ? NSFontWeight.Bold : family switch
             {
                 "Segoe UI Light" => NSFontWeight.Thin, // Drawn large: as fine as the original.
@@ -30,7 +32,7 @@ namespace System.Drawing
                 _ => NSFontWeight.Regular,
             };
             // A font that the user chose in the settings file.
-            bool own = !family.StartsWith("Segoe UI", StringComparison.Ordinal) && family is not ("Microsoft YaHei UI" or "Nirmala UI");
+            bool own = !family.StartsWith("Segoe UI", StringComparison.Ordinal) && family is not ("Microsoft YaHei UI" or "Nirmala UI" or "Segoe MDL2 Assets");
             Face = (own ? NSFont.FromFontName(family, pixels) : null) ?? NSFont.SystemFontOfSize(pixels, weight)!;
         }
 

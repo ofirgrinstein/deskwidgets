@@ -11,10 +11,10 @@ namespace System.Drawing.Drawing2D
     public enum LineCap { Flat, Square, Round }
     public enum LineJoin { Miter, Bevel, Round }
     public enum DashStyle { Solid, Dash, Dot }
-    public enum WrapMode { Tile, Clamp }
+    public enum WrapMode { Tile, TileFlipXY, Clamp }
     public enum LinearGradientMode { Horizontal, Vertical, ForwardDiagonal, BackwardDiagonal }
 
-    public sealed class GraphicsState { internal int Depth; internal CompositingMode Mode; }
+    public sealed class GraphicsState { internal int Depth; internal CompositingMode Mode; internal CGAffineTransform Place; }
 
     /// <summary>Angles run clockwise in degrees from the right, because y points down. Each part is joined to the one before it.</summary>
     public sealed class GraphicsPath : IDisposable
@@ -46,17 +46,19 @@ namespace System.Drawing.Drawing2D
         public void AddEllipse(float x, float y, float w, float h) => AddEllipse(new RectangleF(x, y, w, h));
         public void AddBezier(PointF a, PointF b, PointF c, PointF d) { To(a.X, a.Y); Path.AddCurveToPoint(b.X, b.Y, c.X, c.Y, d.X, d.Y); }
 
-        /// <summary>A smooth line through all points (a cardinal spline with a tension of one half).</summary>
-        internal void AddCurve(PointF[] p, bool closed)
+        /// <summary>A smooth line through all points (a cardinal spline).</summary>
+        public void AddCurve(PointF[] p, float tension) => AddCurve(p, false, tension);
+        internal void AddCurve(PointF[] p, bool closed, float tension = 0.5f)
         {
             int n = p.Length;
             if (n < 2) return;
             PointF At(int i) => closed ? p[(i + n) % n] : p[Math.Clamp(i, 0, n - 1)];
             To(p[0].X, p[0].Y);
+            float t = tension / 3;
             for (int i = 0; i < (closed ? n : n - 1); i++)
             {
                 PointF a = At(i), b = At(i + 1), before = At(i - 1), after = At(i + 2);
-                Path.AddCurveToPoint(a.X + (b.X - before.X) / 6, a.Y + (b.Y - before.Y) / 6, b.X - (after.X - a.X) / 6, b.Y - (after.Y - a.Y) / 6, b.X, b.Y);
+                Path.AddCurveToPoint(a.X + (b.X - before.X) * t, a.Y + (b.Y - before.Y) * t, b.X - (after.X - a.X) * t, b.Y - (after.Y - a.Y) * t, b.X, b.Y);
             }
             if (closed) CloseFigure();
         }
@@ -145,10 +147,11 @@ namespace System.Drawing
     public sealed class TextureBrush : Brush
     {
         private readonly Bitmap _picture;
-        private float _x, _y;
+        private float _x, _y, _w = 1, _h = 1;
         public TextureBrush(Bitmap picture, Drawing2D.WrapMode mode) => _picture = picture;
         public void TranslateTransform(float x, float y) { _x += x; _y += y; }
-        internal override void Paint(CGContext g) => _picture.DrawOn(g, new RectangleF(_x, _y, _picture.Width, _picture.Height), null, false);
+        public void ScaleTransform(float x, float y) { _w *= x; _h *= y; }
+        internal override void Paint(CGContext g) => _picture.DrawOn(g, new RectangleF(_x, _y, _picture.Width * _w, _picture.Height * _h), null, _w != 1 || _h != 1);
     }
 
     public sealed class Pen : IDisposable

@@ -38,6 +38,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../DeskWidgets/Core/**/*.cs;../DeskWidgets/Sources/**/*.cs;../DeskWidgets/Widgets/**/*.cs" LinkBase="Shared" />
+    <!-- These draw everything themselves, on the small stand-in for Windows Forms in Forms/. -->
+    <Compile Include="../DeskWidgets/Shell/Editor.cs;../DeskWidgets/Shell/EditWindow.cs;../DeskWidgets/Windows/Welcome.cs;../DeskWidgets/Windows/WidgetIcons.cs" LinkBase="Shared" />
+    <EmbeddedResource Include="../../installer/logo.png" LogicalName="logo.png" />
     <EmbeddedResource Include="../DeskWidgets/Sources/*.txt" LogicalName="%(Filename)%(Extension)" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
   </ItemGroup>

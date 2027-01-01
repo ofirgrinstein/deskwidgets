@@ -57,4 +57,13 @@ namespace System.Drawing.Imaging
     public enum PixelFormat { Format24bppRgb, Format32bppPArgb, Format32bppArgb }
     public enum ImageFormat { Png }
     public sealed class PropertyItem { public byte[]? Value; }
+    /// <summary>Only the opacity is used.</summary>
+    public sealed class ColorMatrix { public float Matrix33 = 1; }
+    public sealed class ImageAttributes : IDisposable
+    {
+        internal float Opacity = 1;
+        public void SetColorMatrix(ColorMatrix m) => Opacity = m.Matrix33;
+        public void SetWrapMode(Drawing2D.WrapMode mode) { } // Edges stay clean by themselves.
+        public void Dispose() { }
+    }
 }

@@ -11,11 +11,14 @@ namespace System.Drawing
         private int _depth;
         private int _clipAt = -1;
         private CompositingMode _mode;
+        private CGAffineTransform _place = CGAffineTransform.MakeIdentity();
+        private readonly Bitmap? _picture;
 
         /// <param name="g">A context in which y points down already.</param>
         internal Graphics(CGContext g) { _g = g; _g.SaveState(); _g.SetAllowsAntialiasing(true); _g.SetShouldAntialias(true); _g.SetShouldSmoothFonts(false); }
-        public static Graphics FromImage(Bitmap picture) => new(picture.Context);
-        public void Dispose() { while (_depth > 0) Pop(); _g.RestoreState(); }
+        private Graphics(Bitmap picture) : this(picture.Context) { _picture = picture; picture.Begin(); }
+        public static Graphics FromImage(Bitmap picture) => new(picture);
+        public void Dispose() { while (_depth > 0) Pop(); _g.RestoreState(); _picture?.End(); }
 
         private void Push() { _g.SaveState(); _depth++; }
         private void Pop() { _g.RestoreState(); _depth--; }
@@ -34,11 +37,13 @@ namespace System.Drawing
 
         // ---- state ---------------------------------------------------------------------------------------------------
 
-        public GraphicsState Save() { var s = new GraphicsState { Depth = _depth, Mode = _mode }; Push(); return s; }
-        public void Restore(GraphicsState state) { while (_depth > state.Depth) Pop(); CompositingMode = state.Mode; }
+        public GraphicsState Save() { var s = new GraphicsState { Depth = _depth, Mode = _mode, Place = _place }; Push(); return s; }
+        public void Restore(GraphicsState state) { while (_depth > state.Depth) Pop(); _place = state.Place; CompositingMode = state.Mode; }
 
-        public void TranslateTransform(float x, float y) => _g.TranslateCTM(x, y);
-        public void ScaleTransform(float x, float y) => _g.ScaleCTM(x, y);
+        public void TranslateTransform(float x, float y) => Place(CGAffineTransform.MakeTranslation(x, y));
+        public void ScaleTransform(float x, float y) => Place(CGAffineTransform.MakeScale(x, y));
+        public void ResetTransform() { _g.ConcatCTM(_place.Invert()); _place = CGAffineTransform.MakeIdentity(); }
+        private void Place(CGAffineTransform t) { _g.ConcatCTM(t); _place = CGAffineTransform.Multiply(t, _place); }
 
         // Core Graphics can only make a clip smaller. Nothing here sets a second one without going back first.
         public void SetClip(Rectangle r) => _g.ClipToRect(r.Cg());
@@ -112,6 +117,14 @@ namespace System.Drawing
         private bool Smooth => InterpolationMode != InterpolationMode.NearestNeighbor;
         public void DrawImage(Image image, Rectangle to, float x, float y, float w, float h, GraphicsUnit unit) =>
             image.DrawOn(_g, to, new RectangleF(x, y, w, h), Smooth && (to.Width != w || to.Height != h));
+        public void DrawImage(Image image, Rectangle to, Rectangle from, GraphicsUnit unit) => DrawImage(image, to, from.X, from.Y, from.Width, from.Height, unit);
+        public void DrawImage(Image image, Rectangle to, float x, float y, float w, float h, GraphicsUnit unit, Imaging.ImageAttributes look)
+        {
+            _g.SaveState();
+            _g.SetAlpha(look.Opacity);
+            DrawImage(image, to, x, y, w, h, unit);
+            _g.RestoreState();
+        }
         public void DrawImage(Image image, float x, float y, float w, float h) => image.DrawOn(_g, new RectangleF(x, y, w, h), null, Smooth);
         public void DrawImage(Image image, RectangleF to) => image.DrawOn(_g, to, null, Smooth);
         public void DrawImageUnscaled(Image image, int x, int y) => image.DrawOn(_g, new RectangleF(x, y, image.Width, image.Height), null, false);
@@ -144,6 +157,7 @@ namespace System.Drawing
         public void DrawString(string text, Font font, Brush brush, RectangleF box, StringFormat f)
         {
             if (text.Length == 0) return;
+            if (font.Symbols) { DrawSymbol(text[0], font, brush, box); return; }
             using var block = Lay(text, font, box.Size, f);
             if (brush is SolidBrush solid) { _g.SetFillColor(solid.Color.Cg()); Show(block, font, box, f); return; }
             // The letters first, then the colours only where there are letters.
@@ -153,6 +167,32 @@ namespace System.Drawing
             Show(block, font, box, f);
             _g.SetBlendMode(CGBlendMode.SourceIn);
             _g.ClipToRect(RectangleF.Inflate(box, font.Size, font.Size).Cg());
+            brush.Paint(_g);
+            _g.EndTransparencyLayer();
+            _g.RestoreState();
+        }
+
+        /// <summary>The icons of Windows' symbol font, from the symbols of macOS. Always in the middle of the box.</summary>
+        private void DrawSymbol(char glyph, Font font, Brush brush, RectangleF box)
+        {
+            string name = glyph switch { '\uE711' => "xmark", '\uE713' => "gearshape.fill", '\uE74D' => "trash", '\uE8B9' => "photo", _ => "questionmark" };
+            using var plain = AppKit.NSImage.GetSystemSymbol(name, null);
+            using var image = plain?.GetImage(AppKit.NSImageSymbolConfiguration.Create(font.Size * 2, 0.3)); // Larger, and reduced below: sharp on every screen.
+            if (image == null) return;
+            var whole = new CGRect(CGPoint.Empty, image.Size);
+            using var picture = image.AsCGImage(ref whole, null, null);
+            if (picture == null) return;
+            double w = image.Size.Width / 2, h = image.Size.Height / 2;
+            var r = new CGRect(box.X + (box.Width - w) / 2, box.Y + (box.Height - h) / 2, w, h);
+            _g.SaveState();
+            _g.BeginTransparencyLayer();
+            _g.InterpolationQuality = CGInterpolationQuality.High;
+            _g.SaveState();
+            _g.TranslateCTM(r.X, r.Y + r.Height); _g.ScaleCTM(1, -1);
+            _g.DrawImage(new CGRect(0, 0, w, h), picture);
+            _g.RestoreState();
+            _g.SetBlendMode(CGBlendMode.SourceIn);
+            _g.ClipToRect(r);
             brush.Paint(_g);
             _g.EndTransparencyLayer();
             _g.RestoreState();

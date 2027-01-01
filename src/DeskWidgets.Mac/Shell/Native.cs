@@ -29,31 +29,74 @@ internal static class Native
 
     // ---- screens -------------------------------------------------------------------------------------------------
 
-    /// <param name="Bounds">In pixels, from the top left corner of the main screen.</param>
+    /// <param name="Bounds">
+    /// In pixels, from the top left corner of the main screen. Screens can differ in pixels per point, so each one
+    /// starts where the sharpest of them would put it: then no two overlap.
+    /// </param>
     /// <param name="Scale">Pixels per unit: 2 on a Retina screen.</param>
-    public sealed record Monitor(Rectangle Bounds, Rectangle Work, float Scale, bool Primary, NSScreen Screen)
+    /// <param name="Screen">Missing for a screen that is only drawn in a picture.</param>
+    public sealed record Monitor(Rectangle Bounds, Rectangle Work, float Scale, bool Primary, NSScreen? Screen = null)
     {
-        /// <summary>A part of this screen, in its pixels, as AppKit counts: in points, upwards from the main screen.</summary>
+        /// <summary>A part of this screen, in its own pixels, as AppKit counts: in points, and upwards.</summary>
         public CGRect ToPoints(Rectangle r)
         {
-            var f = Screen.Frame;
+            var f = Screen!.Frame;
             return new CGRect(f.X + r.X / Scale, f.Y + f.Height - r.Bottom / Scale, r.Width / Scale, r.Height / Scale);
         }
     }
+
+    private static List<Monitor> _monitors = new();
 
     public static List<Monitor> Monitors()
     {
         var list = new List<Monitor>();
         var screens = NSScreen.Screens;
         if (screens.Length == 0) return list;
-        double top = screens[0].Frame.GetMaxY();
+        double top = screens[0].Frame.GetMaxY(), sharpest = 1;
+        foreach (var s in screens) sharpest = Math.Max(sharpest, s.BackingScaleFactor);
         foreach (var s in screens)
         {
             double scale = s.BackingScaleFactor;
-            Rectangle Pixels(CGRect r) => new((int)Math.Round(r.X * scale), (int)Math.Round((top - r.GetMaxY()) * scale), (int)Math.Round(r.Width * scale), (int)Math.Round(r.Height * scale));
-            list.Add(new Monitor(Pixels(s.Frame), Pixels(s.VisibleFrame), (float)scale, list.Count == 0, s));
+            CGRect f = s.Frame, v = s.VisibleFrame;
+            static int N(double x) => (int)Math.Round(x);
+            var bounds = new Rectangle(N(f.X * sharpest), N((top - f.GetMaxY()) * sharpest), N(f.Width * scale), N(f.Height * scale));
+            var work = new Rectangle(bounds.X + N((v.X - f.X) * scale), bounds.Y + N((f.GetMaxY() - v.GetMaxY()) * scale), N(v.Width * scale), N(v.Height * scale));
+            list.Add(new Monitor(bounds, work, (float)scale, list.Count == 0, s));
         }
-        return list;
+        _monitors = list;
+        return new(list);
+    }
+
+    /// <summary>From a point as AppKit counts to pixels on all screens together.</summary>
+    public static Point ToPixels(CGPoint p)
+    {
+        if (_monitors.Count == 0) Monitors();
+        // The top edge of a screen belongs to it, because windows are placed by their top left corner.
+        var m = _monitors.Find(m => m.Screen!.Frame is var f && p.X >= f.X && p.X < f.GetMaxX() && p.Y > f.Y && p.Y <= f.GetMaxY()) ?? _monitors[0];
+        var frame = m.Screen!.Frame;
+        return new Point(m.Bounds.X + (int)Math.Round((p.X - frame.X) * m.Scale), m.Bounds.Y + (int)Math.Round((frame.GetMaxY() - p.Y) * m.Scale));
+    }
+
+    /// <summary>The way back.</summary>
+    public static CGPoint ToPoints(Point p, out float scale)
+    {
+        if (_monitors.Count == 0) Monitors();
+        static int Far(Rectangle r, Point p) => Math.Max(Math.Max(r.Left - p.X, p.X - r.Right + 1), 0) + Math.Max(Math.Max(r.Top - p.Y, p.Y - r.Bottom + 1), 0);
+        var m = _monitors[0];
+        foreach (var other in _monitors) if (Far(other.Bounds, p) < Far(m.Bounds, p)) m = other;
+        scale = m.Scale;
+        var frame = m.Screen!.Frame;
+        return new CGPoint(frame.X + (p.X - m.Bounds.X) / scale, frame.GetMaxY() - (p.Y - m.Bounds.Y) / scale);
+    }
+
+    /// <summary>
+    /// The places of the desktop icons. macOS tells them only to an app that may control the Finder, and asks the user
+    /// first, so their usual place is assumed: one column at the right.
+    /// </summary>
+    public static List<Rectangle>? Icons(Monitor m)
+    {
+        float s = m.Scale;
+        return new() { new Rectangle(m.Work.Right - m.Bounds.X - (int)(110 * s), m.Work.Y - m.Bounds.Y + (int)(8 * s), (int)(100 * s), (int)(90 * s)) };
     }
 
     // ---- processor and memory ------------------------------------------------------------------------------------

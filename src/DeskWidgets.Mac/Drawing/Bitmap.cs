@@ -37,10 +37,11 @@ namespace System.Drawing
     public sealed class Bitmap : Image
     {
         internal readonly CGBitmapContext Context;
+        public Imaging.PixelFormat PixelFormat { get; }
 
         public Bitmap(int width, int height, Imaging.PixelFormat format = Imaging.PixelFormat.Format32bppPArgb)
         {
-            Width = width; Height = height;
+            Width = width; Height = height; PixelFormat = format;
             var alpha = format == Imaging.PixelFormat.Format24bppRgb ? CGBitmapFlags.NoneSkipFirst : CGBitmapFlags.PremultipliedFirst;
             Context = new CGBitmapContext(IntPtr.Zero, width, height, 8, width * 4, CgTypes.Space, alpha | CGBitmapFlags.ByteOrder32Little);
             Context.TranslateCTM(0, height);
@@ -56,11 +57,32 @@ namespace System.Drawing
             Context.RestoreState();
         }
 
-        internal CGImage Picture => Context.ToImage() ?? throw new InvalidOperationException("no picture");
+        /// <summary>Kept until someone draws here again: taking it anew for every small repaint costs time.</summary>
+        private CGImage? _picture;
+        private int _drawing;
+        internal void Begin() { _drawing++; Forget(); }
+        internal void End() { _drawing--; Forget(); }
+        private void Forget() { _picture?.Dispose(); _picture = null; }
+
+        internal CGImage Picture
+        {
+            get
+            {
+                if (_drawing > 0) Forget();
+                return _picture ??= Context.ToImage() ?? throw new InvalidOperationException("no picture");
+            }
+        }
+
+        public Bitmap Clone(Rectangle part, Imaging.PixelFormat format)
+        {
+            var copy = new Bitmap(part.Width, part.Height, format);
+            DrawOn(copy.Context, new RectangleF(0, 0, part.Width, part.Height), part, false);
+            return copy;
+        }
 
         internal override void DrawOn(CGContext g, RectangleF to, RectangleF? part, bool smooth)
         {
-            using var all = Picture;
+            var all = Picture;
             using var cut = part is { } p && p != new RectangleF(0, 0, Width, Height) ? all.WithImageInRect(p.Cg()) : null;
             g.SaveState();
             g.InterpolationQuality = smooth ? CGInterpolationQuality.High : CGInterpolationQuality.None;
@@ -72,12 +94,11 @@ namespace System.Drawing
 
         public void Save(string path, Imaging.ImageFormat format)
         {
-            using var image = Picture;
-            using var rep = new NSBitmapImageRep(image);
+            using var rep = new NSBitmapImageRep(Picture);
             using var data = rep.RepresentationUsingTypeProperties(NSBitmapImageFileType.Png, new NSDictionary()) ?? throw new IOException("the picture could not be made");
             if (!data.Save(path, true)) throw new IOException("the picture could not be saved");
         }
 
-        public override void Dispose() => Context.Dispose();
+        public override void Dispose() { Forget(); Context.Dispose(); }
     }
 }

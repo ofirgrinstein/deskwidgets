@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mac-${{ github.ref }}
+  group: mac-${{ github.sha }} # A queued run keeps its place.
   cancel-in-progress: true
 jobs:
   build:
