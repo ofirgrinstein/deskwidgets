@@ -3,7 +3,7 @@
 ## 1.0.2
 
 - One installer, `DeskWidgets-Setup.exe`, instead of a zip to extract. It updates older versions and keeps their settings.
-- The program has an icon of its own, and is in the Start menu and in the list of installed apps.
+- The program has a logo and an icon of its own, also near the Windows clock, and is in the Start menu and in the list of installed apps.
 
 ## 1.0.1
 

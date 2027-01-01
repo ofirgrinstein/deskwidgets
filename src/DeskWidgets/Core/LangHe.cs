@@ -328,7 +328,7 @@ internal static class LangHe
         ["Connect your services"] = "מחברים את המערכות שלך",
         ["Click a service and paste its calendar link to see your events and deadlines. The links stay on this computer."] = "לוחצים על מערכת ומדביקים קישור יומן כדי לראות אירועים ומועדי הגשה. הקישורים נשארים במחשב הזה.",
         ["Everything is in the tray"] = "הכול נמצא במגש",
-        ["Right-click the round clock icon near the Windows clock. If you do not see it, press the small arrow there."] = "לחיצה ימנית על סמל השעון העגול, ליד השעון של Windows. אם הסמל לא מופיע, לוחצים שם על החץ הקטן.",
+        ["Right-click the purple DeskWidgets icon near the Windows clock. If you do not see it, press the small arrow there."] = "לחיצה ימנית על הסמל הסגול של DeskWidgets, ליד השעון של Windows. אם הסמל לא מופיע, לוחצים שם על החץ הקטן.",
         ["How many screens do you have?"] = "כמה מסכים יש לך?",
         ["Every screen gets its own widgets. You can change this at any time."] = "לכל מסך יהיו ווידג'טים משלו. אפשר לשנות את זה בכל זמן.",
         ["One screen"] = "מסך אחד",

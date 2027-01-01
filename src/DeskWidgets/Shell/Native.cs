@@ -87,7 +87,6 @@ internal static class Native
     [DllImport("kernel32")] public static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
     [DllImport("kernel32")] public static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX m);
     [DllImport("kernel32")] public static extern bool GetSystemPowerStatus(out SYSTEM_POWER_STATUS s);
-    [DllImport("user32")] public static extern bool DestroyIcon(IntPtr h);
 
     // Windows has no public API for Do Not Disturb. This is the shell's change notification: 0 is off, anything else
     // is on. It is only for reading, and a cheap call for the five-second timer. Writing to it changes nothing in
