@@ -714,25 +714,29 @@ internal sealed class Welcome : Form
 
     private Bitmap Tray(Size size) => Blank(size, g =>
     {
-        const float Bar = 62, Middle = 372 - Bar / 2;
-        using (var bar = new SolidBrush(Color.FromArgb(240, 0x16, 0x20, 0x30))) g.FillRectangle(bar, 0, S(372 - Bar), size.Width, S(Bar) + 1);
+        const float Bar = 62;
+        bool above = OperatingSystem.IsMacOS(); // The menu bar of a Mac.
+        float top = above ? 0 : 372 - Bar, middle = top + Bar / 2;
+        using (var bar = new SolidBrush(Color.FromArgb(240, 0x16, 0x20, 0x30))) g.FillRectangle(bar, 0, S(top), size.Width, S(Bar) + 1);
         // The taskbar follows the language of Windows, not of this app, so it is drawn as most people see it.
-        Say(g, "12:30", F(16), Canvas.Text, R(740 - 100, 372 - Bar, 84, Bar));
-        using (var pen = new Pen(Canvas.Muted, S(2)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-            g.DrawLines(pen, new PointF[] { new(S(526), S(Middle + 3)), new(S(532), S(Middle - 3)), new(S(538), S(Middle + 3)) });
-        var icon = R(594 - 25, Middle - 25, 50, 50);
+        Say(g, "12:30", F(16), Canvas.Text, R(740 - 100, top, 84, Bar));
+        if (!above)
+            using (var pen = new Pen(Canvas.Muted, S(2)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                g.DrawLines(pen, new PointF[] { new(S(526), S(middle + 3)), new(S(532), S(middle - 3)), new(S(538), S(middle + 3)) });
+        var icon = R(594 - 25, middle - 25, 50, 50);
         Glow(g, icon, 25, 26);
         Fill(g, icon, 24.9f, Color.FromArgb(70, Accent));
         using (var logo = AppIcon.Load((int)Math.Round(S(30))))
         using (var picture = logo.ToBitmap())
-            g.DrawImage(picture, R(594 - 15, Middle - 15, 30, 30));
+            g.DrawImage(picture, R(594 - 15, middle - 15, 30, 30));
 
         string[] items = { "Arrange widgets", "Background", "Connect services", "Refresh now" };
-        var menu = R(366, 100, 250, 194);
+        float y = above ? 78 : 100;
+        var menu = R(366, y, 250, 194);
         Glow(g, menu, 14, 10);
         Fill(g, menu, 14, Color.FromArgb(250, 0x1C, 0x28, 0x3A)); Edge(g, menu, 14, Color.FromArgb(60, 255, 255, 255));
-        Fill(g, R(374, 108, 234, 44), 9, Color.FromArgb(60, Accent));
-        for (int i = 0; i < items.Length; i++) SayStart(g, Lang.T(items[i]), F(16.5f), Canvas.Text, R(390, 108 + i * 44.5f, 202, 44));
+        Fill(g, R(374, y + 8, 234, 44), 9, Color.FromArgb(60, Accent));
+        for (int i = 0; i < items.Length; i++) SayStart(g, Lang.T(items[i]), F(16.5f), Canvas.Text, R(390, y + 8 + i * 44.5f, 202, 44));
     });
 
     // ---- small tools -----------------------------------------------------------------------------------------------

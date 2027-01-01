@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../src/DeskWidgets/Core/**/*.cs;../../src/DeskWidgets/Sources/**/*.cs;../../src/DeskWidgets/Widgets/**/*.cs;../../src/DeskWidgets/Shell/Native.cs;../../src/DeskWidgets/Shell/Maintenance.cs" LinkBase="App" />
+    <Compile Include="../../src/DeskWidgets.Mac/Shell/Words.cs" LinkBase="Mac" />
     <EmbeddedResource Include="../../src/DeskWidgets/Sources/*.txt" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>

@@ -103,7 +103,7 @@ internal sealed class SystemWidget : Widget
         Native.GetSystemPowerStatus(out var p);
         int battery = (p.BatteryFlag & 128) != 0 || p.BatteryLifePercent > 100 ? -1 : p.BatteryLifePercent;
         if (_primed) { _history[_head] = cpu; _head = (_head + 1) % _history.Length; }
-        var drive = new DriveInfo("C");
+        var drive = new DriveInfo(OperatingSystem.IsWindows() ? "C" : "/");
         _data = new Data(cpu, m.ullTotalPhys - m.ullAvailPhys, m.ullTotalPhys, (ulong)drive.AvailableFreeSpace, (ulong)drive.TotalSize, down, up, battery, p.ACLineStatus == 1, Environment.WorkingSet);
         _primed = true;
     }

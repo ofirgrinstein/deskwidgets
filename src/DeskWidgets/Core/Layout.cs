@@ -75,16 +75,30 @@ internal static class Layout
         return screens;
     }
 
-    internal static string ToJson(IEnumerable<ScreenLayout> screens)
+    internal static string ToJson(IEnumerable<ScreenLayout> screens) => Config.Json(w =>
     {
-        static double R(float v) => Math.Round(v, 2);
-        return JsonSerializer.Serialize(new
+        void Number(string name, float value) => w.WriteNumber(name, Math.Round(value, 2));
+        w.WriteStartObject();
+        w.WriteStartArray("screens");
+        foreach (var s in screens)
         {
-            screens = screens.Select(s => s.Auto
-                ? (object)new { widgets = s.Items.Select(i => new { id = i.Id, scale = R(i.Scale) }) }
-                : new { width = R(s.Size.Width), height = R(s.Size.Height), widgets = s.Items.Select(i => new { id = i.Id, scale = R(i.Scale), x = R(i.X), y = R(i.Y), width = R(i.Width) }) }),
-        }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
-    }
+            w.WriteStartObject();
+            if (!s.Auto) { Number("width", s.Size.Width); Number("height", s.Size.Height); }
+            w.WriteStartArray("widgets");
+            foreach (var i in s.Items)
+            {
+                w.WriteStartObject();
+                w.WriteString("id", i.Id);
+                Number("scale", i.Scale);
+                if (!s.Auto) { Number("x", i.X); Number("y", i.Y); Number("width", i.Width); }
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+        w.WriteEndObject();
+    });
 
     public static void Save(IEnumerable<ScreenLayout> screens)
     {

@@ -744,8 +744,14 @@ internal sealed class EditWindow : Form
         if (_editor.Moving != null) return;
         if (_editor.GalleryOpen) { _scroll = Math.Clamp(_scroll - e.Delta * 0.7f, 0, _scrollMost); Invalidate(); return; }
         // Only on the selected widget, so that a stray turn of the wheel changes nothing.
-        if (_editor.Selected is { } item && _hover.Item == item) _editor.Scale(item, Math.Sign(e.Delta) * 0.05f);
+        if (_editor.Selected is not { } item || _hover.Item != item) { _wheel = 0; return; }
+        // A touchpad sends many small parts of what one notch of a wheel sends at once.
+        _wheel += e.Delta;
+        if (Math.Abs(_wheel) < 120) return;
+        _editor.Scale(item, Math.Sign(_wheel) * 0.05f);
+        _wheel = 0;
     }
+    private int _wheel;
 
     // ---- keyboard --------------------------------------------------------------------------------------------------
 

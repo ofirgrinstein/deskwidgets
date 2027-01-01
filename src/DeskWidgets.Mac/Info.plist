@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>DeskWidgets</string>
+  <key>CFBundleIconFile</key><string>DeskWidgets</string>
+  <!-- No icon in the Dock: the app lives on the desktop and in the menu bar. -->
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocationWhenInUseUsageDescription</key><string>For the weather and the sunset times where you are. Rounded to about 1 km.</string>
+  <key>NSLocationUsageDescription</key><string>For the weather and the sunset times where you are. Rounded to about 1 km.</string>
+</dict>
+</plist>

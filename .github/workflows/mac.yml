@@ -1,0 +1,29 @@
+name: Mac
+# Builds the Mac app and tries it on a real desktop. Separate from CI, so that Windows never waits for it.
+on:
+  push:
+    branches: [main]
+    paths: &paths ["src/**", "tests/try-mac/**", "installer/build-mac.sh", ".github/workflows/mac.yml"]
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet workload install macos
+      - run: ./installer/build-mac.sh
+      - name: Run it on the desktop
+        run: ./tests/try-mac/check.sh dist/mac/DeskWidgets.app shots
+      - name: Pictures
+        if: always()
+        run: ./tests/try-mac/print.sh shots

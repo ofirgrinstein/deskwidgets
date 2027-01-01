@@ -121,9 +121,17 @@ internal sealed class Config
         File.WriteAllText(ConfigPath, json);
     }
 
+    /// <summary>Readable JSON, written value by value: a native build for the Mac cannot look into objects for it.</summary>
+    internal static string Json(Action<Utf8JsonWriter> write)
+    {
+        using var buffer = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(buffer, new JsonWriterOptions { Indented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping })) write(writer);
+        return System.Text.Encoding.UTF8.GetString(buffer.ToArray());
+    }
+
     internal static string With(string json, string key, string value)
     {
-        value = JsonSerializer.Serialize(value, new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+        value = '"' + JsonEncodedText.Encode(value, System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping).ToString() + '"';
         // Not inside a comment: only when the line starts with it, or right after the opening brace.
         var known = new System.Text.RegularExpressions.Regex("(?m)^(\\s*\\{?\\s*\"" + key + "\"\\s*:\\s*)\"(?:[^\"\\\\]|\\\\.)*\"");
         if (known.IsMatch(json)) return known.Replace(json, m => m.Groups[1].Value + value, 1);
