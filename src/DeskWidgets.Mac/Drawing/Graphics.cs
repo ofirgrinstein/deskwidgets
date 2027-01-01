@@ -80,7 +80,7 @@ namespace System.Drawing
 
         private void Fill(Brush brush, Action shape)
         {
-            if (brush is SolidBrush solid) { _g.SetFillColor(solid.Color.Cg()); shape(); _g.FillPath(); return; }
+            if (brush is SolidBrush solid) { _g.Fill(solid.Color); shape(); _g.FillPath(); return; }
             _g.SaveState();
             shape();
             _g.Clip();
@@ -159,11 +159,11 @@ namespace System.Drawing
             if (text.Length == 0) return;
             if (font.Symbols) { DrawSymbol(text[0], font, brush, box); return; }
             using var block = Lay(text, font, box.Size, f);
-            if (brush is SolidBrush solid) { _g.SetFillColor(solid.Color.Cg()); Show(block, font, box, f); return; }
+            if (brush is SolidBrush solid) { _g.Fill(solid.Color); Show(block, font, box, f); return; }
             // The letters first, then the colours only where there are letters.
             _g.SaveState();
             _g.BeginTransparencyLayer();
-            _g.SetFillColor(Color.White.Cg());
+            _g.Fill(Color.White);
             Show(block, font, box, f);
             _g.SetBlendMode(CGBlendMode.SourceIn);
             _g.ClipToRect(RectangleF.Inflate(box, font.Size, font.Size).Cg());

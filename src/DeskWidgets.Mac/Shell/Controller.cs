@@ -25,6 +25,7 @@ internal sealed class Controller : IHost, IDisposable
     private List<Widget> _shown = new();
     private NSTimer? _clock, _metrics, _pomodoro;
     private DateTime _shownDay = DateTime.Today;
+    private long _collectedAt;
     private int _tick, _returnAt = 6; // By then the first downloads are done.
     private Alert? _alert;
     private Editor? _editor;
@@ -324,6 +325,8 @@ internal sealed class Controller : IHost, IDisposable
             System.Runtime.GCSettings.LargeObjectHeapCompactionMode = System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
             GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, true, true);
         }
+        // Small objects of .NET hold larger ones of the Mac, which it does not count. So it is told when to look.
+        else if (GC.GetTotalAllocatedBytes() - _collectedAt > 4 << 20) { _collectedAt = GC.GetTotalAllocatedBytes(); GC.Collect(1); }
         if (_demo != null) return;
         ShowReminders();
         if (_editor != null) return; // Settings and new files are picked up when it closes.

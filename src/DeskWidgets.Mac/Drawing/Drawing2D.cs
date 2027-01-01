@@ -81,7 +81,7 @@ namespace System.Drawing.Drawing2D
 
         internal override void Paint(CGContext g)
         {
-            using var gradient = new CGGradient(CgTypes.Space, new[] { _from.Cg(), _to.Cg() }, new NFloat[] { 0, 1 });
+            using var gradient = new CGGradient(CgTypes.Space, new NFloat[] { _from.R / 255f, _from.G / 255f, _from.B / 255f, _from.A / 255f, _to.R / 255f, _to.G / 255f, _to.B / 255f, _to.A / 255f }, new NFloat[] { 0, 1 });
             const CGGradientDrawingOptions Beyond = CGGradientDrawingOptions.DrawsBeforeStartLocation | CGGradientDrawingOptions.DrawsAfterEndLocation;
             g.SaveState();
             float w = _r.Width, h = _r.Height;
@@ -108,7 +108,7 @@ namespace System.Drawing.Drawing2D
         internal override void Paint(CGContext g)
         {
             const int Steps = 24;
-            var colors = new CGColor[Steps + 1];
+            var colors = new NFloat[(Steps + 1) * 4];
             var places = new NFloat[Steps + 1];
             Color edge = SurroundColors[0];
             for (int i = 0; i <= Steps; i++)
@@ -116,7 +116,7 @@ namespace System.Drawing.Drawing2D
                 float t = i / (float)Steps, k = _bell ? 1 - t * t * (3 - 2 * t) : 1 - t;
                 float Mix(byte a, byte b) => (b + (a - b) * k) / 255f;
                 places[i] = t;
-                colors[i] = new CGColor(CgTypes.Space, new NFloat[] { Mix(CenterColor.R, edge.R), Mix(CenterColor.G, edge.G), Mix(CenterColor.B, edge.B), Mix(CenterColor.A, edge.A) });
+                colors[i * 4] = Mix(CenterColor.R, edge.R); colors[i * 4 + 1] = Mix(CenterColor.G, edge.G); colors[i * 4 + 2] = Mix(CenterColor.B, edge.B); colors[i * 4 + 3] = Mix(CenterColor.A, edge.A);
             }
             using var gradient = new CGGradient(CgTypes.Space, colors, places);
             g.SaveState();
@@ -141,7 +141,7 @@ namespace System.Drawing
     {
         public Color Color;
         public SolidBrush(Color color) => Color = color;
-        internal override void Paint(CGContext g) { g.SetFillColor(Color.Cg()); g.FillRect(g.GetClipBoundingBox()); }
+        internal override void Paint(CGContext g) { g.Fill(Color); g.FillRect(g.GetClipBoundingBox()); }
     }
 
     public sealed class TextureBrush : Brush
@@ -166,7 +166,7 @@ namespace System.Drawing
 
         internal void Use(CGContext g)
         {
-            g.SetStrokeColor(Color.Cg());
+            g.Stroke(Color);
             g.SetLineWidth(Width);
             g.SetLineCap(StartCap switch { Drawing2D.LineCap.Round => CGLineCap.Round, Drawing2D.LineCap.Square => CGLineCap.Square, _ => CGLineCap.Butt });
             g.SetLineJoin(LineJoin switch { Drawing2D.LineJoin.Round => CGLineJoin.Round, Drawing2D.LineJoin.Bevel => CGLineJoin.Bevel, _ => CGLineJoin.Miter });

@@ -9,7 +9,7 @@ func send(_ type: CGEventType, _ x: Double, _ y: Double) {
 if a[1] == "key" {
     for down in [true, false] {
         let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(n[0]), keyDown: down)
-        if a.last == "command" { e?.flags = .maskCommand }
+        e?.flags = a.last == "command" ? .maskCommand : [] // Or one would stay held for the next.
         e?.post(tap: .cghidEventTap); usleep(60_000)
     }
     exit(0)

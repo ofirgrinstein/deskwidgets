@@ -48,8 +48,8 @@ must "$(grep -c "Exception" "$log")" 0 "errors with made-up data"
 
 # A minute with more painting than in a whole day: the memory must not keep growing.
 size() { footprint -f bytes $pid | sed -n 's/.*phys_footprint: \([0-9]*\).*/\1/p' | head -1; }
-start --busy; sleep 7; early=$(size); sleep 45; late=$(size); use "after painting all the time:"; stop
-echo "memory: $early, later $late"; must "$(( late < early + 15000000 ))" 1 "memory stays"
+start --busy; sleep 20; early=$(size); sleep 15; echo "between: $(size)"; sleep 25; late=$(size); use "after painting all the time:"; stop
+echo "memory: $early, later $late"; must "$(( late < early + 6000000 ))" 1 "memory stays"
 
 # A second screen, twice as sharp, comes while the app runs, and goes again.
 start; "$TMPDIR/screen" & second=$!; sleep 6

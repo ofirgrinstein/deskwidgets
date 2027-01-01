@@ -39,7 +39,20 @@ namespace System.Drawing
         public float GetHeight(Graphics? g = null) => Size * LineHeight;
         internal float Baseline => Size * Top;
         internal float Margin => Size / 6;
-        public void Dispose() => Face.Dispose();
+        public void Dispose() { Face.Dispose(); _look?.Dispose(); _lookRtl?.Dispose(); }
+
+        private NSDictionary? _look, _lookRtl;
+        private static readonly NSString FontKey = new("NSFont");
+
+        /// <summary>The font and the direction, as the text system wants them. Made once for all the lines.</summary>
+        internal NSDictionary Look(bool rtl)
+        {
+            ref var look = ref rtl ? ref _lookRtl : ref _look;
+            if (look != null) return look;
+            using var paragraph = new CTParagraphStyle(new CTParagraphStyleSettings { BaseWritingDirection = rtl ? CTWritingDirection.RightToLeft : CTWritingDirection.LeftToRight });
+            var style = new CTStringAttributes { ForegroundColorFromContext = true, ParagraphStyle = paragraph };
+            return look = new NSMutableDictionary(style.Dictionary) { [FontKey] = Face };
+        }
     }
 
     /// <summary>Text broken into the lines that fit a box.</summary>
@@ -70,7 +83,8 @@ namespace System.Drawing
             float w = Measure(line);
             if (shorten && width > 0 && w > width)
             {
-                using var dots = new CTLine(Styled("…", font, rtl));
+                using var mark = Styled("…", font, rtl);
+                using var dots = new CTLine(mark);
                 if (line.GetTruncatedLine(width, CTLineTruncation.End, dots) is { } shorter) { line.Dispose(); line = shorter; w = Measure(line); }
             }
             Lines.Add((line, w));
@@ -79,16 +93,7 @@ namespace System.Drawing
 
         private static float Measure(CTLine line) => (float)(line.GetTypographicBounds() - line.TrailingWhitespaceWidth);
 
-        private static readonly NSString FontKey = new("NSFont");
-
-        private static NSAttributedString Styled(string text, Font font, bool rtl)
-        {
-            using var paragraph = new CTParagraphStyle(new CTParagraphStyleSettings { BaseWritingDirection = rtl ? CTWritingDirection.RightToLeft : CTWritingDirection.LeftToRight });
-            var style = new CTStringAttributes { ForegroundColorFromContext = true, ParagraphStyle = paragraph };
-            using var all = new NSMutableDictionary(style.Dictionary);
-            all[FontKey] = font.Face;
-            return new NSAttributedString(text, all);
-        }
+        private static NSAttributedString Styled(string text, Font font, bool rtl) => new(text, font.Look(rtl));
 
         public void Dispose() { foreach (var l in Lines) l.Line.Dispose(); }
     }

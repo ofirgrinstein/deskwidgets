@@ -31,7 +31,10 @@ namespace System.Drawing
     {
         private static readonly CGColorSpace Srgb = CGColorSpace.CreateSrgb()!;
         public static CGColorSpace Space => Srgb;
-        public static CGColor Cg(this Color c) => new(Srgb, new NFloat[] { c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f });
+        private static CGColor Cg(this Color c) => new(Srgb, new NFloat[] { c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f });
+        // The context keeps what it needs. The colour itself goes at once, not when memory is next tidied up.
+        public static void Fill(this CGContext g, Color c) { using var color = c.Cg(); g.SetFillColor(color); }
+        public static void Stroke(this CGContext g, Color c) { using var color = c.Cg(); g.SetStrokeColor(color); }
         public static CGRect Cg(this RectangleF r) => new(r.X, r.Y, r.Width, r.Height);
         public static CGRect Cg(this Rectangle r) => new(r.X, r.Y, r.Width, r.Height);
     }
